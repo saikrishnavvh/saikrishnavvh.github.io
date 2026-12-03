@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A structured product case answer for designing an accessible lift experience for blind and low-vision people.">
+  <title>Design an Accessible Lift | Sai Krishna</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172033;
+      --muted: #526078;
+      --line: #dce3ed;
+      --paper: #ffffff;
+      --wash: #f4f7fb;
+      --blue: #185adb;
+      --blue-soft: #eaf0ff;
+      --green: #176b4d;
+      --green-soft: #e9f7f0;
+      --amber: #8a5600;
+      --amber-soft: #fff5df;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--wash);
+      color: var(--ink);
+      font: 16px/1.65 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    a { color: var(--blue); }
+    .wrap { width: min(960px, calc(100% - 36px)); margin: 0 auto; }
+    header { padding: 60px 0 36px; }
+    .eyebrow {
+      color: var(--blue); font-size: .78rem; font-weight: 750;
+      letter-spacing: .11em; text-transform: uppercase;
+    }
+    h1 { max-width: 760px; margin: 10px 0 12px; font-size: clamp(2.25rem, 6vw, 3.8rem); line-height: 1.08; letter-spacing: -.045em; }
+    .intro { max-width: 720px; margin: 0; color: var(--muted); font-size: 1.12rem; }
+    main { padding-bottom: 64px; }
+    section, .callout {
+      margin: 18px 0; padding: 26px 30px; background: var(--paper);
+      border: 1px solid var(--line); border-radius: 16px;
+    }
+    h2 { margin: 0 0 12px; font-size: 1.35rem; letter-spacing: -.02em; }
+    h3 { margin: 20px 0 5px; font-size: 1rem; }
+    p { margin: 8px 0; }
+    ul, ol { padding-left: 1.25rem; margin: 8px 0; }
+    li { padding: 3px 0; }
+    .callout { border: 0; background: var(--blue-soft); }
+    .callout strong { color: #123b91; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .tile { background: var(--wash); padding: 17px; border-radius: 12px; }
+    .tile h3 { margin-top: 0; }
+    .tag { display: inline-block; border-radius: 99px; padding: 3px 10px; font-size: .78rem; font-weight: 700; }
+    .primary { background: var(--green-soft); color: var(--green); }
+    .guardrail { background: var(--amber-soft); color: var(--amber); }
+    .muted { color: var(--muted); }
+    .quote { font-size: 1.05rem; }
+    footer { padding: 0 0 40px; color: var(--muted); font-size: .9rem; }
+    @media (max-width: 620px) {
+      header { padding-top: 38px; }
+      section, .callout { padding: 21px; }
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="eyebrow">Product design case</div>
+      <h1>Design a lift experience for blind and low-vision people</h1>
+      <p class="intro">A structured case answer focused on helping people travel between floors safely, independently, and with confidence.</p>
+    </header>
+
+    <main>
+      <div class="callout">
+        <strong>Problem statement</strong>
+        <p>How might we help a blind or low-vision person find, call, use, and exit a lift without depending on another person, while preserving a safe and usable experience for everyone?</p>
+      </div>
+
+      <section>
+        <h2>1. Set the goal and understand users</h2>
+        <p>I would first clarify the setting: a lift in a public building, workplace, or residential building. I’ll assume a shared public lift and design for the full journey, from finding it to reaching the intended floor.</p>
+        <p>The group is not uniform. Some people read Braille; some do not. Some have partial sight, and people may also have hearing or mobility needs. I would include blind and low-vision users with different levels of assistive-technology experience in research and testing.</p>
+        <div class="grid">
+          <div class="tile"><h3>User need</h3><p>Know where the lift is, which car has arrived, and where to go next.</p></div>
+          <div class="tile"><h3>Product goal</h3><p>Increase safe, independent lift trips and reduce uncertainty or need for assistance.</p></div>
+        </div>
+      </section>
+
+      <section>
+        <h2>2. Map the journey and pain points</h2>
+        <ol>
+          <li><strong>Find:</strong> locating the lift entrance among doors, corridors, and signs.</li>
+          <li><strong>Call:</strong> identifying the call button and knowing the request registered.</li>
+          <li><strong>Board:</strong> detecting which car arrived, whether it is going in the right direction, and whether there is room to enter.</li>
+          <li><strong>Select:</strong> finding and confirming the destination floor.</li>
+          <li><strong>Exit:</strong> knowing when the destination is reached and where the doorway is.</li>
+          <li><strong>Recover:</strong> getting help if the lift is out of service, the wrong car arrives, or the user misses the floor.</li>
+        </ol>
+      </section>
+
+      <section>
+        <h2>3. Design the accessible lift system</h2>
+        <div class="grid">
+          <div class="tile">
+            <h3>Find and call</h3>
+            <ul>
+              <li>Use consistent tactile and high-contrast signs to identify the lift lobby.</li>
+              <li>Make the call button easy to locate by touch, with distinct shape, raised markings, and clear feedback when pressed.</li>
+              <li>Offer spoken confirmation of the call and the arriving car.</li>
+            </ul>
+          </div>
+          <div class="tile">
+            <h3>Board and orient</h3>
+            <ul>
+              <li>Announce the car and its direction audibly, with a matching visual indicator.</li>
+              <li>Keep the doorway clear and provide an audible signal while doors open and close.</li>
+              <li>Place controls in a consistent, reachable layout.</li>
+            </ul>
+          </div>
+          <div class="tile">
+            <h3>Select and confirm</h3>
+            <ul>
+              <li>Give each floor button raised tactile markings and Braille, plus readable high-contrast labels.</li>
+              <li>Provide spoken confirmation of the selected floor and announce each floor as the lift moves.</li>
+              <li>Keep physical controls usable without a phone, account, or network connection.</li>
+            </ul>
+          </div>
+          <div class="tile">
+            <h3>Exit and recover</h3>
+            <ul>
+              <li>Announce the destination and indicate which side the doors will open on.</li>
+              <li>Make emergency and help controls tactile, distinct, and clearly explained by voice.</li>
+              <li>Give a clear, accessible message and next step when a lift is unavailable.</li>
+            </ul>
+          </div>
+        </div>
+        <p class="muted">A phone companion could optionally help a user locate a lift or choose a floor, but it should add convenience rather than become a prerequisite for basic operation.</p>
+      </section>
+
+      <section>
+        <h2>4. Choose an MVP</h2>
+        <p>I would begin with a low-dependency accessibility package that works for first-time users and remains available if connectivity or a phone is unavailable:</p>
+        <ul>
+          <li>Tactile, Braille, and high-contrast floor controls.</li>
+          <li>Audible feedback for call registration, car arrival and direction, floor selection, floor progress, and arrival.</li>
+          <li>Consistent placement and clear tactile identification of help and emergency controls.</li>
+        </ul>
+        <p>Test this in one building with blind and low-vision participants before expanding. Include building staff and lift maintenance teams because installation, sound levels, and upkeep affect whether the experience works in practice.</p>
+      </section>
+
+      <section>
+        <h2>5. Measure whether it works</h2>
+        <div class="grid">
+          <div class="tile">
+            <span class="tag primary">Primary outcome</span>
+            <h3>Independent successful trip rate</h3>
+            <p>Share of observed trips completed to the intended floor without another person needing to guide or operate the lift.</p>
+          </div>
+          <div class="tile">
+            <span class="tag">Usability signals</span>
+            <h3>Task success and confidence</h3>
+            <p>Time to complete each journey step, wrong-floor selections, missed exits, requests for help, and user-reported confidence.</p>
+          </div>
+          <div class="tile">
+            <span class="tag guardrail">Safety guardrails</span>
+            <h3>Errors and incidents</h3>
+            <p>Door-related incidents, emergency calls, unintended selections, and any increase in difficulty for other lift users.</p>
+          </div>
+          <div class="tile">
+            <span class="tag">Operational signals</span>
+            <h3>Reliability and upkeep</h3>
+            <p>Audio and button failure rates, reported accessibility issues, and time to repair or resolve them.</p>
+          </div>
+        </div>
+        <p class="muted">I would establish a baseline through moderated journey testing, then repeat the same tasks after changes. A small pilot can show usability issues; it cannot establish rare-event safety on its own, so safety review and ongoing incident monitoring are also needed.</p>
+      </section>
+
+      <section>
+        <h2>6. Risks and design choices</h2>
+        <ul>
+          <li><strong>Audio can be noisy or private:</strong> keep announcements concise, set an appropriate volume, and offer optional personal audio where practical.</li>
+          <li><strong>Not everyone uses Braille:</strong> combine tactile, spoken, and high-contrast cues rather than relying on one format.</li>
+          <li><strong>Voice input can fail:</strong> retain reliable physical controls and make every action confirmable.</li>
+          <li><strong>Accessibility can degrade over time:</strong> include checks for working audio, tactile labels, and buttons in routine maintenance.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Interview-ready summary</h2>
+        <p class="quote">“I’d design for the complete lift journey: finding it, calling it, identifying the right car, choosing a floor, exiting, and recovering from errors. My core solution would combine consistent tactile and Braille controls, high contrast, and concise spoken feedback, while keeping physical controls independent of a phone or network. I’d pilot with blind and low-vision users and measure independent successful trips as the primary outcome, with task errors, confidence, safety incidents, and system reliability as supporting measures.”</p>
+      </section>
+    </main>
+    <footer>Prepared by Sai Krishna · Product interview case</footer>
+  </div>
+</body>
+</html>
