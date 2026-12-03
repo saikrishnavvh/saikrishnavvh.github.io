@@ -3,196 +3,328 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="A structured product case answer for designing an accessible lift experience for blind and low-vision people.">
-  <title>Design an Accessible Lift | Sai Krishna</title>
+  <meta name="description" content="Sai Krishna V V H — Product Manager working across messaging, AI-powered support and consumer platforms.">
+  <title>Sai Krishna V V H — Product Manager</title>
   <style>
     :root {
-      color-scheme: light;
-      --ink: #172033;
-      --muted: #526078;
-      --line: #dce3ed;
-      --paper: #ffffff;
-      --wash: #f4f7fb;
-      --blue: #185adb;
-      --blue-soft: #eaf0ff;
-      --green: #176b4d;
-      --green-soft: #e9f7f0;
-      --amber: #8a5600;
-      --amber-soft: #fff5df;
+      color-scheme: dark;
+      --bg: #0b0d12;
+      --surface: #121720;
+      --surface-2: #171e29;
+      --line: rgba(219,229,245,.12);
+      --text: #edf2fa;
+      --muted: #a2adbd;
+      --accent: #a6f06c;
+      --accent-ink: #14200e;
+      --blue: #9bbdff;
+      --max: 1100px;
     }
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 86px; }
     body {
-      margin: 0;
-      background: var(--wash);
-      color: var(--ink);
-      font: 16px/1.65 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 0; background: var(--bg); color: var(--text);
+      font: 16px/1.65 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
-    a { color: var(--blue); }
-    .wrap { width: min(960px, calc(100% - 36px)); margin: 0 auto; }
-    header { padding: 60px 0 36px; }
-    .eyebrow {
-      color: var(--blue); font-size: .78rem; font-weight: 750;
-      letter-spacing: .11em; text-transform: uppercase;
+    a { color: inherit; text-decoration: none; }
+    a:hover { color: var(--accent); }
+    .wrap { width: min(var(--max), calc(100% - 44px)); margin: auto; }
+    .nav {
+      position: sticky; top: 0; z-index: 5; backdrop-filter: blur(16px);
+      background: rgba(11,13,18,.82); border-bottom: 1px solid var(--line);
     }
-    h1 { max-width: 760px; margin: 10px 0 12px; font-size: clamp(2.25rem, 6vw, 3.8rem); line-height: 1.08; letter-spacing: -.045em; }
-    .intro { max-width: 720px; margin: 0; color: var(--muted); font-size: 1.12rem; }
-    main { padding-bottom: 64px; }
-    section, .callout {
-      margin: 18px 0; padding: 26px 30px; background: var(--paper);
-      border: 1px solid var(--line); border-radius: 16px;
+    .nav-inner { height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .brand { font-weight: 760; letter-spacing: -.04em; }
+    .nav-links { display: flex; gap: 25px; color: var(--muted); font-size: .9rem; }
+    .nav-cta, .button {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 16px; border-radius: 999px; color: var(--accent-ink);
+      background: var(--accent); font-size: .9rem; font-weight: 750;
     }
-    h2 { margin: 0 0 12px; font-size: 1.35rem; letter-spacing: -.02em; }
-    h3 { margin: 20px 0 5px; font-size: 1rem; }
-    p { margin: 8px 0; }
-    ul, ol { padding-left: 1.25rem; margin: 8px 0; }
-    li { padding: 3px 0; }
-    .callout { border: 0; background: var(--blue-soft); }
-    .callout strong { color: #123b91; }
-    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-    .tile { background: var(--wash); padding: 17px; border-radius: 12px; }
-    .tile h3 { margin-top: 0; }
-    .tag { display: inline-block; border-radius: 99px; padding: 3px 10px; font-size: .78rem; font-weight: 700; }
-    .primary { background: var(--green-soft); color: var(--green); }
-    .guardrail { background: var(--amber-soft); color: var(--amber); }
-    .muted { color: var(--muted); }
-    .quote { font-size: 1.05rem; }
-    footer { padding: 0 0 40px; color: var(--muted); font-size: .9rem; }
-    @media (max-width: 620px) {
-      header { padding-top: 38px; }
-      section, .callout { padding: 21px; }
-      .grid { grid-template-columns: 1fr; }
+    .hero { padding: 105px 0 84px; border-bottom: 1px solid var(--line); }
+    .eyebrow { color: var(--accent); text-transform: uppercase; letter-spacing: .14em; font-size: .75rem; font-weight: 760; }
+    h1 { max-width: 840px; margin: 17px 0 20px; font-size: clamp(2.7rem, 7vw, 5.6rem); line-height: 1.01; letter-spacing: -.065em; }
+    .hero p { max-width: 720px; color: var(--muted); font-size: 1.12rem; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 13px; margin-top: 28px; }
+    .button.secondary { border: 1px solid var(--line); color: var(--text); background: transparent; }
+    .availability { margin-top: 32px; color: var(--muted); font-size: .76rem; letter-spacing: .08em; text-transform: uppercase; }
+    section { padding: 78px 0; border-bottom: 1px solid var(--line); }
+    .section-label { color: var(--accent); font-size: .74rem; letter-spacing: .13em; text-transform: uppercase; font-weight: 750; }
+    h2 { margin: 9px 0 10px; font-size: clamp(2rem, 4.6vw, 3.35rem); letter-spacing: -.055em; line-height: 1.12; }
+    .section-intro { max-width: 690px; color: var(--muted); margin: 0 0 30px; }
+    .experience-grid { display: grid; gap: 14px; }
+    .experience {
+      padding: 24px 26px; background: var(--surface); border: 1px solid var(--line); border-radius: 17px;
+    }
+    .meta { color: var(--muted); font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; }
+    .experience h3 { font-size: 1.35rem; margin: 7px 0 0; }
+    .role { color: var(--blue); margin: 0 0 7px; }
+    .experience p, .project p, .principle p, .about-copy { color: var(--muted); margin: 7px 0; }
+    details { margin-top: 12px; color: var(--muted); }
+    summary { cursor: pointer; color: var(--text); font-size: .9rem; }
+    details ul { margin-bottom: 0; }
+    .project-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .project, .principle, .personal, .edu-card {
+      padding: 23px; background: var(--surface); border: 1px solid var(--line); border-radius: 17px;
+    }
+    .project h3, .personal h3, .edu-card h3 { margin: 8px 0 3px; font-size: 1.22rem; line-height: 1.3; }
+    .project .meta, .personal .meta { color: var(--accent); }
+    .project-link { display: inline-block; margin-top: 15px; color: var(--accent); font-size: .87rem; font-weight: 680; }
+    .personal-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .principle-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .number { color: var(--accent); font-size: .78rem; letter-spacing: .1em; }
+    .principle h3 { font-size: 1.12rem; line-height: 1.35; margin: 10px 0; }
+    .about-layout { display: grid; grid-template-columns: .7fr 1.3fr; gap: 50px; align-items: start; }
+    .about-mark { padding: 26px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 18px; }
+    .about-mark strong { display: block; font-size: 1.35rem; letter-spacing: -.04em; }
+    .about-mark span { color: var(--muted); font-size: .82rem; }
+    .links { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 20px; }
+    .links a { color: var(--accent); font-size: .86rem; font-weight: 700; }
+    .education-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .edu-card h3 { margin-top: 12px; }
+    .edu-card p { color: var(--muted); margin: 4px 0 0; }
+    .contact { padding: 80px 0 84px; }
+    .contact h2 { max-width: 760px; }
+    .contact-link { display: inline-block; margin: 18px 0 4px; font-size: clamp(1.25rem, 3vw, 2rem); color: var(--accent); }
+    footer { border-top: 1px solid var(--line); padding: 20px 0 32px; color: var(--muted); font-size: .8rem; }
+    .footer-inner { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    @media (max-width: 760px) {
+      .nav-links { display: none; }
+      .hero { padding: 76px 0 64px; }
+      section { padding: 62px 0; }
+      .project-grid, .principle-grid { grid-template-columns: 1fr; }
+      .about-layout { grid-template-columns: 1fr; gap: 22px; }
+    }
+    @media (max-width: 520px) {
+      .wrap { width: min(var(--max), calc(100% - 30px)); }
+      .personal-grid, .education-grid { grid-template-columns: 1fr; }
+      .experience, .project, .principle, .personal, .edu-card { padding: 20px; }
+      .nav-cta { padding: 8px 12px; font-size: .82rem; }
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <div class="eyebrow">Product design case</div>
-      <h1>Design a lift experience for blind and low-vision people</h1>
-      <p class="intro">A structured case answer focused on helping people travel between floors safely, independently, and with confidence.</p>
+  <nav class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top">Sai Krishna V V H</a>
+      <div class="nav-links">
+        <a href="#experience">Experience</a>
+        <a href="#work">Selected work</a>
+        <a href="#projects">Personal projects</a>
+        <a href="#about">About</a>
+      </div>
+      <a class="nav-cta" href="#contact">Let’s talk ↗</a>
+    </div>
+  </nav>
+
+  <main>
+    <header class="hero" id="top">
+      <div class="wrap">
+        <div class="eyebrow">Product Manager · Bengaluru, India</div>
+        <h1>I built messaging and AI-powered support products.</h1>
+        <p>I’m Sai Krishna V V H. At Uber, I worked on the user experience of in-app messaging; at Paytm, I built multilingual AI support. I also build tools for my own investing and job search.</p>
+        <div class="hero-actions">
+          <a class="button" href="#work">Explore selected work ↓</a>
+          <a class="button secondary" href="https://saikrishnavvh.vercel.app/assets/Sai-Krishna-VVH-Resume.pdf" target="_blank" rel="noreferrer">View resume ↗</a>
+        </div>
+        <div class="availability">Currently: Building personal products and looking for my next PM role</div>
+      </div>
     </header>
 
-    <main>
-      <div class="callout">
-        <strong>Problem statement</strong>
-        <p>How might we help a blind or low-vision person find, call, use, and exit a lift without depending on another person, while preserving a safe and usable experience for everyone?</p>
+    <section id="experience">
+      <div class="wrap">
+        <div class="section-label">01 / Experience</div>
+        <h2>Products I have worked on.</h2>
+        <div class="experience-grid">
+          <article class="experience">
+            <div class="meta">Jul 2025 — Oct 2026 · Bengaluru, India</div>
+            <h3>Uber</h3>
+            <p class="role">Product Manager II · Communications Platform</p>
+            <p>Owned improvements to the user experience of Uber’s in-app chat platform across Rides, Eats, Grocery and Courier.</p>
+            <details><summary>More about my work</summary><p>Led the chat composer redesign to support voice notes, images and future messaging formats. Shipped voice notes and emoji reactions to give people more ways to communicate, and unified the chat header across app surfaces. Worked with design and engineering on the platform roadmap and delivery across iOS, Android and web.</p></details>
+          </article>
+          <article class="experience">
+            <div class="meta">May 2022 — Jul 2025 · Bengaluru, India</div>
+            <h3>Paytm</h3>
+            <p class="role">Product Manager · User Support</p>
+            <p>Built multilingual AI support and self-service tools for consumers and merchants.</p>
+            <details><summary>More about my work</summary><p>Built and scaled a support chatbot across 12 Indian languages. Added speech-to-text and text-to-speech, worked on IVR automation, and built service-request tracking to help merchants follow repair and replacement visits.</p></details>
+          </article>
+          <article class="experience">
+            <div class="meta">Jun 2015 — Aug 2019 · New Delhi, India</div>
+            <h3>Larsen &amp; Toubro</h3>
+            <p class="role">Assistant Manager · Digital Transformation</p>
+            <p>Implemented digital apps that automated manual work operations at construction projects.</p>
+          </article>
+        </div>
       </div>
+    </section>
 
-      <section>
-        <h2>1. Set the goal and understand users</h2>
-        <p>I would first clarify the setting: a lift in a public building, workplace, or residential building. I’ll assume a shared public lift and design for the full journey, from finding it to reaching the intended floor.</p>
-        <p>The group is not uniform. Some people read Braille; some do not. Some have partial sight, and people may also have hearing or mobility needs. I would include blind and low-vision users with different levels of assistive-technology experience in research and testing.</p>
-        <div class="grid">
-          <div class="tile"><h3>User need</h3><p>Know where the lift is, which car has arrived, and where to go next.</p></div>
-          <div class="tile"><h3>Product goal</h3><p>Increase safe, independent lift trips and reduce uncertainty or need for assistance.</p></div>
+    <section id="work">
+      <div class="wrap">
+        <div class="section-label">02 / Selected work</div>
+        <h2>Selected projects at Uber and Paytm.</h2>
+        <p class="section-intro">A closer look at the problems I worked on and what I contributed.</p>
+        <div class="project-grid">
+          <article class="project">
+            <div class="meta">01 · Uber · Communications Platform</div>
+            <h3>Improving user experience for Uber’s chat platform</h3>
+            <p>The text-only composer limited new formats. I led its redesign with design and engineering, enabling voice notes, images and future messaging capabilities.</p>
+            <a class="project-link" href="#contact">Discuss this project ↗</a>
+          </article>
+          <article class="project">
+            <div class="meta">02 · Paytm · User Support</div>
+            <h3>Building multilingual AI support at Paytm</h3>
+            <p>Menu-based support made it hard to ask questions naturally. I owned the evolution to an in-house LLM chatbot, launched across 12 languages.</p>
+            <a class="project-link" href="#contact">Discuss this project ↗</a>
+          </article>
+          <article class="project">
+            <div class="meta">03 · Paytm · Merchant Support</div>
+            <h3>Helping merchants track service requests</h3>
+            <p>Merchants lacked visibility into service visits. I built a tracking experience with request status, agent details and location updates.</p>
+            <a class="project-link" href="#contact">Discuss this project ↗</a>
+          </article>
         </div>
-      </section>
+        <p class="section-intro" style="margin-top:22px;margin-bottom:0">Contact me to discuss these projects.</p>
+      </div>
+    </section>
 
-      <section>
-        <h2>2. Map the journey and pain points</h2>
-        <ol>
-          <li><strong>Find:</strong> locating the lift entrance among doors, corridors, and signs.</li>
-          <li><strong>Call:</strong> identifying the call button and knowing the request registered.</li>
-          <li><strong>Board:</strong> detecting which car arrived, whether it is going in the right direction, and whether there is room to enter.</li>
-          <li><strong>Select:</strong> finding and confirming the destination floor.</li>
-          <li><strong>Exit:</strong> knowing when the destination is reached and where the doorway is.</li>
-          <li><strong>Recover:</strong> getting help if the lift is out of service, the wrong car arrives, or the user misses the floor.</li>
-        </ol>
-      </section>
+    <section id="projects">
+      <div class="wrap">
+        <div class="section-label">Personal projects</div>
+        <h2>Ideas I’ve brought to life.</h2>
+        <div class="personal-grid">
+          <article class="personal">
+            <div class="meta">01 / Public project</div>
+            <h3>My Calcy Hub</h3>
+            <p>Everyday calculations, financial planning tools and converters in one place.</p>
+            <details><summary>Project details</summary><ul>
+              <li>Loan repayment schedules, including part-payment scenarios.</li>
+              <li>SIP, lumpsum, CAGR, inflation, fixed and recurring deposit calculators.</li>
+              <li>Everyday unit and date tools, plus A/B test significance.</li>
+              <li>Calculator search, currency and number-format options, and theme settings.</li>
+            </ul></details>
+            <a class="project-link" href="https://mycalcyhub.lovable.app/" target="_blank" rel="noreferrer">Explore My Calcy Hub ↗</a>
+          </article>
+          <article class="personal">
+            <div class="meta">02 / Public project · Early access</div>
+            <h3>My Career Companion</h3>
+            <p>A career toolkit for organising experience and tailoring applications to each opportunity.</p>
+            <details><summary>Project details</summary>
+              <p>The early-access website introduces a workflow from one master resume to focused applications, with a waitlist for access.</p>
+              <ul>
+                <li>Import a resume and organise achievements with skill tags.</li>
+                <li>Create role-specific resume variants.</li>
+                <li>Match against a job description with a score, gap analysis and tailored resume.</li>
+                <li>Generate cover letters from career stories and export a resume PDF.</li>
+              </ul>
+            </details>
+            <a class="project-link" href="https://mycareercompanion.lovable.app/" target="_blank" rel="noreferrer">Explore My Career Companion ↗</a>
+          </article>
+          <article class="personal">
+            <div class="meta">03 / Private · Personal use</div>
+            <h3>Investment Portfolio Tracker</h3>
+            <p>A consolidated view of my investments, with live prices and section-level XIRR calculations.</p>
+            <details><summary>Project details</summary><ul>
+              <li>Equities, mutual funds and US stocks.</li>
+              <li>Cryptocurrencies and metal instruments such as gold.</li>
+              <li>Retirement savings across PPF, EPF and NPS.</li>
+              <li>Live price tracking and XIRR calculations for each investment section.</li>
+            </ul></details>
+            <span class="meta">Private project · No public demo</span>
+          </article>
+          <article class="personal">
+            <div class="meta">04 / Private · Personal use</div>
+            <h3>Job Application Tracker</h3>
+            <p>One place to organise opportunities, application progress and interview experiences.</p>
+            <details><summary>Project details</summary><ul>
+              <li>Store job information and the full job description.</li>
+              <li>Save the original job listing URL for reference.</li>
+              <li>Record interview experience details.</li>
+              <li>Track the status of each application.</li>
+            </ul></details>
+            <span class="meta">Private project · No public demo</span>
+          </article>
+        </div>
+      </div>
+    </section>
 
-      <section>
-        <h2>3. Design the accessible lift system</h2>
-        <div class="grid">
-          <div class="tile">
-            <h3>Find and call</h3>
-            <ul>
-              <li>Use consistent tactile and high-contrast signs to identify the lift lobby.</li>
-              <li>Make the call button easy to locate by touch, with distinct shape, raised markings, and clear feedback when pressed.</li>
-              <li>Offer spoken confirmation of the call and the arriving car.</li>
-            </ul>
+    <section id="principles">
+      <div class="wrap">
+        <div class="section-label">03 / How I work</div>
+        <h2>How I’ve approached product decisions.</h2>
+        <div class="principle-grid">
+          <article class="principle">
+            <div class="number">01</div>
+            <h3>Bring design and engineering in early.</h3>
+            <p>At Uber, I involved design and engineering while shaping the messaging roadmap. Those discussions informed a modular composer that could support voice notes, images and future formats.</p>
+          </article>
+          <article class="principle">
+            <div class="number">02</div>
+            <h3>Rework the solution when feedback warrants it.</h3>
+            <p>At Paytm, the first service-request tracking design did not meet business expectations. I reworked the experience around the merchant requirements surfaced in that feedback.</p>
+          </article>
+          <article class="principle">
+            <div class="number">03</div>
+            <h3>Test before expanding.</h3>
+            <p>For Paytm’s AI support chatbot, I tested an alternative knowledge-base approach on problematic queries, then launched it for one use case before expanding it.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="about">
+      <div class="wrap">
+        <div class="about-layout">
+          <div>
+            <div class="about-mark"><strong>Bengaluru · India</strong><span>PM · AI · Platforms</span></div>
+            <div class="links">
+              <a href="https://www.linkedin.com/in/saikrishnavvh/" target="_blank" rel="noreferrer">LinkedIn ↗</a>
+              <a href="https://saikrishnavvh.vercel.app/assets/Sai-Krishna-VVH-Resume.pdf" target="_blank" rel="noreferrer">Resume ↓</a>
+            </div>
           </div>
-          <div class="tile">
-            <h3>Board and orient</h3>
-            <ul>
-              <li>Announce the car and its direction audibly, with a matching visual indicator.</li>
-              <li>Keep the doorway clear and provide an audible signal while doors open and close.</li>
-              <li>Place controls in a consistent, reachable layout.</li>
-            </ul>
-          </div>
-          <div class="tile">
-            <h3>Select and confirm</h3>
-            <ul>
-              <li>Give each floor button raised tactile markings and Braille, plus readable high-contrast labels.</li>
-              <li>Provide spoken confirmation of the selected floor and announce each floor as the lift moves.</li>
-              <li>Keep physical controls usable without a phone, account, or network connection.</li>
-            </ul>
-          </div>
-          <div class="tile">
-            <h3>Exit and recover</h3>
-            <ul>
-              <li>Announce the destination and indicate which side the doors will open on.</li>
-              <li>Make emergency and help controls tactile, distinct, and clearly explained by voice.</li>
-              <li>Give a clear, accessible message and next step when a lift is unavailable.</li>
-            </ul>
+          <div>
+            <div class="section-label">04 / About</div>
+            <h2>A little more context.</h2>
+            <p class="about-copy">I have worked across global consumer platforms, customer support systems and digital transformation. I’m especially energised by applied AI products, messaging and customer experience—where a well-framed product decision can make a complex system feel simple.</p>
           </div>
         </div>
-        <p class="muted">A phone companion could optionally help a user locate a lift or choose a floor, but it should add convenience rather than become a prerequisite for basic operation.</p>
-      </section>
+      </div>
+    </section>
 
-      <section>
-        <h2>4. Choose an MVP</h2>
-        <p>I would begin with a low-dependency accessibility package that works for first-time users and remains available if connectivity or a phone is unavailable:</p>
-        <ul>
-          <li>Tactile, Braille, and high-contrast floor controls.</li>
-          <li>Audible feedback for call registration, car arrival and direction, floor selection, floor progress, and arrival.</li>
-          <li>Consistent placement and clear tactile identification of help and emergency controls.</li>
-        </ul>
-        <p>Test this in one building with blind and low-vision participants before expanding. Include building staff and lift maintenance teams because installation, sound levels, and upkeep affect whether the experience works in practice.</p>
-      </section>
-
-      <section>
-        <h2>5. Measure whether it works</h2>
-        <div class="grid">
-          <div class="tile">
-            <span class="tag primary">Primary outcome</span>
-            <h3>Independent successful trip rate</h3>
-            <p>Share of observed trips completed to the intended floor without another person needing to guide or operate the lift.</p>
-          </div>
-          <div class="tile">
-            <span class="tag">Usability signals</span>
-            <h3>Task success and confidence</h3>
-            <p>Time to complete each journey step, wrong-floor selections, missed exits, requests for help, and user-reported confidence.</p>
-          </div>
-          <div class="tile">
-            <span class="tag guardrail">Safety guardrails</span>
-            <h3>Errors and incidents</h3>
-            <p>Door-related incidents, emergency calls, unintended selections, and any increase in difficulty for other lift users.</p>
-          </div>
-          <div class="tile">
-            <span class="tag">Operational signals</span>
-            <h3>Reliability and upkeep</h3>
-            <p>Audio and button failure rates, reported accessibility issues, and time to repair or resolve them.</p>
-          </div>
+    <section id="education">
+      <div class="wrap">
+        <div class="section-label">05 / Education</div>
+        <h2>Education.</h2>
+        <div class="education-grid">
+          <article class="edu-card">
+            <div class="meta">Aug 2020 — Apr 2022</div>
+            <h3>Indian Institute of Management Bangalore</h3>
+            <p>Master of Business Administration (MBA)</p>
+          </article>
+          <article class="edu-card">
+            <div class="meta">Jul 2011 — Apr 2015</div>
+            <h3>National Institute of Technology Warangal</h3>
+            <p>Bachelor of Technology (B.Tech)</p>
+          </article>
         </div>
-        <p class="muted">I would establish a baseline through moderated journey testing, then repeat the same tasks after changes. A small pilot can show usability issues; it cannot establish rare-event safety on its own, so safety review and ongoing incident monitoring are also needed.</p>
-      </section>
+      </div>
+    </section>
 
-      <section>
-        <h2>6. Risks and design choices</h2>
-        <ul>
-          <li><strong>Audio can be noisy or private:</strong> keep announcements concise, set an appropriate volume, and offer optional personal audio where practical.</li>
-          <li><strong>Not everyone uses Braille:</strong> combine tactile, spoken, and high-contrast cues rather than relying on one format.</li>
-          <li><strong>Voice input can fail:</strong> retain reliable physical controls and make every action confirmable.</li>
-          <li><strong>Accessibility can degrade over time:</strong> include checks for working audio, tactile labels, and buttons in routine maintenance.</li>
-        </ul>
-      </section>
+    <section class="contact" id="contact">
+      <div class="wrap">
+        <div class="section-label">06 / Contact</div>
+        <h2>Have a product problem worth solving?</h2>
+        <a class="contact-link" href="mailto:saikrishnavvh@gmail.com">saikrishnavvh@gmail.com ↗</a>
+        <div class="availability">Bengaluru, India · Open to product management opportunities</div>
+      </div>
+    </section>
+  </main>
 
-      <section>
-        <h2>Interview-ready summary</h2>
-        <p class="quote">“I’d design for the complete lift journey: finding it, calling it, identifying the right car, choosing a floor, exiting, and recovering from errors. My core solution would combine consistent tactile and Braille controls, high contrast, and concise spoken feedback, while keeping physical controls independent of a phone or network. I’d pilot with blind and low-vision users and measure independent successful trips as the primary outcome, with task errors, confidence, safety incidents, and system reliability as supporting measures.”</p>
-      </section>
-    </main>
-    <footer>Prepared by Sai Krishna · Product interview case</footer>
-  </div>
+  <footer>
+    <div class="wrap footer-inner">
+      <span>© 2026 Sai Krishna V V H</span>
+      <a href="#top">Back to top ↑</a>
+    </div>
+  </footer>
 </body>
 </html>
