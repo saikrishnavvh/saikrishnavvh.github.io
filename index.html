@@ -89,6 +89,13 @@
     .inline-stat { color: var(--ink); font-weight: 800; }
     .work-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); border-top: 1px solid var(--ink); border-left: 1px solid var(--line); }
     .work-card { min-height: 290px; padding: 25px 26px 27px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .work-card.full { grid-column: 1 / -1; min-height: 0; }
+    .lifecycle-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 20px; }
+    .lifecycle-steps > div { padding-top: 13px; border-top: 1px solid var(--line); }
+    .lifecycle-steps p { margin-top: 8px; }
+    .lifecycle-results { display: flex; flex-wrap: wrap; gap: 16px 36px; margin-top: 10px; padding-top: 13px; border-top: 1px solid var(--line); }
+    .lifecycle-results p { margin: 0; font-size: .82rem; }
+    .lifecycle-results strong { color: var(--ink); }
     .work-card:nth-child(odd) { background: rgba(255,255,255,.35); }
     .work-top { display: flex; justify-content: space-between; gap: 12px; color: var(--blue); }
     .work-card h3 { max-width: 440px; margin: 30px 0 10px; font-size: clamp(1.35rem, 2.6vw, 2rem); letter-spacing: -.055em; line-height: 1.15; }
@@ -143,6 +150,8 @@
       section { padding: 58px 0; }
       .work-grid, .focus-grid, .personal-grid, .education { grid-template-columns: 1fr; }
       .work-card { min-height: 0; padding: 22px 18px; }
+      .work-card.full { grid-column: auto; }
+      .lifecycle-steps { grid-template-columns: 1fr; gap: 14px; }
       .focus-card, .focus-card + .focus-card { padding: 18px 0; border-left: 0; }
       .focus-card + .focus-card { border-top: 1px solid var(--line); }
       .personal-card, .personal-card:nth-child(even) { padding: 18px 0; border-left: 0; }
@@ -204,11 +213,7 @@
             <div>
               <h3>Uber</h3>
               <div class="role-title">Product Manager II · Communications Platform</div>
-              <p>Owned the user experience of Uber’s in-app chat across Rides, Eats, Grocery and Courier.</p>
-              <ul>
-                <li>Defined a two-year vision and roadmap for Uber’s chat messaging platform.</li>
-                <li>Led the composer redesign for voice notes, images and future message formats; shipped voice notes and emoji reactions across app surfaces.</li>
-              </ul>
+              <p>Devised the two-year vision and roadmap for chat messaging across Rides, Eats, Grocery and Courier.</p>
             </div>
           </article>
           <article class="role">
@@ -216,11 +221,8 @@
             <div>
               <h3>Paytm</h3>
               <div class="role-title">Product Manager · User Support &amp; Retention</div>
-              <p>Owned products across AI support, voice automation, agent tools, and merchant self-service.</p>
-              <ul>
-                <li>Owned the roadmap and Freshdesk coordination for support handling 1.2 million monthly tickets across about 750 agents; built and piloted an in-house CRM MVP.</li>
-                <li>Scaled a multilingual AI chatbot, improved merchant support journeys, and worked on voice automation for a high-volume telephony channel.</li>
-              </ul>
+              <p>Owned support products across the customer journey—from identifying contact and resolution gaps to self-service, agent workflows and post-resolution feedback.</p>
+              <p class="role-context">Scope included a multilingual chatbot, voice automation, support CRM, and merchant service tracking for an operation handling 1.2 million monthly tickets across about 750 agents.</p>
             </div>
           </article>
           <article class="role">
@@ -239,32 +241,31 @@
       <div class="wrap">
         <div class="section-head">
           <div class="section-index">02 / Selected work</div>
-          <div><h2>Selected product problems and outcomes.</h2><p class="section-intro">A closer look at the products I helped shape and ship.</p></div>
+          <div><h2>How I shaped the product experience.</h2><p class="section-intro">A few workstreams that show the direction I set and the product systems I helped build.</p></div>
         </div>
         <div class="work-grid">
           <article class="work-card">
-            <div class="work-top"><span class="meta">01 · Paytm · AI support</span><span class="meta">12 languages</span></div>
-            <h3>Making support easier to ask for—and more likely to resolve.</h3>
-            <p>Moved customers from menu-led support to a multilingual LLM chatbot, then improved language coverage and knowledge quality.</p>
-            <div class="result-row"><span class="result">CSAT 42% → 78%</span><span class="result">FTR 30% → 95%</span><span class="result">Adoption 6% → 64%</span></div>
+            <div class="work-top"><span class="meta">01 · Uber · Platform direction</span><span class="meta">Two-year horizon</span></div>
+            <h3>Set a shared direction for chat messaging.</h3>
+            <p>I devised a two-year vision and roadmap for chat across Rides, Eats, Grocery and Courier. The work focused on a common messaging foundation that could serve distinct conversation contexts and support new formats over time.</p>
           </article>
           <article class="work-card">
-            <div class="work-top"><span class="meta">02 · Uber · Communications</span><span class="meta">Four business lines</span></div>
-            <h3>Extending what people can do in chat.</h3>
-            <p>Defined a two-year platform vision and roadmap, then led a more flexible composer and shipped voice notes and emoji reactions across app surfaces.</p>
-            <div class="result-row"><span class="result">Rides</span><span class="result">Eats</span><span class="result">Grocery</span><span class="result">Courier</span></div>
+            <div class="work-top"><span class="meta">02 · Uber · Messaging experience</span><span class="meta">iOS · Android · Web</span></div>
+            <h3>Bring messaging capabilities into one evolving experience.</h3>
+            <p>I led the composer redesign and brought together voice notes, image sharing, emoji reactions and a unified chat header. The intent was to make new ways to communicate feel like a natural extension of chat, not separate one-off features.</p>
           </article>
-          <article class="work-card">
-            <div class="work-top"><span class="meta">03 · Paytm · Voice automation</span><span class="meta">Customer support</span></div>
-            <h3>Automating high-volume support conversations.</h3>
-            <p>Worked on voice automation in the customer support journey, bringing self-service to a large telephony channel while preserving paths to human assistance.</p>
-            <div class="result-row"><span class="result">~13M monthly traffic</span></div>
-          </article>
-          <article class="work-card">
-            <div class="work-top"><span class="meta">04 · Paytm · Merchant support</span><span class="meta">P4B</span></div>
-            <h3>Giving merchants better visibility into service requests.</h3>
-            <p>Built service-request tracking with request status, agent details and location updates, and improved the wider merchant support journey.</p>
-            <div class="result-row"><span class="result">Uncontactable −45%</span><span class="result">Support-page traffic 10×</span></div>
+          <article class="work-card full lifecycle-card">
+            <div class="work-top"><span class="meta">03 · Paytm · Support lifecycle</span><span class="meta">Consumers · Merchants · Agents</span></div>
+            <h3>Improve support from problem discovery through learning from resolution.</h3>
+            <div class="lifecycle-steps">
+              <div><span class="section-index">01 / Discover</span><p>Used support interactions and customer feedback to identify where people got stuck, what drove repeat contact, and where self-service or agent workflows fell short.</p></div>
+              <div><span class="section-index">02 / Resolve</span><p>Built and improved multilingual chatbot and voice automation, agent tools, an in-house CRM pilot, and merchant service tracking—matching the resolution path to the issue.</p></div>
+              <div><span class="section-index">03 / Learn</span><p>Collected post-resolution feedback through WhatsApp, reopened tickets after negative feedback, and used CSAT, first-time resolution and adoption to guide iteration.</p></div>
+            </div>
+            <div class="lifecycle-results">
+              <p><strong>Chatbot:</strong> 12 languages · CSAT 42% → 78% · first-time resolution 30% → 95% · adoption 6% → 64%</p>
+              <p><strong>Merchant support:</strong> uncontactable cases −45% · support-page traffic 10×</p>
+            </div>
           </article>
         </div>
       </div>
