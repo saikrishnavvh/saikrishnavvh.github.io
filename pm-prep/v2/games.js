@@ -34,14 +34,17 @@ const seen = id => { S.seen[id] = (S.seen[id] || 0) + 1; };
 /* finish: the result screen every level ends on */
 function finish(o) {
   clean(); keepAnswer(o.ctx);
+  const isLevel = P.levels.some(l => l.key === o.k), openBefore = P.levels.filter(l => isOpen(l.key)).map(l => l.key), firstPass = isLevel && o.passed && !(S.passes[o.k] > 0);
   const r0 = rankOf(S.xp), xp = award(o.k, o), r1 = rankOf(S.xp), nxt = nextRoutine();
+  const opened = P.levels.filter(l => isOpen(l.key) && !openBefore.includes(l.key)).map(l => l.name);
   const nk = nxt && stepLevel(nxt.level), go = nk && nk !== o.k;
   view.innerHTML = `<div class="wrap"><div class="result">
     <section class="score" aria-labelledby="res-h"><h1 id="res-h">${esc(o.head)}</h1>
       ${o.sub ? `<p class="lead">${esc(o.sub)}</p>` : ''}
-      <p class="gain"><span class="figure num">+${xp}</span><span>XP</span></p>
+      <p class="gain"><span class="figure num">+${xp}</span><span>XP</span><span class="meta">${S.xp} XP in total</span></p>
+      ${firstPass ? `<p class="rankup done-banner"><b>Level ${LV[o.k].n} complete.</b> ${opened.length ? `New level open: ${esc(opened.join(' and '))}.` : 'It shows as completed on the Levels page.'}</p>` : ''}
       ${r1.name !== r0.name ? `<p class="rankup pear">New rank: <b>${esc(r1.name)}</b>. Next up, ${esc(lc(r1.aim))}.</p>` : ''}
-      <p>${o.passed ? 'This round counts as a pass.' : 'Not a pass yet. To pass: ' + esc(o.passText.charAt(0).toLowerCase() + o.passText.slice(1)) + '.'}</p>
+      <p>${o.passed ? (isLevel && !firstPass ? `A pass. ${esc(LV[o.k].name)} stays completed, now passed ${plural(S.passes[o.k], 'time')}.` : 'This round counts as a pass.') : 'Not a pass yet. To pass: ' + esc(o.passText.charAt(0).toLowerCase() + o.passText.slice(1)) + '.' + (isLevel && S.passes[o.k] ? ` ${esc(LV[o.k].name)} stays completed from an earlier pass.` : '')}</p>
       ${o.fix && o.fix.length ? `<h2 class="h3">What to fix</h2><ul class="fix">${o.fix.map(f => `<li>${esc(f)}</li>`).join('')}</ul>` : ''}
       <div class="row">${go ? `<a class="btn btn--go" href="#play-${nk}">Next: ${esc(lc(nxt.name))}</a>` : ''}<a class="btn ${go ? '' : 'btn--go'}" href="#play-${o.k}" id="again">Play again</a><a class="btn btn--quiet" href="#today">Back to today</a></div>
     </section>
@@ -81,7 +84,7 @@ function cardView(host, c, done) {
   };
   $('#flip').focus();
 }
-function missingView(host, m, gone, done) {
+function missingView(host, m, gone, done, last) {
   seen(m.id); const st = P.maps[m.map].stages;
   host.innerHTML = `<div class="stack"><p class="case">${esc(m.case)}</p>
     <div class="sheet transcript" aria-label="The candidate’s answer">${m.lines.map((l, i) => i === gone ? '' : `<p>${esc(l)}</p>`).join('')}</div>
@@ -92,7 +95,7 @@ function missingView(host, m, gone, done) {
     $$('.tile', host).forEach(t => { t.disabled = true; if (Number(t.dataset.i) === gone) t.classList.add('tile--right'); });
     if (!ok) b.classList.add('tile--wrong');
     $('#v', host).innerHTML = `<div class="verdict" role="status"><b>${ok ? 'Caught it.' : 'They skipped ' + esc(lc(st[gone].t)) + '.'}</b>What it could have sounded like: “${esc(m.lines[gone])}”</div>
-      <div class="row section"><button type="button" class="btn btn--go" id="nx">Next</button></div>`;
+      <div class="row section"><button type="button" class="btn btn--go" id="nx">${last ? 'See the result' : 'Next'}</button></div>`;
     $('#nx').focus(); $('#nx').onclick = () => done(ok, gone);
   });
 }
@@ -190,7 +193,7 @@ routes['play-missing'] = () => {
       const id = `ms:${m.id}:${g}`;
       if (ok) { got++; hit(id); } else { fixes.push(`${m.case} The gap was ${lc(stageName(m.map, g))}.`); miss(id, { label: m.case, map: m.map, stage: g, k: 'missing' }); }
       i++; save(); next();
-    });
+    }, i === picks.length - 1);
   };
   next();
 };

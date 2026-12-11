@@ -23,9 +23,17 @@ const stageName = (map, i) => (i < 0 || !P.maps[map] ? 'Closing and habits' : P.
 const onGitHub = /github\.io$/.test(location.hostname);
 
 /* ---------- state ---------- */
-const KEY = 'pm-reps-v2';
-const blank = () => ({ v: 1, xp: 0, days: [], passes: {}, plays: {}, best: {}, items: {}, seen: {}, slips: [], log: [], today: { date: '', done: {} }, unlockAll: false, notes: [], chat: [], requests: [], answers: [], lastMap: 'design', updated: 0 });
-function load() { try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && j.v === 1) return Object.assign(blank(), j); } catch (e) { /* storage off */ } return blank(); }
+const KEY = 'pm-reps-v2', BASE = KEY + ':base';
+const blank = () => ({ v: 1, xp: 0, days: [], passes: {}, plays: {}, best: {}, items: {}, seen: {}, slips: [], log: [], today: { date: '', done: {} }, unlockAll: false, notes: [], chat: [], requests: [], answers: [], earned: {}, epoch: 0, lastMap: 'design', updated: 0 });
+/* fill in what older saves lack: XP earned per level is rebuilt from the round log */
+function norm(j) {
+  const s = Object.assign(blank(), j);
+  if (!j.earned) { s.earned = {}; s.log.forEach(l => { s.earned[l.k] = (s.earned[l.k] || 0) + (l.xp || 0); }); }
+  return s;
+}
+function load() { try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && j.v === 1) return norm(j); } catch (e) { /* storage off */ } return blank(); }
+/* reset, a pasted progress code and undo replace everything, and that wins over any other copy */
+function replaceState(next) { S = norm(next); S.epoch = Date.now(); save(); }
 let S = load();
 function save() { S.updated = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage off */ } cloud.push(); paintStatus(); }
 
@@ -53,11 +61,11 @@ function markRoutine(k) {
 function nextRoutine() { const done = todayDone(), due = dueItems().length; return P.routine.find(r => !done[r.key] && stepLevel(r.level) && !(r.key === 'review' && !due)) || null; }
 function award(k, o) {
   const lv = LV[k], xp = o.passed ? lv.xp : Math.round(lv.xp / 2);
-  markRoutine(k); S.xp += xp; if (!S.days.includes(day())) S.days.push(day());
+  markRoutine(k); S.xp += xp; S.earned[k] = (S.earned[k] || 0) + xp; if (!S.days.includes(day())) S.days.push(day());
   S.plays[k] = (S.plays[k] || 0) + 1; if (o.passed) S.passes[k] = (S.passes[k] || 0) + 1;
   const ratio = o.of ? o.score / o.of : 0, b = S.best[k];
   if (!b || ratio > b.score / b.of) S.best[k] = { score: o.score, of: o.of, d: day() };
-  S.log.unshift({ d: day(), k, score: o.score, of: o.of, xp, passed: !!o.passed }); S.log = S.log.slice(0, 150);
+  S.log.unshift({ d: day(), t: Date.now(), k, score: o.score, of: o.of, xp, passed: !!o.passed }); S.log = S.log.slice(0, 150);
   save(); return xp;
 }
 
@@ -65,14 +73,56 @@ function award(k, o) {
 const STEPS = [1, 3, 7, 14];
 function miss(id, meta) { const it = S.items[id]; S.items[id] = { box: 0, due: addDays(day(), 1), misses: (it ? it.misses : 0) + 1, label: meta.label }; slip(meta.map, meta.stage, meta.k); }
 function hit(id) { const it = S.items[id]; if (!it || it.done || it.due > day()) return; it.box++; if (it.box >= STEPS.length) { it.done = true; it.due = null; } else it.due = addDays(day(), STEPS[it.box]); }
-function slip(map, stage, k) { S.slips.unshift({ d: day(), map: map || 'both', stage: stage ?? -1, k }); S.slips = S.slips.slice(0, 200); }
+function slip(map, stage, k) { S.slips.unshift({ d: day(), t: Date.now(), map: map || 'both', stage: stage ?? -1, k }); S.slips = S.slips.slice(0, 200); }
 const dueItems = () => Object.entries(S.items).filter(([, it]) => !it.done && it.due && it.due <= day()).sort((a, b) => a[1].due.localeCompare(b[1].due)).map(([id]) => id);
 
 /* ---------- Claude, when this copy runs inside claude.ai ---------- */
 const cap = { sample: null, dictation: null, desktop: null, pwa: null, coachOff: false };
 const withTimeout = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('timeout')), ms))]);
+/* key-sorted JSON, so two copies of the same state always compare equal */
+const stable = v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.keys(x).sort().reduce((o, key) => { o[key] = x[key]; return o; }, {}) : x);
+const sameState = (a, b) => stable(Object.assign({}, a, { updated: 0 })) === stable(Object.assign({}, b, { updated: 0 }));
+/* three-way merge: what this copy changed since the last sync, laid on top of what another copy saved */
+function mergeState(base0, mine0, theirs0) {
+  const clone = x => JSON.parse(JSON.stringify(x)), eq = (a, b) => stable(a) === stable(b), n = x => x || 0;
+  const base = norm(base0), mine = norm(mine0), theirs = norm(theirs0);
+  if (n(mine.epoch) !== n(base.epoch)) return Object.assign(clone(mine), { updated: Math.max(Date.now(), n(theirs.updated) + 1) });
+  if (n(theirs.epoch) !== n(base.epoch)) return clone(theirs);
+  const o = clone(theirs);
+  o.xp = Math.max(0, n(theirs.xp) + n(mine.xp) - n(base.xp));
+  ['plays', 'passes', 'earned'].forEach(f => { new Set([...Object.keys(mine[f]), ...Object.keys(base[f])]).forEach(k => { o[f][k] = Math.max(0, n(o[f][k]) + n(mine[f][k]) - n(base[f][k])); }); });
+  Object.entries(mine.seen).forEach(([k, v]) => { o.seen[k] = Math.max(n(o.seen[k]), v); });
+  Object.entries(mine.best).forEach(([k, v]) => {
+    if (eq(v, base.best[k])) return;
+    if (k === 'shuffleTime') { const t = o.best.shuffleTime = Object.assign({}, o.best.shuffleTime); Object.entries(v).forEach(([m, x]) => { if (!t[m] || x < t[m]) t[m] = x; }); return; }
+    const t = o.best[k]; if (!t || v.score / v.of > t.score / t.of) o.best[k] = v;
+  });
+  new Set([...Object.keys(mine.items), ...Object.keys(base.items)]).forEach(k => { const m = mine.items[k]; if (eq(m, base.items[k])) return; if (m === undefined) delete o.items[k]; else o.items[k] = m; });
+  o.days = [...new Set(o.days.concat(mine.days))].sort();
+  const fresh = (m, b) => { if (!b.length) return m.slice(); for (let i = 0; i <= m.length; i++) { const L = Math.min(5, b.length, m.length - i); if (L === 0 || eq(m.slice(i, i + L), b.slice(0, L))) return m.slice(0, i); } return m.slice(); };
+  [['log', 150], ['slips', 200], ['notes', 20]].forEach(([f, cap]) => { o[f] = fresh(mine[f], base[f]).concat(o[f]).slice(0, cap); });
+  if (!eq(mine.chat, base.chat)) o.chat = mine.chat;
+  [['requests', 60], ['answers', 12]].forEach(([f, cap]) => {
+    const b = new Map(base[f].map(x => [x.id, x])), m = new Map(mine[f].map(x => [x.id, x]));
+    const kept = o[f].filter(x => !(b.has(x.id) && !m.has(x.id))).map(x => (m.has(x.id) && !eq(m.get(x.id), b.get(x.id)) ? m.get(x.id) : x)), ids = new Set(kept.map(x => x.id));
+    o[f] = mine[f].filter(x => !b.has(x.id) && !ids.has(x.id)).concat(kept).slice(0, cap);
+  });
+  if (mine.today.date > o.today.date) o.today = mine.today;
+  else if (mine.today.date === o.today.date) o.today = { date: o.today.date, done: Object.assign({}, o.today.done, mine.today.done) };
+  if (mine.unlockAll !== base.unlockAll) o.unlockAll = mine.unlockAll;
+  o.lastMap = mine.lastMap; o.updated = Math.max(Date.now(), n(theirs.updated) + 1);
+  return o;
+}
+/* a cloud document holds at most 256 KB: drop the oldest answers, chat and notes before it gets close */
+function fit() {
+  let size = JSON.stringify(S).length;
+  while (size > 170000 && (S.answers.length > 3 || S.chat.length > 6 || S.notes.length > 5)) {
+    if (S.answers.length > 3) S.answers.pop(); else if (S.chat.length > 6) S.chat.splice(0, 2); else S.notes.pop();
+    size = JSON.stringify(S).length;
+  }
+}
 const cloud = {
-  ref: null, ready: false, busy: false, again: false, t: 0, state: 'local',
+  ref: null, ready: false, busy: false, again: false, t: 0, state: 'local', base: null, sent: 0,
   async init() {
     let db = null, user = null;
     try { [db, user] = await Promise.all([claude.use('db'), claude.use('user')]); } catch (e) { return; }
@@ -81,24 +131,57 @@ const cloud = {
     try {
       const id = await user.id();
       this.ref = db.collection('data/users/' + id).doc('progress');
-      const snap = await withTimeout(this.ref.get(), 10000);
-      const fresh = !(snap.metadata && snap.metadata.fromCache);
-      let remote = null;
-      if (snap.exists) { const d = snap.data(); try { remote = d && d.state ? JSON.parse(d.state) : null; } catch (e) { remote = null; } }
-      if (remote && remote.v === 1 && (remote.updated || 0) > (S.updated || 0)) {
-        S = Object.assign(blank(), remote); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage off */ }
-        paintStatus(); if (!location.hash.startsWith('#play-')) route();
-      }
-      this.ready = fresh; this.state = 'cloud';
-      if (fresh && (S.updated || 0) > ((remote && remote.updated) || 0) && S.log.length) this.push();
-    } catch (e) { this.state = 'failed'; }
-    paintSync();
+      try { const b = JSON.parse(localStorage.getItem(BASE)); this.base = b && b.v === 1 ? b : null; } catch (e) { this.base = null; }
+      if (typeof this.ref.onSnapshot === 'function') this.listen();
+      else this.arrive(await withTimeout(this.ref.get(), 10000));
+    } catch (e) { this.state = 'failed'; paintSync(); }
+  },
+  listen() {
+    const timer = setTimeout(() => { if (!this.ready) { this.state = 'failed'; paintSync(); } }, 10000);
+    this.ref.onSnapshot(snap => { if (snap.metadata && (snap.metadata.fromCache || snap.metadata.hasPendingWrites)) return; clearTimeout(timer); this.arrive(snap); },
+      () => { clearTimeout(timer); if (!this.ready) { this.state = 'failed'; paintSync(); } });
+  },
+  parse(snap) {
+    if (!snap || !snap.exists) return null;
+    try { const d = snap.data(), r = d && d.state ? JSON.parse(d.state) : null; return r && r.v === 1 ? r : null; } catch (e) { return null; }
+  },
+  /* a confirmed copy of the cloud document: fold it in, then send what this copy has that it lacks */
+  arrive(snap) {
+    if (snap.metadata && snap.metadata.fromCache) return;
+    const remote = this.parse(snap), first = !this.ready;
+    if (remote && remote.updated === this.sent && !first) return; /* our own save coming back */
+    const ahead = this.absorb(remote);
+    this.ready = true; this.state = 'cloud'; paintSync();
+    if (ahead) this.push();
+  },
+  setBase(st) { this.base = JSON.parse(JSON.stringify(st)); try { localStorage.setItem(BASE, JSON.stringify(st)); } catch (e) { /* storage off */ } },
+  adopt(st) {
+    S = norm(st); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage off */ }
+    paintStatus(); const h = location.hash.slice(1) || 'today'; if (h === 'today' || h === 'levels') route();
+  },
+  /* returns true when this copy holds rounds the cloud doesn't have yet */
+  absorb(remote) {
+    if (!remote) return S.log.length > 0;
+    if (!this.base) {
+      if ((remote.updated || 0) > (S.updated || 0) || !S.log.length) { this.adopt(remote); this.setBase(remote); return false; }
+      if (sameState(S, remote)) { this.setBase(remote); return false; }
+      return true;
+    }
+    if (sameState(remote, this.base)) return !sameState(S, this.base);
+    if (sameState(S, this.base)) { this.adopt(remote); this.setBase(remote); return false; }
+    this.adopt(mergeState(this.base, S, remote)); this.setBase(remote); return true;
   },
   push() { if (!this.ref || !this.ready) return; clearTimeout(this.t); this.t = setTimeout(() => this.write(), 1500); },
   async write() {
     if (this.busy) { this.again = true; return; }
     this.busy = true;
-    try { await this.ref.set({ state: JSON.stringify(S), updated: S.updated }); this.state = 'cloud'; } catch (e) { this.state = 'failed'; }
+    try {
+      const snap = await withTimeout(this.ref.get(), 10000); /* fold in anything another copy saved since */
+      if (!(snap.metadata && snap.metadata.fromCache)) { const r = this.parse(snap); if (r && r.updated !== this.sent) this.absorb(r); }
+      fit(); const st = JSON.stringify(S); this.sent = S.updated;
+      await this.ref.set({ state: st, updated: S.updated });
+      this.setBase(JSON.parse(st)); this.state = 'cloud';
+    } catch (e) { this.state = 'failed'; }
     this.busy = false; paintSync();
     if (this.again) { this.again = false; this.write(); }
   }
@@ -295,18 +378,18 @@ routes.today = () => {
 /* ---------- levels ---------- */
 routes.levels = () => {
   const row = (lv, n, extra) => {
-    const open = isOpen(lv.key), passes = S.passes[lv.key] || 0, b = S.best[lv.key];
-    const status = !open ? esc(needText(lv.key)) : passes ? `Passed ${plural(passes, 'time')}` : (S.plays[lv.key] ? 'Not passed yet' : 'Open');
-    return `<li class="lvl ${open ? '' : 'lvl--locked'}"><span class="lvl__n">${n}</span>
-      <div class="lvl__main"><div class="lvl__name">${esc(lv.name)}</div><div class="lvl__does">${esc(lv.does)}</div><div class="meta">${status}</div></div>
-      <div class="lvl__cells"><div class="lvl__cell"><b>${esc(lv.time)}</b></div><div class="lvl__cell"><b class="num">${lv.xp} XP</b></div><div class="lvl__cell"><b>${esc(extra || lv.pri)}</b>${b ? `best ${b.score} of ${b.of}` : ''}</div></div>
-      <div class="lvl__go">${open ? `<a class="btn btn--sm" href="#play-${lv.key}">Play</a>` : '<span class="meta">Locked</span>'}</div></li>`;
+    const open = isOpen(lv.key), passes = S.passes[lv.key] || 0, plays = S.plays[lv.key] || 0, b = S.best[lv.key], earned = S.earned[lv.key] || 0, done = passes > 0;
+    const status = !open ? esc(needText(lv.key)) : done ? `Passed ${plural(passes, 'time')} in ${plural(plays, 'round')}` : plays ? `Played ${plural(plays, 'time')}, not passed yet` : 'Open, not played yet';
+    return `<li class="lvl ${open ? '' : 'lvl--locked'} ${done ? 'lvl--done' : ''}"><span class="lvl__n">${n}</span>
+      <div class="lvl__main"><div class="lvl__name">${esc(lv.name)}${done ? ' <span class="done-tag">Completed</span>' : ''}</div><div class="lvl__does">${esc(lv.does)}</div><div class="meta">${status}</div></div>
+      <div class="lvl__cells"><div class="lvl__cell"><b>${esc(lv.time)}</b></div><div class="lvl__cell"><b class="num">${earned} XP</b>earned, +${lv.xp} a round</div><div class="lvl__cell"><b>${esc(extra || lv.pri)}</b>${b ? `best ${b.score} of ${b.of}` : ''}</div></div>
+      <div class="lvl__go">${open ? `<a class="btn btn--sm" href="#play-${lv.key}">${done ? 'Play again' : 'Play'}</a>` : '<span class="meta">Locked</span>'}</div></li>`;
   };
-  const locked = P.levels.some(l => !isOpen(l.key));
+  const locked = P.levels.some(l => !isOpen(l.key)), nDone = P.levels.filter(l => (S.passes[l.key] || 0) > 0).length;
   view.innerHTML = `<div class="wrap">
-    <div class="head head--row"><div><h1>Eight levels, easy to hard</h1><p class="lead">Each one opens when you pass the level that feeds it, not when XP piles up.</p></div>
+    <div class="head head--row"><div><h1>Eight levels, easy to hard</h1><p class="lead">${nDone ? `${nDone} of ${P.levels.length} levels completed, ${S.xp} XP in total.` : 'Pass a level to complete it.'} Each level opens when you pass the one that feeds it.</p></div>
     ${locked ? '<button type="button" class="btn btn--sm" id="openAll">Interview this week? Open all</button>' : ''}</div>
-    <div class="lvls__head" aria-hidden="true"><span></span><span>Level</span><span>Time</span><span>XP</span><span>Priority for you</span><span></span></div>
+    <div class="lvls__head" aria-hidden="true"><span></span><span>Level</span><span>Time</span><span>XP earned</span><span>Priority for you</span><span></span></div>
     <ol class="lvls">${P.levels.map(l => row(l, l.n)).join('')}
     ${STORIES ? row({ key: 'stories', name: 'Story recall', does: 'A behavioural question, your STAR answer aloud, then the story notes from your bank.', time: '90 seconds a question', xp: 20 }, 'S', 'Private') : ''}</ol>
     <p class="meta section">Pass rules: ${P.levels.map(l => `${l.name}, ${l.pass.charAt(0).toLowerCase() + l.pass.slice(1)}`).join('. ')}.</p></div>`;
@@ -375,10 +458,10 @@ routes.progress = () => {
   paintInstall();
   $('#unlockAll').onchange = e => { S.unlockAll = e.target.checked; save(); };
   const help = $('#moveHelp');
-  const undoable = (msg, prev) => { undoState = prev; help.className = 'help'; help.innerHTML = esc(msg) + ' <button type="button" class="btn btn--quiet" id="undo">Undo</button>'; $('#undo').onclick = () => { S = undoState; save(); route(); }; setTimeout(() => { if (undoState === prev) undoState = null; }, 10000); };
+  const undoable = (msg, prev) => { undoState = prev; help.className = 'help'; help.innerHTML = esc(msg) + ' <button type="button" class="btn btn--quiet" id="undo">Undo</button>'; $('#undo').onclick = () => { replaceState(undoState); route(); }; setTimeout(() => { if (undoState === prev) undoState = null; }, 10000); };
   $('#copyCode').onclick = async () => { const code = btoa(unescape(encodeURIComponent(JSON.stringify(S)))); try { await navigator.clipboard.writeText(code); help.className = 'help'; help.textContent = 'Code copied.'; } catch (e) { $('#code').value = code; $('#code').select(); help.textContent = 'Copy the selected code.'; } };
-  $('#loadCode').onclick = () => { try { const j = JSON.parse(decodeURIComponent(escape(atob($('#code').value.trim())))); if (!j || j.v !== 1) throw new Error('shape'); const prev = S; S = Object.assign(blank(), j); save(); route(); routes.progress(); undoable('Progress loaded.', prev); } catch (e) { const c = $('#code'); c.setAttribute('aria-invalid', 'true'); help.className = 'help help--err'; help.textContent = 'That code didn’t read as PM Reps progress. Copy it again from the other device.'; c.focus(); } };
-  $('#reset').onclick = () => { const prev = S; S = blank(); save(); routes.progress(); undoable('Progress reset.', prev); };
+  $('#loadCode').onclick = () => { try { const j = JSON.parse(decodeURIComponent(escape(atob($('#code').value.trim())))); if (!j || j.v !== 1) throw new Error('shape'); const prev = S; replaceState(j); route(); routes.progress(); undoable('Progress loaded.', prev); } catch (e) { const c = $('#code'); c.setAttribute('aria-invalid', 'true'); help.className = 'help help--err'; help.textContent = 'That code didn’t read as PM Reps progress. Copy it again from the other device.'; c.focus(); } };
+  $('#reset').onclick = () => { const prev = S; replaceState(blank()); routes.progress(); undoable('Progress reset.', prev); };
 };
 function paintInstall() {
   const box = $('#install'); if (!box) return;
