@@ -449,19 +449,30 @@ routes.levels = () => {
 /* ---------- maps (practice first) ---------- */
 let mapsShown = false;
 const mapList = k => `<ol class="map">${P.maps[k].stages.map(s => `<li><div><b>${esc(s.t)}</b><span>${esc(s.q)}</span></div></li>`).join('')}</ol>`;
+/* printable worksheets for practice on paper. Inside claude.ai the frame blocks downloads, so the links go to the public copy */
+const SHEETS_BASE = onGitHub || /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'sheets/' : 'https://saikrishnavvh.github.io/pm-prep/v2/sheets/';
+function sheetsSection() {
+  const link = (file, label) => `<a class="btn btn--sm" href="${SHEETS_BASE}${file}"${onGitHub ? ' target="_blank" rel="noopener"' : ''}>${label}</a>`;
+  const kinds = [['One page', 'All six stages and the close on one A4 sheet. Best for quick timed drills.', '-one-page'],
+    ['Three pages', 'Two stages a page, with room to write in full. Print double-sided.', '']];
+  return `<section class="section" aria-labelledby="ws-h"><h2 id="ws-h">Print a worksheet</h2>
+    <p class="lead">Practise a case on paper: fill one box per stage, and use the shaded cues only when you’re stuck. PDF, A4.</p>
+    <div class="grid2">${kinds.map(([name, note, suffix]) => `<div class="well stack"><h3 class="h3">${name}</h3><p class="meta">${note}</p>
+      <div class="row">${link(`pm-reps-product-design-case${suffix}.pdf`, 'Product design')}${link(`pm-reps-product-strategy-case${suffix}.pdf`, 'Product strategy')}</div></div>`).join('')}</div></section>`;
+}
 routes.maps = () => {
   const tried = S.log.some(l => l.d === day());
   if (!tried && !mapsShown) {
     view.innerHTML = `<div class="wrap"><div class="empty sheet"><h1>Attempt first, then check the map</h1>
       <p class="lead">Recall is what sticks. Play one round, even a bad one, and the maps open here for the rest of the day.</p>
-      <div class="row"><a class="btn btn--go" href="#play-shuffle">Play framework shuffle</a><button type="button" class="btn btn--quiet" id="peek">Show the maps anyway</button></div></div></div>`;
+      <div class="row"><a class="btn btn--go" href="#play-shuffle">Play framework shuffle</a><button type="button" class="btn btn--quiet" id="peek">Show the maps anyway</button></div></div>${sheetsSection()}</div>`;
     $('#peek').onclick = () => { mapsShown = true; route(); };
     return;
   }
   const u = P.cards.filter(c => c.map === 'both').slice(0, 2);
   view.innerHTML = `<div class="wrap"><div class="head"><h1>Two maps, one spine</h1><p class="lead">Defaults to reach for, not scripts to recite.</p></div>
     <div class="maps">${['design', 'strategy'].map(k => `<section class="sheet" aria-labelledby="m-${k}"><h2 id="m-${k}">${esc(P.maps[k].name)}</h2><p class="arc">${esc(P.maps[k].arc.join(', then '))}</p>${mapList(k)}</section>`).join('')}</div>
-    <div class="grid2 section">${u.map(c => `<section class="well" aria-labelledby="u-${c.id}"><h2 id="u-${c.id}" class="h3">${esc(c.q)}</h2><ul class="cues">${c.a.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>`).join('')}</div></div>`;
+    <div class="grid2 section">${u.map(c => `<section class="well" aria-labelledby="u-${c.id}"><h2 id="u-${c.id}" class="h3">${esc(c.q)}</h2><ul class="cues">${c.a.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>`).join('')}</div>${sheetsSection()}</div>`;
 };
 
 /* ---------- progress ---------- */
