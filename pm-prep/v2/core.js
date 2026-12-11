@@ -1,0 +1,370 @@
+/* PM Reps core: helpers, state, spaced repetition, Claude capabilities, router and the four main views.
+   Text from data, storage or Claude is escaped or set with textContent. */
+'use strict';
+const P = window.PM, BANK = window.PM_BANK || [];
+let STORIES = window.PM_STORIES || null;
+const view = document.getElementById('view');
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const shuffle = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const pad = n => String(n).padStart(2, '0');
+const day = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const addDays = (s, n) => { const [y, m, d] = s.split('-').map(Number); return day(new Date(y, m - 1, d + n)); };
+const fmtDay = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); };
+const mmss = s => { const a = Math.abs(Math.round(s)); return `${s < -0.5 ? '+' : ''}${Math.floor(a / 60)}:${pad(a % 60)}`; };
+const lc = t => (/^[A-Z]{2}/.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1));
+const plural = (n, one, many) => `${n} ${n === 1 ? one : (many || one + 's')}`;
+const LV = Object.fromEntries(P.levels.map(l => [l.key, l]));
+LV.review = { key: 'review', name: 'Review mistakes', xp: 15 };
+LV.stories = { key: 'stories', name: 'Story recall', xp: 20, secs: 90 };
+const stageName = (map, i) => (i < 0 || !P.maps[map] ? 'Closing and habits' : P.maps[map].stages[i].t);
+const onGitHub = /github\.io$/.test(location.hostname);
+
+/* ---------- state ---------- */
+const KEY = 'pm-reps-v2';
+const blank = () => ({ v: 1, xp: 0, days: [], passes: {}, plays: {}, best: {}, items: {}, seen: {}, slips: [], log: [], today: { date: '', done: {} }, unlockAll: false, notes: [], lastMap: 'design', updated: 0 });
+function load() { try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && j.v === 1) return Object.assign(blank(), j); } catch (e) { /* storage off */ } return blank(); }
+let S = load();
+function save() { S.updated = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage off */ } cloud.push(); paintStatus(); }
+
+function streak() { const set = new Set(S.days); let d = day(); if (!set.has(d)) d = addDays(d, -1); let n = 0; while (set.has(d)) { n++; d = addDays(d, -1); } return n; }
+function rankOf(xp) { let r = P.ranks[0]; for (const k of P.ranks) if (xp >= k.from) r = k; return r; }
+const nextRank = xp => P.ranks.find(k => k.from > xp) || null;
+function isOpen(k) { if (S.unlockAll || !P.unlock[k]) return true; return P.unlock[k].every(r => Array.isArray(r) ? r.some(x => (S.passes[x] || 0) > 0) : (S.passes[r] || 0) > 0); }
+const needText = k => 'Opens after a pass in ' + P.unlock[k].map(r => Array.isArray(r) ? r.map(x => lc(LV[x].name)).join(' or ') : lc(LV[r].name)).join(' and ');
+function todayDone() { if (S.today.date !== day()) S.today = { date: day(), done: {} }; return S.today.done; }
+/* a routine block whose level is still closed points at the open level that unlocks it, or waits */
+const routineLevels = () => P.routine.map(r => r.level);
+function stepLevel(k) {
+  if (k === 'review' || isOpen(k)) return k;
+  for (const r of P.unlock[k]) {
+    const opts = Array.isArray(r) ? r : [r]; if (opts.some(x => (S.passes[x] || 0) > 0)) continue;
+    const sub = opts.find(x => isOpen(x) && !routineLevels().includes(x)); if (sub) return sub;
+  }
+  return null;
+}
+function markRoutine(k) {
+  const done = todayDone();
+  const r = P.routine.find(r => !done[r.key] && (stepLevel(r.level) === k || (r.key === 'seg' && k === 'select')));
+  if (r) done[r.key] = true;
+}
+function nextRoutine() { const done = todayDone(), due = dueItems().length; return P.routine.find(r => !done[r.key] && stepLevel(r.level) && !(r.key === 'review' && !due)) || null; }
+function award(k, o) {
+  const lv = LV[k], xp = o.passed ? lv.xp : Math.round(lv.xp / 2);
+  markRoutine(k); S.xp += xp; if (!S.days.includes(day())) S.days.push(day());
+  S.plays[k] = (S.plays[k] || 0) + 1; if (o.passed) S.passes[k] = (S.passes[k] || 0) + 1;
+  const ratio = o.of ? o.score / o.of : 0, b = S.best[k];
+  if (!b || ratio > b.score / b.of) S.best[k] = { score: o.score, of: o.of, d: day() };
+  S.log.unshift({ d: day(), k, score: o.score, of: o.of, xp, passed: !!o.passed }); S.log = S.log.slice(0, 150);
+  save(); return xp;
+}
+
+/* spaced repetition: a miss comes back after 1 day, then 3, 7 and 14 on each correct review */
+const STEPS = [1, 3, 7, 14];
+function miss(id, meta) { const it = S.items[id]; S.items[id] = { box: 0, due: addDays(day(), 1), misses: (it ? it.misses : 0) + 1, label: meta.label }; slip(meta.map, meta.stage, meta.k); }
+function hit(id) { const it = S.items[id]; if (!it || it.done || it.due > day()) return; it.box++; if (it.box >= STEPS.length) { it.done = true; it.due = null; } else it.due = addDays(day(), STEPS[it.box]); }
+function slip(map, stage, k) { S.slips.unshift({ d: day(), map: map || 'both', stage: stage ?? -1, k }); S.slips = S.slips.slice(0, 200); }
+const dueItems = () => Object.entries(S.items).filter(([, it]) => !it.done && it.due && it.due <= day()).sort((a, b) => a[1].due.localeCompare(b[1].due)).map(([id]) => id);
+
+/* ---------- Claude, when this copy runs inside claude.ai ---------- */
+const cap = { sample: null, dictation: null, desktop: null, pwa: null, coachOff: false };
+const withTimeout = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('timeout')), ms))]);
+const cloud = {
+  ref: null, ready: false, busy: false, again: false, t: 0, state: 'local',
+  async init() {
+    let db = null, user = null;
+    try { [db, user] = await Promise.all([claude.use('db'), claude.use('user')]); } catch (e) { return; }
+    if (!db || !user) return;
+    this.state = 'syncing'; paintSync();
+    try {
+      const id = await user.id();
+      this.ref = db.collection('data/users/' + id).doc('progress');
+      const snap = await withTimeout(this.ref.get(), 10000);
+      const fresh = !(snap.metadata && snap.metadata.fromCache);
+      let remote = null;
+      if (snap.exists) { const d = snap.data(); try { remote = d && d.state ? JSON.parse(d.state) : null; } catch (e) { remote = null; } }
+      if (remote && remote.v === 1 && (remote.updated || 0) > (S.updated || 0)) {
+        S = Object.assign(blank(), remote); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage off */ }
+        paintStatus(); if (!location.hash.startsWith('#play-')) route();
+      }
+      this.ready = fresh; this.state = 'cloud';
+      if (fresh && (S.updated || 0) > ((remote && remote.updated) || 0) && S.log.length) this.push();
+    } catch (e) { this.state = 'failed'; }
+    paintSync();
+  },
+  push() { if (!this.ref || !this.ready) return; clearTimeout(this.t); this.t = setTimeout(() => this.write(), 1500); },
+  async write() {
+    if (this.busy) { this.again = true; return; }
+    this.busy = true;
+    try { await this.ref.set({ state: JSON.stringify(S), updated: S.updated }); this.state = 'cloud'; } catch (e) { this.state = 'failed'; }
+    this.busy = false; paintSync();
+    if (this.again) { this.again = false; this.write(); }
+  }
+};
+let dictTarget = null;
+async function initClaude() {
+  if (!(window.claude && typeof window.claude.use === 'function')) return;
+  const use = n => claude.use(n).catch(() => null);
+  cloud.init();
+  const [sample, dictation, desktop] = await Promise.all([use('sample'), use('dictation'), use('desktop')]);
+  cap.sample = sample; cap.dictation = dictation; cap.desktop = desktop;
+  if (dictation) {
+    dictation.onFinal(({ text }) => { if (dictTarget && text) { const a = dictTarget.area; a.value = (a.value ? a.value.replace(/\s*$/, ' ') : '') + text.trim(); a.dispatchEvent(new Event('input')); } });
+    dictation.onPartial(({ text }) => { if (dictTarget) dictTarget.hint.textContent = text ? 'Hearing: ' + text : ''; });
+    dictation.onState(({ state }) => { if (!dictTarget) return; const on = state === 'listening'; dictTarget.btn.textContent = on ? 'Stop dictating' : 'Dictate'; dictTarget.btn.setAttribute('aria-pressed', String(on)); if (!on) dictTarget.hint.textContent = ''; });
+  }
+  if (desktop && desktop.app) { desktop.app.dock.setIcon(drawIcon()).catch(() => {}); badge(); }
+  if (!location.hash.startsWith('#play-')) route(); else $$('[data-dictate]').forEach(bindDictate);
+}
+function badge() { const n = dueItems().length; if (cap.desktop && cap.desktop.app) cap.desktop.app.dock.setBadge(n ? String(n) : '').catch(() => {}); }
+function drawIcon() {
+  const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), cs = getComputedStyle(document.documentElement);
+  x.fillStyle = cs.getPropertyValue('--color-accent').trim(); x.beginPath(); x.roundRect(0, 0, 256, 256, 56); x.fill();
+  x.fillStyle = cs.getPropertyValue('--color-accent-deep').trim(); x.fillRect(0, 214, 256, 42);
+  x.fillStyle = cs.getPropertyValue('--color-ink').trim(); x.font = '600 112px Chillax, Nunito, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('PM', 128, 118);
+  return c.toDataURL('image/png');
+}
+function bindDictate(btn) {
+  const area = document.getElementById(btn.dataset.dictate), hint = document.getElementById(btn.dataset.dictate + '-hint');
+  if (!cap.dictation || !area) { btn.hidden = true; return; }
+  btn.hidden = false;
+  btn.onclick = () => {
+    if (btn.getAttribute('aria-pressed') === 'true') { cap.dictation.stop().catch(() => {}); return; }
+    dictTarget = { area, hint, btn };
+    cap.dictation.start().catch(e => { if (e && e.code === 'not_granted') { cap.dictation = null; $$('[data-dictate]').forEach(b => { b.hidden = true; }); } if (hint) hint.textContent = 'Dictation did not start. Type instead.'; });
+  };
+}
+const dictBtn = id => `<button type="button" class="btn btn--sm" data-dictate="${id}" aria-pressed="false" hidden>Dictate</button>`;
+
+/* the coach: Claude in claude.ai, a prefilled claude.ai chat on the public site */
+function coachPrompt(ctx, note) {
+  const ans = (ctx.answer || '').slice(0, 2600);
+  return [
+    'You are a sharp, direct PM interview coach. I practise product design and product strategy cases on a trainer built on two framework maps.',
+    'Product design: clarify objective, user segmentation, pain points, solutions, MVP & experience, success metrics. Product strategy: clarify objective, assess landscape, identify opportunities, strategic choices, execution roadmap, success metrics.',
+    `Drill: ${ctx.level}.`, ctx.caseText ? `Case: ${ctx.caseText}` : '', ans ? `My attempt:\n${ans}` : '', ctx.score ? `Result: ${ctx.score}` : '',
+    note ? `My comment: ${note}` : 'I left no comment.',
+    'Reply in under 180 words of plain text, no headings, "- " bullets allowed. If my comment asks something, answer it first. Then name the one thing that cost me most, rewrite one line of my answer the way a strong candidate would say it, and give me one drill for tomorrow.'
+  ].filter(Boolean).join('\n\n');
+}
+function coachPanel(ctx) {
+  const inApp = !!cap.sample && !cap.coachOff;
+  return `<section class="section sheet coach" aria-labelledby="coach-h">
+    <h2 id="coach-h">Ask Claude about this round</h2>
+    <p class="meta">${inApp ? 'Claude reads your attempt and your comment, then replies here.' : 'Opens a new chat on claude.ai with your attempt and comment filled in.'}</p>
+    <div class="field"><label for="note">Your comment or question (optional)</label><textarea id="note" class="area" rows="3"></textarea></div>
+    <div class="row"><button type="button" class="btn" id="ask">Ask Claude</button><button type="button" class="btn btn--quiet" id="copyP">Copy prompt</button></div>
+    <div class="reply" id="reply" aria-live="polite"></div>
+  </section>`;
+}
+function paintReply(el, text) {
+  el.textContent = ''; let ul = null;
+  for (const line of String(text).split('\n')) {
+    const t = line.trim(); if (!t) { ul = null; continue; }
+    const m = t.match(/^[-*•]\s+(.*)/);
+    if (m) { if (!ul) { ul = document.createElement('ul'); el.appendChild(ul); } const li = document.createElement('li'); li.textContent = m[1].replace(/\*\*/g, ''); ul.appendChild(li); }
+    else { ul = null; const p = document.createElement('p'); p.textContent = t.replace(/\*\*/g, '').replace(/^#+\s*/, ''); el.appendChild(p); }
+  }
+}
+function bindCoach(ctx) {
+  const ask = $('#ask'), reply = $('#reply'), noteEl = $('#note'); if (!ask) return;
+  $('#copyP').onclick = async () => {
+    const text = coachPrompt(ctx, noteEl.value.trim());
+    try { await navigator.clipboard.writeText(text); reply.className = 'reply'; reply.textContent = 'Prompt copied. Paste it into any Claude chat.'; }
+    catch (e) { reply.className = 'reply'; reply.innerHTML = '<label class="label" for="pp">Copy this prompt</label><textarea id="pp" class="area" rows="6" readonly></textarea>'; const pp = $('#pp'); pp.value = text; pp.select(); }
+  };
+  ask.onclick = async () => {
+    const note = noteEl.value.trim(), text = coachPrompt(ctx, note);
+    if (!cap.sample || cap.coachOff) {
+      if (!navigator.onLine) { reply.className = 'reply reply--err'; reply.textContent = 'You’re offline. Copy the prompt and ask when you’re back online.'; return; }
+      window.open('https://claude.ai/new?q=' + encodeURIComponent(text), '_blank', 'noopener');
+      S.notes.unshift({ d: day(), level: ctx.level, note, reply: 'Sent to claude.ai' }); S.notes = S.notes.slice(0, 20); save();
+      reply.className = 'reply'; reply.textContent = 'Opened claude.ai in a new tab with your round filled in.'; return;
+    }
+    ask.setAttribute('aria-busy', 'true'); ask.disabled = true; ask.innerHTML = '<span class="spin keep-motion" aria-hidden="true"></span>Claude is reading';
+    reply.className = 'reply'; reply.textContent = '';
+    try {
+      const out = await cap.sample(text, { modelTier: 'default', cache: false, onText: ({ text: t }) => paintReply(reply, t) });
+      paintReply(reply, out.text);
+      S.notes.unshift({ d: day(), level: ctx.level, note, reply: out.text.slice(0, 1500) }); S.notes = S.notes.slice(0, 20); save();
+    } catch (e) {
+      reply.className = 'reply reply--err';
+      if (e && e.code === 'not_granted') { cap.coachOff = true; reply.textContent = 'Claude access was declined for this page. Ask Claude now opens claude.ai instead, and Copy prompt still works.'; }
+      else if (e && e.code === 'rate_limited') reply.textContent = 'Claude is busy right now. Try again in a minute.';
+      else reply.textContent = 'Claude didn’t answer this time. Copy the prompt into a chat instead.';
+    }
+    ask.removeAttribute('aria-busy'); ask.disabled = false; ask.textContent = 'Ask Claude again';
+  };
+}
+
+/* ---------- shell ---------- */
+function paintStatus() {
+  const n = streak();
+  $('#st-streak').textContent = n ? `${n}-day streak` : 'No streak yet';
+  $('#st-xp').textContent = `${S.xp} XP`;
+  badge();
+}
+function paintSync() { const el = $('#sync'); if (el) el.textContent = syncText(); }
+const syncText = () => ({ local: 'Progress is saved in this browser.', syncing: 'Connecting to your Claude account…', cloud: 'Progress is saved to your Claude account and follows you across devices.', failed: 'Couldn’t reach your Claude account. Progress stays in this browser for now.' }[cloud.state]);
+
+let live = [];
+function clean() { live.forEach(f => { try { f(); } catch (e) { /* already stopped */ } }); live = []; if (dictTarget && cap.dictation) cap.dictation.stop().catch(() => {}); dictTarget = null; }
+const routes = {};
+function route() {
+  clean();
+  const h = location.hash.slice(1) || 'today';
+  const fn = routes[h] || routes.today;
+  $$('.tabs a').forEach(a => a.toggleAttribute('aria-current', a.dataset.tab === h || (h.startsWith('play-') && a.dataset.tab === 'levels')));
+  $$('.tabs a[aria-current]').forEach(a => a.setAttribute('aria-current', 'page'));
+  fn();
+  $$('[data-dictate]').forEach(bindDictate);
+  window.scrollTo(0, 0); view.focus({ preventScroll: true });
+}
+addEventListener('hashchange', route);
+
+/* ---------- today ---------- */
+routes.today = () => {
+  const done = todayDone(), due = dueItems().length, nxt = nextRoutine(), r = rankOf(S.xp), nr = nextRank(S.xp);
+  const prog = nr ? (S.xp - r.from) / (nr.from - r.from) : 1;
+  const steps = P.routine.map(st => {
+    const clear = st.key === 'review' && !due && !done[st.key], k = stepLevel(st.level), lv = LV[k || st.level];
+    const state = done[st.key] ? 'done' : clear ? 'clear' : !k ? 'shut' : nxt && nxt.key === st.key ? 'next' : 'later';
+    const sub = st.key === 'review' ? (due ? `${plural(due, 'mistake')} due back today` : 'Nothing due today')
+      : !k ? needText(st.level) : k !== st.level ? `For now, level ${lv.n}: ${lc(lv.name)}. A pass opens ${lc(LV[st.level].name)}.` : `Level ${lv.n}, ${lc(lv.name)}`;
+    const act = state === 'done' ? '<span class="tick">Done ✓</span>' : state === 'clear' ? '<span class="tick">Clear</span>' : state === 'shut' ? '<span class="tick">Locked</span>'
+      : `<a class="btn ${state === 'next' ? 'btn--go' : 'btn--sm'}" href="#play-${k}">${state === 'next' ? 'Start' : 'Open'}</a>`;
+    return `<li class="step ${state === 'done' ? 'step--done' : state === 'next' ? 'step--next' : ''}"><span class="step__min">${st.min}<small>min</small></span><div><div class="step__name">${esc(st.name)}</div><div class="step__sub">${esc(sub)}</div></div>${act}</li>`;
+  }).join('');
+  const fresh = !S.log.length;
+  view.innerHTML = `<div class="wrap">
+    <div class="head"><h1>${fresh ? 'Your first 20 minutes' : nxt ? 'Today’s 20 minutes' : 'Today’s reps are done'}</h1>
+    <p class="lead">${fresh ? 'Five short blocks. Attempt each one before you open the maps.' : nxt ? 'Five short blocks. Attempt first, check the map after.' : 'Come back tomorrow to keep the streak, or replay a level that felt shaky.'}</p></div>
+    <div class="today">
+      <section aria-label="Today’s routine"><ol class="route">${steps}</ol>
+        <p class="meta section">${cap.sample ? 'Claude is connected: add a comment after any round and Claude replies under it.' : 'After any round, Ask Claude opens claude.ai with your attempt filled in.'}</p></section>
+      <section class="sheet rank" aria-labelledby="rank-h">
+        <h2 id="rank-h" class="rank__name">${esc(r.name)}</h2>
+        <p>${esc(r.aim)}.</p>
+        <div><div class="meter" role="img" aria-label="${nr ? `${S.xp - r.from} of ${nr.from - r.from} XP to ${nr.name}` : 'Top rank reached'}"><i style="--p:${Math.min(1, prog).toFixed(3)}"></i></div>
+        <p class="meta">${nr ? `${nr.from - S.xp} XP to ${esc(nr.name)}` : 'Top rank. Keep the streak.'}</p></div>
+        <dl class="facts"><div><dt>Streak</dt><dd class="num">${plural(streak(), 'day')}</dd></div><div><dt>Due back</dt><dd class="num">${due}</dd></div><div><dt>Total XP</dt><dd class="num">${S.xp}</dd></div></dl>
+        ${fresh ? '<p class="meta">No rounds yet. The first block takes two minutes.</p>' : ''}
+      </section>
+    </div></div>`;
+};
+
+/* ---------- levels ---------- */
+routes.levels = () => {
+  const row = (lv, n, extra) => {
+    const open = isOpen(lv.key), passes = S.passes[lv.key] || 0, b = S.best[lv.key];
+    const status = !open ? esc(needText(lv.key)) : passes ? `Passed ${plural(passes, 'time')}` : (S.plays[lv.key] ? 'Not passed yet' : 'Open');
+    return `<li class="lvl ${open ? '' : 'lvl--locked'}"><span class="lvl__n">${n}</span>
+      <div class="lvl__main"><div class="lvl__name">${esc(lv.name)}</div><div class="lvl__does">${esc(lv.does)}</div><div class="meta">${status}</div></div>
+      <div class="lvl__cells"><div class="lvl__cell"><b>${esc(lv.time)}</b></div><div class="lvl__cell"><b class="num">${lv.xp} XP</b></div><div class="lvl__cell"><b>${esc(extra || lv.pri)}</b>${b ? `best ${b.score} of ${b.of}` : ''}</div></div>
+      <div class="lvl__go">${open ? `<a class="btn btn--sm" href="#play-${lv.key}">Play</a>` : '<span class="meta">Locked</span>'}</div></li>`;
+  };
+  const locked = P.levels.some(l => !isOpen(l.key));
+  view.innerHTML = `<div class="wrap">
+    <div class="head head--row"><div><h1>Eight levels, easy to hard</h1><p class="lead">Each one opens when you pass the level that feeds it, not when XP piles up.</p></div>
+    ${locked ? '<button type="button" class="btn btn--sm" id="openAll">Interview this week? Open all</button>' : ''}</div>
+    <div class="lvls__head" aria-hidden="true"><span></span><span>Level</span><span>Time</span><span>XP</span><span>Priority for you</span><span></span></div>
+    <ol class="lvls">${P.levels.map(l => row(l, l.n)).join('')}
+    ${STORIES ? row({ key: 'stories', name: 'Story recall', does: 'A behavioural question, your STAR answer aloud, then the story notes from your bank.', time: '90 seconds a question', xp: 20 }, 'S', 'Private') : ''}</ol>
+    <p class="meta section">Pass rules: ${P.levels.map(l => `${l.name}, ${l.pass.charAt(0).toLowerCase() + l.pass.slice(1)}`).join('. ')}.</p></div>`;
+  const b = $('#openAll'); if (b) b.onclick = () => { S.unlockAll = true; save(); route(); };
+};
+
+/* ---------- maps (practice first) ---------- */
+let mapsShown = false;
+const mapList = k => `<ol class="map">${P.maps[k].stages.map(s => `<li><div><b>${esc(s.t)}</b><span>${esc(s.q)}</span></div></li>`).join('')}</ol>`;
+routes.maps = () => {
+  const tried = S.log.some(l => l.d === day());
+  if (!tried && !mapsShown) {
+    view.innerHTML = `<div class="wrap"><div class="empty sheet"><h1>Attempt first, then check the map</h1>
+      <p class="lead">Recall is what sticks. Play one round, even a bad one, and the maps open here for the rest of the day.</p>
+      <div class="row"><a class="btn btn--go" href="#play-shuffle">Play framework shuffle</a><button type="button" class="btn btn--quiet" id="peek">Show the maps anyway</button></div></div></div>`;
+    $('#peek').onclick = () => { mapsShown = true; route(); };
+    return;
+  }
+  const u = P.cards.filter(c => c.map === 'both').slice(0, 2);
+  view.innerHTML = `<div class="wrap"><div class="head"><h1>Two maps, one spine</h1><p class="lead">Defaults to reach for, not scripts to recite.</p></div>
+    <div class="maps">${['design', 'strategy'].map(k => `<section class="sheet" aria-labelledby="m-${k}"><h2 id="m-${k}">${esc(P.maps[k].name)}</h2><p class="arc">${esc(P.maps[k].arc.join(', then '))}</p>${mapList(k)}</section>`).join('')}</div>
+    <div class="grid2 section">${u.map(c => `<section class="well" aria-labelledby="u-${c.id}"><h2 id="u-${c.id}" class="h3">${esc(c.q)}</h2><ul class="cues">${c.a.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>`).join('')}</div></div>`;
+};
+
+/* ---------- progress ---------- */
+let undoState = null;
+routes.progress = () => {
+  const r = rankOf(S.xp), mastered = Object.values(S.items).filter(i => i.done).length;
+  const since = addDays(day(), -30), counts = {};
+  S.slips.filter(s => s.d >= since).forEach(s => { const key = s.map + ':' + s.stage; counts[key] = (counts[key] || 0) + 1; });
+  const slips = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 6), top = slips.length ? slips[0][1] : 1;
+  const best = P.levels.filter(l => S.best[l.key]);
+  const sb = S.best.shuffleTime || {};
+  view.innerHTML = `<div class="wrap">
+    <div class="head"><h1>Progress</h1><p class="meta" id="sync">${esc(syncText())}</p></div>
+    <dl class="facts sheet"><div><dt>Total XP</dt><dd class="num">${S.xp}</dd></div><div><dt>Streak</dt><dd class="num">${plural(streak(), 'day')}</dd></div><div><dt>Days practised</dt><dd class="num">${S.days.length}</dd></div></dl>
+    <div class="grid2 section">
+      <section aria-labelledby="lad-h"><h2 id="lad-h">PM mastery ranks</h2><ol class="ladder">${P.ranks.map((k, i) => { const to = P.ranks[i + 1] ? P.ranks[i + 1].from - 1 : null; return `<li${k === r ? ' aria-current="step"' : ''}><div><b>${esc(k.name)}</b><br><span>${esc(k.aim)}</span></div><span class="num">${k.from}${to ? ' to ' + to : '+'} XP</span></li>`; }).join('')}</ol></section>
+      <section aria-labelledby="slip-h"><h2 id="slip-h">Where you slip</h2>
+        ${slips.length ? `<p class="meta">Stages missed in the last 30 days, across every level.</p><ul class="bars">${slips.map(([key, n]) => { const [m, st] = key.split(':'); return `<li><span>${esc(stageName(m, Number(st)))}<br><span class="meta">${esc(m === 'both' ? 'Any case' : P.maps[m].name)}</span></span><i style="--p:${(n / top).toFixed(3)}" aria-hidden="true"></i><b>${n}</b></li>`; }).join('')}</ul>
+          <p class="meta">${plural(mastered, 'item')} cleared from review after 14 days.</p>`
+          : '<div class="empty"><p>No slips recorded yet. Misses from every level land here, so you can see which stage keeps escaping.</p><a class="btn btn--sm" href="#play-missing">Play find the missing step</a></div>'}
+      </section></div>
+    <div class="grid2 section">
+      <section aria-labelledby="best-h"><h2 id="best-h">Personal bests</h2>
+        ${best.length || sb.design || sb.strategy ? `<table><thead><tr><th>Level</th><th class="num">Best</th></tr></thead><tbody>
+          ${sb.design ? `<tr><td>Shuffle, design map</td><td class="num">${sb.design.toFixed(1)} s</td></tr>` : ''}${sb.strategy ? `<tr><td>Shuffle, strategy map</td><td class="num">${sb.strategy.toFixed(1)} s</td></tr>` : ''}
+          ${best.map(l => `<tr><td>${esc(l.name)}</td><td class="num">${S.best[l.key].score} of ${S.best[l.key].of}</td></tr>`).join('')}</tbody></table>`
+          : '<p>Bests appear after your first round.</p>'}</section>
+      <section aria-labelledby="rec-h"><h2 id="rec-h">Recent rounds</h2>
+        ${S.log.length ? `<table><thead><tr><th>Day</th><th>Level</th><th class="num">Score</th><th class="num">XP</th></tr></thead><tbody>${S.log.slice(0, 8).map(l => `<tr><td>${fmtDay(l.d)}</td><td>${esc(LV[l.k] ? LV[l.k].name : l.k)}${l.passed ? ' ✓' : ''}</td><td class="num">${l.score} of ${l.of}</td><td class="num">${l.xp}</td></tr>`).join('')}</tbody></table>`
+          : '<div class="empty"><p>Nothing played yet.</p><a class="btn btn--sm" href="#play-shuffle">Start with a shuffle</a></div>'}</section></div>
+    <section class="section" aria-labelledby="notes-h"><h2 id="notes-h">Your notes to Claude</h2>
+      ${S.notes.length ? `<ul class="log">${S.notes.slice(0, 6).map(n => `<li><span class="meta">${fmtDay(n.d)}</span><div><b>${esc(n.note || 'No comment')}</b><p class="meta">${esc(n.reply.slice(0, 280))}${n.reply.length > 280 ? '…' : ''}</p></div><span class="meta">${esc(n.level)}</span></li>`).join('')}</ul>`
+        : '<p>Comments you send to Claude after a round, and its replies, collect here.</p>'}</section>
+    <div class="grid2 section">
+      <section class="well stack" aria-labelledby="app-h"><h2 id="app-h" class="h3">Install and settings</h2>
+        <div class="row" id="install"></div>
+        <label class="check"><input type="checkbox" id="unlockAll" ${S.unlockAll ? 'checked' : ''}> <span>Open every level now, whatever you’ve passed</span></label></section>
+      <section class="well stack" aria-labelledby="move-h"><h2 id="move-h" class="h3">Move or reset progress</h2>
+        <p class="meta">Copy a code here, paste it on another device or copy of PM Reps.</p>
+        <div class="row"><button type="button" class="btn btn--sm" id="copyCode">Copy progress code</button></div>
+        <div class="field"><label for="code">Paste a progress code</label><textarea id="code" class="area" rows="2"></textarea></div>
+        <div class="row"><button type="button" class="btn btn--sm" id="loadCode">Load it</button><button type="button" class="btn btn--quiet" id="reset">Reset progress</button></div>
+        <p class="help" id="moveHelp" aria-live="polite"></p></section></div></div>`;
+  paintInstall();
+  $('#unlockAll').onchange = e => { S.unlockAll = e.target.checked; save(); };
+  const help = $('#moveHelp');
+  const undoable = (msg, prev) => { undoState = prev; help.className = 'help'; help.innerHTML = esc(msg) + ' <button type="button" class="btn btn--quiet" id="undo">Undo</button>'; $('#undo').onclick = () => { S = undoState; save(); route(); }; setTimeout(() => { if (undoState === prev) undoState = null; }, 10000); };
+  $('#copyCode').onclick = async () => { const code = btoa(unescape(encodeURIComponent(JSON.stringify(S)))); try { await navigator.clipboard.writeText(code); help.className = 'help'; help.textContent = 'Code copied.'; } catch (e) { $('#code').value = code; $('#code').select(); help.textContent = 'Copy the selected code.'; } };
+  $('#loadCode').onclick = () => { try { const j = JSON.parse(decodeURIComponent(escape(atob($('#code').value.trim())))); if (!j || j.v !== 1) throw new Error('shape'); const prev = S; S = Object.assign(blank(), j); save(); route(); routes.progress(); undoable('Progress loaded.', prev); } catch (e) { const c = $('#code'); c.setAttribute('aria-invalid', 'true'); help.className = 'help help--err'; help.textContent = 'That code didn’t read as PM Reps progress. Copy it again from the other device.'; c.focus(); } };
+  $('#reset').onclick = () => { const prev = S; S = blank(); save(); routes.progress(); undoable('Progress reset.', prev); };
+};
+function paintInstall() {
+  const box = $('#install'); if (!box) return;
+  const standalone = matchMedia('(display-mode: standalone)').matches;
+  const d = cap.desktop;
+  if (d && d.install) {
+    d.install.state().then(st => {
+      if (st === 'available') { box.innerHTML = '<button type="button" class="btn btn--sm" id="inst">Install as a desktop app</button><span class="meta">From the Claude desktop app, with its own window and Dock icon.</span>'; $('#inst').onclick = () => d.install.request().then(paintInstall, () => {}); }
+      else if (st === 'installed') { box.innerHTML = d.install.open ? '<button type="button" class="btn btn--sm" id="inst">Open the desktop app</button>' : '<span class="meta">Installed as a desktop app on this computer.</span>'; const b = $('#inst'); if (b) b.onclick = () => d.install.open().catch(() => {}); }
+      else box.innerHTML = '<span class="meta">Open this page in the Claude desktop app to install it as an app.</span>';
+    }).catch(() => {});
+    return;
+  }
+  if (standalone) { box.innerHTML = '<span class="meta">Running as an installed app.</span>'; return; }
+  if (cap.pwa) { box.innerHTML = '<button type="button" class="btn btn--sm" id="inst">Install PM Reps</button>'; $('#inst').onclick = async () => { cap.pwa.prompt(); await cap.pwa.userChoice.catch(() => null); cap.pwa = null; paintInstall(); }; return; }
+  box.innerHTML = '<span class="meta">To install: in Chrome or Edge use the install icon in the address bar; in Safari choose File, then Add to Dock; on a phone, Share, then Add to Home Screen.</span>';
+}
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); cap.pwa = e; paintInstall(); });
+
+/* ---------- start ---------- */
+function boot() {
+  paintStatus(); route();
+  if ('serviceWorker' in navigator && (onGitHub || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if (!onGitHub && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !STORIES) { const s = document.createElement('script'); s.src = 'stories.js'; s.onload = () => { STORIES = window.PM_STORIES || null; if (location.hash === '#levels') route(); }; s.onerror = () => s.remove(); document.body.appendChild(s); }
+  initClaude();
+}

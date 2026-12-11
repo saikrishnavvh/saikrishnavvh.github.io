@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PM Reps</title>
+<meta name="claude:search" content="A daily practice app for product management interviews. You drill two framework maps through eight levels: shuffle the stages, flashcards, find the missing step, segmentation sprints, framework selection, trade-off decisions, two-minute spoken answers and a full mock interview. Cream paper, card-stock tiles, XP, ranks, streaks and spaced repetition, like a language-learning app for PM case interviews.">
+<meta name="description" content="Daily reps for product management interviews: eight levels from framework recall to a full mock interview.">
+<meta name="theme-color" content="#f7f4ea">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PM Reps">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=chillax@500,600&display=swap">
+<link rel="stylesheet" href="app.css">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": []}</script>
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+<a class="skip" href="#view">Skip to practice</a>
+<header class="bar">
+  <div class="bar__in">
+    <a class="mark" href="#today" aria-label="PM Reps, today">PM Reps</a>
+    <nav class="tabs" aria-label="Sections">
+      <a href="#today" data-tab="today">Today</a>
+      <a href="#levels" data-tab="levels">Levels</a>
+      <a href="#progress" data-tab="progress">Progress</a>
+      <a href="#maps" data-tab="maps">Maps</a>
+    </nav>
+    <p class="status" role="status" aria-live="polite"><span id="st-streak">No streak yet</span><span id="st-xp" class="num">0 XP</span></p>
+  </div>
+</header>
+<main id="view" class="view" tabindex="-1">
+  <noscript><div class="wrap"><h1>PM Reps needs JavaScript</h1><p>The drills, timers and progress run in the browser. Turn JavaScript on and reload.</p></div></noscript>
+</main>
+<script src="data.js"></script>
+<script src="bank.js"></script>
+<script src="core.js"></script>
+<script src="games.js"></script>
+</body>
+</html>
