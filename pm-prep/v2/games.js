@@ -33,7 +33,7 @@ const seen = id => { S.seen[id] = (S.seen[id] || 0) + 1; };
 
 /* finish: the result screen every level ends on */
 function finish(o) {
-  clean();
+  clean(); keepAnswer(o.ctx);
   const r0 = rankOf(S.xp), xp = award(o.k, o), r1 = rankOf(S.xp), nxt = nextRoutine();
   const nk = nxt && stepLevel(nxt.level), go = nk && nk !== o.k;
   view.innerHTML = `<div class="wrap"><div class="result">
@@ -46,6 +46,7 @@ function finish(o) {
       <div class="row">${go ? `<a class="btn btn--go" href="#play-${nk}">Next: ${esc(lc(nxt.name))}</a>` : ''}<a class="btn ${go ? '' : 'btn--go'}" href="#play-${o.k}" id="again">Play again</a><a class="btn btn--quiet" href="#today">Back to today</a></div>
     </section>
     <aside class="sheet">${o.side || ''}</aside></div>
+    ${o.model ? `<section class="section sheet" aria-labelledby="model-h"><div class="cols"><div class="stack"><h2 id="model-h" class="h3">One strong answer</h2>${o.model}</div>${o.mine ? `<div class="stack"><h2 class="h3">Your answer</h2>${o.mine}</div>` : ''}</div></section>` : ''}
     ${coachPanel(o.ctx)}</div>`;
   $('#again').onclick = e => { if (location.hash === '#play-' + o.k) { e.preventDefault(); route(); } };
   bindCoach(o.ctx);
@@ -235,13 +236,16 @@ routes['play-segment'] = () => {
         <div class="sheet stack">${checks('Score yourself honestly', ['At least two of my splits are behaviour, need or context, not only demographics', 'My pick changes what we would build for each group', 'My reason ties to the goal: size, severity, reach or fit'])}
         <div class="row"><button type="button" class="btn btn--go" id="sc">Save my score</button></div></div></div>
         <aside class="well stack"><h2 class="h3">Your answer</h2><ol class="cues">${dims.map((d, n) => `<li>${esc(d || '(blank)')}${Number(best.value) === n + 1 ? ' <mark>picked</mark>' : ''}</li>`).join('')}</ol><p>${esc(why || '(no reason given)')}</p><p class="meta">${Math.round(t)} seconds${t > lv.secs ? ', over time' : ''}${nudged ? ', with the nudge' : ''}.</p></aside></div>`;
+      const modelHtml = `<ol class="cues">${q.model.dims.map((d, n) => `<li>${esc(d)}${n === q.model.pick ? ' <mark>build for this first</mark>' : ''}</li>`).join('')}</ol><p>${esc(q.model.why)}</p>`;
+      const mineHtml = `<ol class="cues">${dims.map((d, n) => `<li>${esc(d || '(blank)')}${Number(best.value) === n + 1 ? ' <mark>picked</mark>' : ''}</li>`).join('')}</ol><p>${esc(why || '(no reason given)')}</p>`;
       $('#sc').onclick = () => {
         const n = ticked(), passed = n >= 2;
         if (passed) hit(id); else miss(id, { label: q.title, map: 'design', stage: 1, k: 'segment' });
         finish({ k: 'segment', score: n, of: 3, passed, passText: lv.pass, head: `${n} of 3 rubric checks`, sub: `${Math.round(t)} seconds on the clock.`,
           fix: [n < 3 ? 'Tie the split you pick to what you’d build differently for each of its groups.' : 'Now say it aloud in under 45 seconds.'],
-          side: `<h2 class="h3">Pick a segment like this</h2><ul class="cues">${P.cards.find(c2 => c2.id === 'c-d3').a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`,
-          ctx: { level: 'Segmentation sprint', caseText: `${q.title} ${q.brief} Goal: ${q.goal}`, score: `${n} of 3 self-scored checks${nudged ? ', used the hint' : ''}`, answer: `Splits: ${dims.filter(Boolean).join('; ')}\nBuild for first: split ${best.value}\nWhy: ${why}` } });
+          side: `<h2 class="h3">Pick a segment like this</h2><ul class="cues">${P.cards.find(c2 => c2.id === 'c-d3').a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`, model: modelHtml, mine: mineHtml,
+          ctx: { level: 'Segmentation sprint', auto: true, caseText: `${q.title} ${q.brief} Goal: ${q.goal}`, score: `${n} of 3 self-scored checks${nudged ? ', used the hint' : ''}`, answer: `Splits: ${dims.filter(Boolean).join('; ')}\nBuild for first: split ${best.value}\nWhy: ${why}`,
+            model: `Splits: ${q.model.dims.join('; ')}\nBuild for first: ${q.model.dims[q.model.pick]}\nWhy: ${q.model.why}` } });
       };
     };
   }
@@ -289,6 +293,7 @@ routes['play-arena'] = () => {
     e.preventDefault();
     if (chosen < 0 || !val('why')) { $('#err').className = 'help help--err'; $('#err').textContent = chosen < 0 ? 'Choose one of the three bets first.' : 'Say why, even in one line.'; (chosen < 0 ? $('.choice', stage) : $('#why')).focus(); return; }
     c.stop(); const t = c.elapsed(), ans = `Chose: ${a.options[chosen].name}\nWhy: ${val('why')}\nGive up: ${val('loss')}\nWould change my mind: ${val('flip')}`;
+    const mineHtml = `<p><b>${esc(a.options[chosen].name)}</b></p><dl class="facts facts--text"><div><dt>Why</dt><dd>${esc(val('why'))}</dd></div><div><dt>Give up</dt><dd>${esc(val('loss') || '(blank)')}</dd></div><div><dt>Change my mind</dt><dd>${esc(val('flip') || '(blank)')}</dd></div></dl>`;
     stage.innerHTML = `<div class="cols"><div class="stack"><div class="verdict"><b>How a strong answer might go</b>${esc(a.strong)}</div>
       <div class="sheet stack">${checks('Score yourself', ['I named the goal I was optimising for', 'I used a number from the brief', 'I said what we give up', 'I named what would change my mind'])}<div class="row"><button type="button" class="btn btn--go" id="sc">Save my score</button></div></div></div>
       <aside class="well"><h2 class="h3">Your call</h2><p><b>${esc(a.options[chosen].name)}</b></p><p>${esc(val('why'))}</p><p class="meta">${Math.round(t)} seconds${t > lv.secs ? ', over time' : ''}.</p></aside></div>`;
@@ -298,7 +303,8 @@ routes['play-arena'] = () => {
       finish({ k: 'arena', score: n, of: 4, passed, passText: lv.pass, head: `${n} of 4 on the decision rubric`, sub: `You chose ${lc(a.options[chosen].name)}.`,
         fix: n < 4 ? ['A trade-off without a loss isn’t a trade-off: say the loss out loud.'] : ['Next time, decide inside 60 seconds and spend the rest defending.'],
         side: `<h2 class="h3">Trade-off vocabulary</h2><ul class="cues"><li>Speed against quality; scope against date</li><li>Short-term revenue against long-term trust</li><li>One large customer against the long tail</li><li>Automation against human touch</li><li>Platform investment against shipped features</li></ul>`,
-        ctx: { level: 'Decision arena', caseText: `${a.title}. ${a.brief} Options: ${a.options.map(o => o.name + ' (' + o.data + ')').join('; ')}`, score: `${n} of 4 self-scored`, answer: ans } });
+        model: `<p>${esc(a.strong)}</p>`, mine: mineHtml,
+        ctx: { level: 'Decision arena', auto: true, caseText: `${a.title}. ${a.brief} Options: ${a.options.map(o => o.name + ' (' + o.data + ')').join('; ')}`, score: `${n} of 4 self-scored`, answer: ans, model: a.strong } });
     };
   };
 };
@@ -307,21 +313,27 @@ routes['play-arena'] = () => {
 routes['play-rapid'] = () => {
   if (locked('rapid')) return;
   const lv = LV.rapid; let mode = 'mixed', cs = pick(P.rapid);
-  const stage = frame(lv, 'Level 7. Answer aloud. Tap each stage as you reach it.', lv.secs);
+  const stage = frame(lv, 'Level 7. Answer aloud in two minutes, stage by stage, and end on one recommendation.', lv.secs);
+  const how = P.closingHow, inApp = () => !!cap.sample && !cap.coachOff;
+  const modelHtml = () => cs.model ? `<ol class="cues">${P.maps[cs.map].stages.map((s, i) => `<li><b>${esc(s.t)}.</b> ${esc(cs.model[i])}</li>`).join('')}</ol><div class="verdict"><b>How it closes</b>${esc(cs.close)}</div>` : '';
+  const modelText = () => cs.model ? P.maps[cs.map].stages.map((s, i) => `${s.t}: ${cs.model[i]}`).join('\n') + '\nClose: ' + cs.close : '';
   const card = () => {
     stage.innerHTML = `<div class="stack"><fieldset class="seg"><legend>Case type</legend>${['mixed', 'design', 'strategy'].map(k => `<input type="radio" name="ct" id="ct-${k}" value="${k}" ${k === mode ? 'checked' : ''}><label for="ct-${k}">${k === 'mixed' ? 'Mixed' : P.maps[k].name}</label>`).join('')}</fieldset>
-      <div class="sheet stack"><p class="case">${esc(cs.text)}</p><dl class="facts facts--text"><div><dt>Map</dt><dd>${esc(P.maps[cs.map].name)}</dd></div><div><dt>Focus</dt><dd>${esc(cs.focus)}</dd></div><div><dt>Target</dt><dd>2 minutes</dd></div></dl>
-      <div class="row"><button type="button" class="btn btn--go" id="go">Start the challenge</button><button type="button" class="btn" id="re">Shuffle case</button></div></div></div>`;
+      <div class="cols"><div class="sheet stack"><p class="case">${esc(cs.text)}</p>${cs.brief ? `<p>${esc(cs.brief)}</p>` : ''}<dl class="facts facts--text"><div><dt>Map</dt><dd>${esc(P.maps[cs.map].name)}</dd></div><div><dt>Go deep on</dt><dd>${esc(cs.focus)}</dd></div><div><dt>Target</dt><dd>2 minutes, out loud</dd></div></dl>
+      <div class="row"><button type="button" class="btn btn--go" id="go">Start the challenge</button><button type="button" class="btn" id="re">Shuffle case</button></div></div>
+      ${how ? `<aside class="well stack" aria-labelledby="close-h"><h2 id="close-h" class="h3">How to close</h2><p>${esc(how.what)}</p><p><mark>${esc(how.template)}</mark></p><p class="meta">Spend about 20 seconds on each of the six stages, then close in that one sentence.</p></aside>` : ''}</div></div>`;
     $$('input[name="ct"]').forEach(r => r.onchange = () => { mode = r.value; cs = pick(P.rapid.filter(x => mode === 'mixed' || x.map === mode)); card(); });
     $('#re').onclick = () => { cs = pick(P.rapid.filter(x => (mode === 'mixed' || x.map === mode) && x.id !== cs.id)); card(); };
     $('#go').onclick = run; $('#go').focus();
   };
   const run = () => {
     const st = P.maps[cs.map].stages, at = Array(6).fill(null);
-    stage.innerHTML = `<div class="cols"><div class="stack"><p class="case">${esc(cs.text)}</p>
+    stage.innerHTML = `<div class="cols"><div class="stack"><p class="case">${esc(cs.text)}</p>${cs.brief ? `<p>${esc(cs.brief)}</p>` : ''}
+      <p class="meta">Tap each stage as you reach it.</p>
       <div class="tiles" role="group" aria-label="Stages covered">${st.map((s, i) => `<button type="button" class="tile" aria-pressed="false" data-i="${i}">${esc(s.t)}</button>`).join('')}</div>
       <div class="row"><button type="button" class="btn btn--go" id="done">I’m done</button></div></div>
-      <div class="stack">${form([{ id: 'tr', label: 'Notes or transcript (optional)', area: true, dict: true, rows: 8 }])}</div></div>`;
+      <div class="stack">${form([{ id: 'tr', label: 'Your answer', area: true, dict: true, rows: 8, help: inApp() ? 'Dictate as you speak, or type the key lines. Claude checks it when you finish.' : 'Type the key lines as you speak, so you can compare them after.' }])}
+      ${how ? `<div class="verdict"><b>Close with</b>${esc(how.template)}</div>` : ''}</div></div>`;
     $$('[data-dictate]').forEach(bindDictate);
     const c = clock(lv.secs, { hard: true, onEnd: () => review(c.elapsed()) });
     $$('.tile', stage).forEach(b => b.onclick = () => { const i = Number(b.dataset.i); if (at[i] === null) { at[i] = c.elapsed(); b.classList.add('tile--done'); b.setAttribute('aria-pressed', 'true'); } else { at[i] = null; b.classList.remove('tile--done'); b.setAttribute('aria-pressed', 'false'); } });
@@ -331,14 +343,18 @@ routes['play-rapid'] = () => {
       stage.innerHTML = `<div class="cols"><div class="stack"><h2>${covered} of 6 stages in ${mmss(t).replace('+', '')}</h2>
         <figure class="stack bare"><div class="tl" role="img" aria-label="When you reached each stage">${at.map((x, i) => x === null ? '' : `<span class="tl__mark" style="left:${(x / span * 100).toFixed(1)}%" title="${esc(st[i].t)}"></span>`).join('')}</div><div class="tl__axis"><span>0:00</span><span>1:00</span><span>${mmss(span)}</span></div>
         <figcaption class="meta">Each mark is a stage you tapped, placed at the second you reached it.</figcaption></figure>
-        <ul class="cover">${st.map((s, i) => `<li class="${at[i] === null ? 'miss' : ''}"><span>${esc(s.t)}</span><span class="num">${at[i] === null ? 'missed' : mmss(at[i])}</span></li>`).join('')}</ul></div>
+        <ul class="cover">${st.map((s, i) => `<li class="${at[i] === null ? 'miss' : ''}"><span>${esc(s.t)}</span><span class="num">${at[i] === null ? 'missed' : mmss(at[i])}</span></li>`).join('')}</ul>
+        ${cs.model ? `<h2 class="h3">One strong answer</h2>${modelHtml()}` : ''}</div>
         <div class="sheet stack">${checks('Did you close like a PM?', P.closing)}<div class="row"><button type="button" class="btn btn--go" id="sc">Save my score</button></div></div></div>`;
       $('#sc').onclick = () => {
         const n = ticked(), passed = covered >= 5 && n >= 4, fix = [];
         st.forEach((s, i) => { if (at[i] === null) { fix.push(`You skipped ${lc(s.t)}. Its flashcard comes back tomorrow.`); const card2 = P.cards.find(x => x.map === cs.map && x.stage === i); if (card2) miss(card2.id, { label: card2.q, map: cs.map, stage: i, k: 'rapid' }); else slip(cs.map, i, 'rapid'); } });
-        if (n < 4) fix.push('Close every answer with one recommendation, a metric with its counter-metric, and a recap.');
+        if (n < 4) fix.push(how ? 'End on one decision, not a summary. Say: ' + how.template : 'End on one recommendation, a metric and a guardrail.');
+        if (t < 60) fix.push(`You finished in ${Math.round(t)} seconds. Two minutes gives each stage about 20 seconds: one point and one reason each.`);
+        const words = tr.split(/\s+/).filter(Boolean).length;
         finish({ k: 'rapid', score: covered + n, of: 11, passed, passText: lv.pass, head: `${covered} of 6 stages, ${n} of 5 closing checks`, sub: cs.text, fix, side: sideMap(cs.map),
-          ctx: { level: 'Rapid answer (two minutes, spoken)', caseText: cs.text, score: `Stages covered: ${st.filter((s, i) => at[i] !== null).map(s => s.t).join(', ') || 'none'}. Missed: ${st.filter((s, i) => at[i] === null).map(s => s.t).join(', ') || 'none'}. Closing checks: ${n} of 5. Time: ${Math.round(t)} s.`, answer: tr } });
+          model: modelHtml(), mine: tr ? `<p class="pre">${esc(tr)}</p>` : '<p class="meta">Nothing typed this time.</p>',
+          ctx: { level: 'Rapid answer (two minutes, spoken)', auto: words >= 12, nudge: words >= 12 ? '' : 'Next time, dictate or type your answer in the answer box and Claude checks it on its own.', model: modelText(), caseText: `${cs.text} ${cs.brief || ''}`.trim(), score: `Stages covered: ${st.filter((s, i) => at[i] !== null).map(s => s.t).join(', ') || 'none'}. Missed: ${st.filter((s, i) => at[i] === null).map(s => s.t).join(', ') || 'none'}. Closing checks: ${n} of 5. Time: ${Math.round(t)} s.`, answer: tr } });
       };
     }
   };
@@ -392,7 +408,7 @@ routes['play-boss'] = () => {
         const n = ticked(), passed = mine >= 6 && n >= 4;
         finish({ k: 'boss', score: n, of: 6, passed, passText: lv.pass, head: `${mine} of 6 turns, ${n} of 6 on the rubric`, sub: bs.text,
           fix: n < 6 ? ['Ask Claude below for a scorecard of the whole transcript.'] : [], side: sideMap(bs.map),
-          ctx: { level: 'Boss battle (full mock interview)', caseText: bs.text, score: `${mine} of 6 turns answered, self-scored ${n} of 6, ${Math.round(t / 60)} minutes`, answer: turns.map(x => (x.who === 'them' ? 'Interviewer: ' : 'Me: ') + x.text).join('\n') } });
+          ctx: { level: 'Boss battle (full mock interview)', auto: mine > 0, caseText: bs.text, score: `${mine} of 6 turns answered, self-scored ${n} of 6, ${Math.round(t / 60)} minutes`, answer: turns.map(x => (x.who === 'them' ? 'Interviewer: ' : 'Me: ') + x.text).join('\n') } });
       };
     };
     paint();

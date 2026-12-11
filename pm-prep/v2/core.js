@@ -24,7 +24,7 @@ const onGitHub = /github\.io$/.test(location.hostname);
 
 /* ---------- state ---------- */
 const KEY = 'pm-reps-v2';
-const blank = () => ({ v: 1, xp: 0, days: [], passes: {}, plays: {}, best: {}, items: {}, seen: {}, slips: [], log: [], today: { date: '', done: {} }, unlockAll: false, notes: [], chat: [], requests: [], lastMap: 'design', updated: 0 });
+const blank = () => ({ v: 1, xp: 0, days: [], passes: {}, plays: {}, best: {}, items: {}, seen: {}, slips: [], log: [], today: { date: '', done: {} }, unlockAll: false, notes: [], chat: [], requests: [], answers: [], lastMap: 'design', updated: 0 });
 function load() { try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && j.v === 1) return Object.assign(blank(), j); } catch (e) { /* storage off */ } return blank(); }
 let S = load();
 function save() { S.updated = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage off */ } cloud.push(); paintStatus(); }
@@ -139,26 +139,59 @@ function bindDictate(btn) {
 const dictBtn = id => `<button type="button" class="btn btn--sm" data-dictate="${id}" aria-pressed="false" hidden>Dictate</button>`;
 
 /* the coach: Claude in claude.ai, a prefilled claude.ai chat on the public site */
+/* rounds with a typed answer set ctx.auto: in the Claude copy, Claude checks the answer as soon as the round ends */
+const CHECK_ASK = 'Check my answer the way a sharp interviewer would, on its own merits rather than how closely it matches the strong answer. Reply in under 200 words of plain text, no headings, "- " bullets allowed, in this order: a one-line verdict (strong, close, or not yet) and whether my self-score is fair; what worked; the one thing that cost me most; one line of my answer rewritten the way a strong candidate would say it; one drill for tomorrow. If the case or the strong answer has a flaw, say so in one line.';
 function coachPrompt(ctx, note) {
-  const ans = (ctx.answer || '').slice(0, 2600);
+  const ans = (ctx.answer || '').slice(0, 2600), isCheck = ctx.auto && ans && !note;
   return [
     'You are a sharp, direct PM interview coach. I practise product design and product strategy cases on a trainer built on two framework maps.',
     'Product design: clarify objective, user segmentation, pain points, solutions, MVP & experience, success metrics. Product strategy: clarify objective, assess landscape, identify opportunities, strategic choices, execution roadmap, success metrics.',
-    `Drill: ${ctx.level}.`, ctx.caseText ? `Case: ${ctx.caseText}` : '', ans ? `My attempt:\n${ans}` : '', ctx.score ? `Result: ${ctx.score}` : '',
-    note ? `My comment: ${note}` : 'I left no comment.',
+    `Drill: ${ctx.level}.`, ctx.caseText ? `Case: ${ctx.caseText}` : '',
+    ctx.model ? `The strong answer the app showed me after I submitted:\n${ctx.model.slice(0, 2400)}` : '',
+    ans ? `My answer:\n${ans}` : 'I typed no answer for this round.', ctx.score ? `Result: ${ctx.score}` : '',
+    ctx.check && note ? `Your earlier check of my answer:\n${ctx.check.slice(0, 1200)}` : '',
+    note ? `My comment: ${note}` : '',
     'You cannot change this app. If my comment asks for a change to the app itself, say in one line that the Save as an app change button below keeps it for the app’s maker, then coach.',
-    'Reply in under 180 words of plain text, no headings, "- " bullets allowed. If my comment asks something, answer it first. Then name the one thing that cost me most, rewrite one line of my answer the way a strong candidate would say it, and give me one drill for tomorrow.'
+    isCheck ? CHECK_ASK : 'Reply in under 180 words of plain text, no headings, "- " bullets allowed. If my comment asks something, answer it first. Then name the one thing that cost me most, rewrite one line of my answer the way a strong candidate would say it, and give me one drill for tomorrow.'
   ].filter(Boolean).join('\n\n');
 }
 function coachPanel(ctx) {
-  const inApp = !!cap.sample && !cap.coachOff;
+  const inApp = !!cap.sample && !cap.coachOff, auto = inApp && ctx.auto;
+  const meta = auto ? 'Claude reads your answer against the case and replies here. Ask a follow-up below if anything is unclear.'
+    : inApp ? 'Claude reads your attempt and your comment, then replies here.'
+    : ctx.auto ? 'Opens a new chat on claude.ai with the case, your answer and the strong answer filled in, so Claude can check it.'
+    : 'Opens a new chat on claude.ai with your attempt and comment filled in.';
   return `<section class="section sheet coach" aria-labelledby="coach-h">
-    <h2 id="coach-h">Ask Claude about this round</h2>
-    <p class="meta">${inApp ? 'Claude reads your attempt and your comment, then replies here.' : 'Opens a new chat on claude.ai with your attempt and comment filled in.'}</p>
-    <div class="field"><label for="note">Your comment or question (optional)</label><textarea id="note" class="area" rows="3"></textarea></div>
-    <div class="row"><button type="button" class="btn" id="ask">Ask Claude</button><button type="button" class="btn btn--quiet" id="copyP">Copy prompt</button><button type="button" class="btn btn--quiet" id="saveReq">Save as an app change</button></div>
+    <h2 id="coach-h">${auto ? 'Claude’s check of your answer' : 'Ask Claude about this round'}</h2>
+    <p class="meta">${esc(meta)}${ctx.nudge ? ' ' + esc(ctx.nudge) : ''}</p>
+    ${auto ? '<div class="reply" id="check" aria-live="polite"></div>' : ''}
+    <div class="field"><label for="note">${auto ? 'Ask a follow-up (optional)' : 'Your comment or question (optional)'}</label><textarea id="note" class="area" rows="3"></textarea></div>
+    <div class="row"><button type="button" class="btn" id="ask">${auto ? 'Ask the follow-up' : !inApp && ctx.auto ? 'Check it in claude.ai' : 'Ask Claude'}</button><button type="button" class="btn btn--quiet" id="copyP">Copy prompt</button><button type="button" class="btn btn--quiet" id="saveReq">Save as an app change</button></div>
     <div class="reply" id="reply" aria-live="polite"></div>
   </section>`;
+}
+function keepAnswer(ctx) {
+  if (!ctx || !ctx.auto || !(ctx.answer || '').trim()) return;
+  ctx.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  S.answers.unshift({ id: ctx.id, d: day(), level: ctx.level, caseText: (ctx.caseText || '').slice(0, 600), answer: ctx.answer.slice(0, 2400), model: (ctx.model || '').slice(0, 2400), score: ctx.score || '', check: '' });
+  S.answers = S.answers.slice(0, 12);
+}
+function keepCheck(id, text) { const a = S.answers.find(x => x.id === id); if (a) { a.check = text.slice(0, 1800); save(); } }
+function claudeFail(el, e) {
+  el.className = 'reply reply--err';
+  if (e && e.code === 'not_granted') { cap.coachOff = true; el.textContent = 'Claude access was declined for this page. Copy prompt still works in any Claude chat.'; }
+  else if (e && e.code === 'rate_limited') el.textContent = 'Claude is busy right now. Try again in a minute.';
+  else el.textContent = 'Claude didn’t answer this time. Try again, or copy the prompt into a chat.';
+}
+async function runCheck(el, ctx, onDone) {
+  el.className = 'reply'; el.innerHTML = '<p class="meta"><span class="spin keep-motion" aria-hidden="true"></span> Claude is reading your answer</p>';
+  try {
+    const out = await cap.sample(coachPrompt(ctx, ''), { modelTier: 'default', cache: false, onText: ({ text: t }) => paintReply(el, t) });
+    paintReply(el, out.text); ctx.check = out.text; keepCheck(ctx.id, out.text); if (onDone) onDone(out.text);
+  } catch (e) {
+    claudeFail(el, e);
+    if (!cap.coachOff) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn--sm'; b.textContent = 'Check again'; b.onclick = () => runCheck(el, ctx, onDone); const p = document.createElement('p'); p.appendChild(b); el.appendChild(p); }
+  }
 }
 function paintReply(el, text) {
   el.textContent = ''; let ul = null;
@@ -170,7 +203,8 @@ function paintReply(el, text) {
   }
 }
 function bindCoach(ctx) {
-  const ask = $('#ask'), reply = $('#reply'), noteEl = $('#note'); if (!ask) return;
+  const ask = $('#ask'), reply = $('#reply'), noteEl = $('#note'), chk = $('#check'); if (!ask) return;
+  if (chk) runCheck(chk, ctx);
   $('#copyP').onclick = async () => {
     const text = coachPrompt(ctx, noteEl.value.trim());
     try { await navigator.clipboard.writeText(text); reply.className = 'reply'; reply.textContent = 'Prompt copied. Paste it into any Claude chat.'; }
@@ -184,6 +218,7 @@ function bindCoach(ctx) {
   };
   ask.onclick = async () => {
     const note = noteEl.value.trim(), text = coachPrompt(ctx, note);
+    if (chk && !note && !cap.coachOff) { reply.className = 'reply reply--err'; reply.textContent = 'Write your follow-up in the box first.'; noteEl.focus(); return; }
     if (!cap.sample || cap.coachOff) {
       if (!navigator.onLine) { reply.className = 'reply reply--err'; reply.textContent = 'You’re offline. Copy the prompt and ask when you’re back online.'; return; }
       window.open('https://claude.ai/new?q=' + encodeURIComponent(text), '_blank', 'noopener');
@@ -196,13 +231,8 @@ function bindCoach(ctx) {
       const out = await cap.sample(text, { modelTier: 'default', cache: false, onText: ({ text: t }) => paintReply(reply, t) });
       paintReply(reply, out.text);
       S.notes.unshift({ d: day(), level: ctx.level, note, reply: out.text.slice(0, 1500) }); S.notes = S.notes.slice(0, 20); save();
-    } catch (e) {
-      reply.className = 'reply reply--err';
-      if (e && e.code === 'not_granted') { cap.coachOff = true; reply.textContent = 'Claude access was declined for this page. Ask Claude now opens claude.ai instead, and Copy prompt still works.'; }
-      else if (e && e.code === 'rate_limited') reply.textContent = 'Claude is busy right now. Try again in a minute.';
-      else reply.textContent = 'Claude didn’t answer this time. Copy the prompt into a chat instead.';
-    }
-    ask.removeAttribute('aria-busy'); ask.disabled = false; ask.textContent = 'Ask Claude again';
+    } catch (e) { claudeFail(reply, e); }
+    ask.removeAttribute('aria-busy'); ask.disabled = false; ask.textContent = chk ? 'Ask another follow-up' : 'Ask Claude again';
   };
 }
 
@@ -373,16 +403,20 @@ const STARTERS = [
   'Give me a product design case, then critique my structure as I answer.',
   'Quiz me on the product strategy map, one question at a time.',
   'Based on where I slip, what should I practise this week?',
-  'When do I use HEART and when AARRR? One example each.'
+  'When do I use HEART and when AARRR? One example each.',
+  'Check my latest answers and tell me the one pattern I should fix.'
 ];
 function chatContext() {
   const r = rankOf(S.xp), since = addDays(day(), -30), counts = {};
   S.slips.filter(x => x.d >= since).forEach(x => { const k = stageName(x.map, x.stage); counts[k] = (counts[k] || 0) + 1; });
   const weak = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, n]) => `${k} (${n})`).join(', ');
+  const recent = S.answers.slice(0, 4).map((a, i) => `${i + 1}. ${fmtDay(a.d)}, ${a.level}. Case: ${a.caseText.slice(0, 240)}\nMy answer: ${a.answer.slice(0, 700)}${a.score ? '\nResult: ' + a.score : ''}`).join('\n\n');
   return [
     'You are a sharp, friendly PM interview coach inside PM Reps, a practice app for product design and product strategy interviews.',
     `Product design map: ${P.maps.design.stages.map(x => x.t).join(', ')}. Product strategy map: ${P.maps.strategy.stages.map(x => x.t).join(', ')}.`,
     `My progress: rank ${r.name}, ${S.xp} XP, ${plural(streak(), 'day')} streak.${weak ? ' Stages I miss most lately: ' + weak + '.' : ''}`,
+    recent ? 'My latest typed answers in PM Reps, newest first. When I ask you to check my answers, check these:\n' + recent
+      : 'I have no typed answers saved yet. If I ask you to check my answers, say they appear here once I finish a Segmentation sprint open answer, a Decision arena, a Rapid answer or a Boss battle.',
     STORIES ? 'My behavioural story notes. Use only what is written here and never invent details: ' + JSON.stringify(STORIES.stories) : '',
     'Reply in plain text under 200 words, no headings, "- " bullets allowed. When you quiz me or run a case, ask one question at a time and wait for my answer.',
     'You cannot change this app. If I ask for a change to PM Reps itself, say so in one line and point me to the Suggest a change box on this page.'
@@ -400,6 +434,14 @@ function reqList() {
   return `${open.length ? `<ol class="reqs">${open.map(reqItem).join('')}</ol><div class="row section"><button type="button" class="btn btn--sm" id="copyR">Copy open requests</button></div>` : '<p class="meta">Nothing open right now.</p>'}
     ${done.length ? `<details class="section"><summary>Done (${done.length})</summary><ol class="reqs reqs--done">${done.map(reqItem).join('')}</ol></details>` : ''}`;
 }
+function ansList() {
+  if (!S.answers.length) return '<p class="empty">Nothing yet. Answers you type in Segmentation sprint (open answer), Decision arena, Rapid answer and Boss battle land here, each with Claude’s check.</p>';
+  const inApp = !!cap.sample && !cap.coachOff;
+  return `<ol class="reqs">${S.answers.map(a => `<li><div class="stack"><div><p><b>${esc(a.level)}</b></p><p class="meta">${fmtDay(a.d)}${a.caseText ? ', ' + esc(a.caseText.slice(0, 110)) + (a.caseText.length > 110 ? '…' : '') : ''}</p></div>
+    <details data-open="${a.id}"><summary>${a.check ? 'Your answer and Claude’s check' : 'Your answer'}</summary><div class="stack"><p class="meta">You wrote</p><p class="pre">${esc(a.answer)}</p><p class="meta" data-l="${a.id}"${a.check ? '' : ' hidden'}>Claude’s check</p><div class="reply" data-r="${a.id}"></div></div></details></div>
+    <div class="row"><button type="button" class="btn btn--quiet" data-chk="${a.id}">${!inApp ? 'Check in claude.ai' : a.check ? 'Check again' : 'Check with Claude'}</button></div></li>`).join('')}</ol>`;
+}
+function paintAns() { const box = $('#ans'); if (!box) return; box.innerHTML = ansList(); S.answers.forEach(a => { const el = $(`[data-r="${a.id}"]`); if (el && a.check) paintReply(el, a.check); }); }
 function msgEl(m) {
   const li = document.createElement('li'); li.className = 'msg ' + (m.role === 'user' ? 'msg--me' : 'msg--ai');
   const who = document.createElement('p'); who.className = 'meta'; who.textContent = m.role === 'user' ? 'You' : 'Claude'; li.appendChild(who);
@@ -426,7 +468,19 @@ routes.claude = () => {
           <div class="row"><button type="submit" class="btn">Save request</button></div></form>
         <div id="reqs">${reqList()}</div>
       </section>
-    </div></div>`;
+    </div>
+    <section class="section stack" aria-labelledby="ans-h"><h2 id="ans-h">Your answers, checked by Claude</h2>
+      <p class="meta">${inApp ? 'Every typed answer is checked when its round ends. Claude in the chat above can see your latest four, so you can ask about them there too.' : 'Your typed answers from this browser. Check in claude.ai opens a chat with the case, your answer and the strong answer filled in.'}</p>
+      <div id="ans"></div></section></div>`;
+  paintAns();
+  $('#ans').onclick = e => {
+    const b = e.target.closest('[data-chk]'); if (!b) return;
+    const a = S.answers.find(x => x.id === b.dataset.chk); if (!a) return;
+    const ctx = Object.assign({ auto: true }, a);
+    if (!cap.sample || cap.coachOff) { window.open('https://claude.ai/new?q=' + encodeURIComponent(coachPrompt(ctx, '')), '_blank', 'noopener'); return; }
+    const d = $(`[data-open="${a.id}"]`), el = $(`[data-r="${a.id}"]`); d.open = true; b.disabled = true; $(`[data-l="${a.id}"]`).hidden = false;
+    runCheck(el, ctx, () => { d.querySelector('summary').textContent = 'Your answer and Claude’s check'; }).then(() => { b.disabled = false; b.textContent = 'Check again'; });
+  };
   const q = $('#q'), hint = $('#q-hint'), chat = $('#chat');
   if (chat) { S.chat.forEach(m => chat.appendChild(msgEl(m))); chat.scrollTop = chat.scrollHeight; }
   $$('[data-s]').forEach(b => b.onclick = () => { q.value = STARTERS[Number(b.dataset.s)]; q.focus(); });
