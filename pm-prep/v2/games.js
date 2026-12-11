@@ -28,7 +28,7 @@ const findItem = id => BANK.find(b => b.id === id) || P.select.find(s => s.id ==
 const itemStage = q => q.kind === 'seg' ? ['design', 1] : q.kind === 'metric' ? ['design', 5] : q.kind === 'lever' ? ['strategy', 2] : ['both', -1];
 function preferDue(prefix, pool, n, idOf = x => x.id) {
   const due = new Set(dueItems().filter(i => i.startsWith(prefix)));
-  const a = shuffle(pool.filter(x => due.has(idOf(x)))), b = shuffle(pool.filter(x => !due.has(idOf(x)))).sort((x, y) => (S.seen[idOf(x)] || 0) - (S.seen[idOf(y)] || 0));
+  const a = shuffle(pool.filter(x => due.has(idOf(x)))), b = shuffle(pool.filter(x => !due.has(idOf(x)))).sort((x, y) => (S.cleared[idOf(x)] ? 1 : 0) - (S.cleared[idOf(y)] ? 1 : 0) || (S.seen[idOf(x)] || 0) - (S.seen[idOf(y)] || 0));
   return a.concat(b).slice(0, n);
 }
 const seen = id => { S.seen[id] = (S.seen[id] || 0) + 1; };
@@ -42,14 +42,14 @@ function finish(o) {
   const cv = isLevel ? coverage(o.k) : null, left = cv ? cv.of - cv.n : 0, complete = isLevel && isComplete(o.k);
   const justDone = complete && levelPool(o.k).some(id => (S.cleared[id] || 0) >= roundT), name = isLevel ? esc(LV[o.k].name) : '';
   const openLine = opened.length ? ` New level open: ${esc(opened.join(' and '))}.` : '';
-  const coverLine = !isLevel || justDone || firstPass ? '' : complete ? ` All ${cv.of} questions in ${name} are cleared.` : left ? ` ${cv.n} of ${cv.of} questions cleared in this level, ${left} to go.` : ' Every question is cleared; a pass completes the level.';
+  const coverLine = !isLevel || justDone || firstPass ? '' : complete ? ` All ${cv.of} questions in ${name} are cleared.` : left ? ` ${cv.n} of ${cv.of} questions cleared in this level, ${left} to go. <a href="#levels" id="seeLeft">See which</a>` : ' Every question is cleared; a pass completes the level.';
   const nk = nxt && stepLevel(nxt.level), go = nk && nk !== o.k;
   view.innerHTML = `<div class="wrap"><div class="result">
     <section class="score" aria-labelledby="res-h"><h1 id="res-h">${esc(o.head)}</h1>
       ${o.sub ? `<p class="lead">${esc(o.sub)}</p>` : ''}
       <dl class="facts facts--xp"><div><dt>XP this round</dt><dd class="figure num">+${xp}</dd></div><div><dt>XP in this level</dt><dd class="figure num">${S.earned[o.k] || xp}</dd></div><div><dt>Total XP</dt><dd class="figure num">${S.xp}</dd></div></dl>
       ${justDone ? `<p class="rankup done-banner"><b>Level ${LV[o.k].n} complete.</b> All ${cv.of} questions cleared.${openLine}</p>`
-        : firstPass ? `<p class="rankup pear"><b>Level ${LV[o.k].n} passed.</b>${openLine} Clear all ${cv.of} questions to complete it: ${left} to go.</p>` : ''}
+        : firstPass ? `<p class="rankup pear"><b>Level ${LV[o.k].n} passed.</b>${openLine} Clear all ${cv.of} questions to complete it: ${left} to go. <a href="#levels" id="seeLeft">See which</a></p>` : ''}
       ${r1.name !== r0.name ? `<p class="rankup pear">New rank: <b>${esc(r1.name)}</b>. Next up, ${esc(lc(r1.aim))}.</p>` : ''}
       <p>${o.passed ? (isLevel && !firstPass ? `A pass. ${name} now passed ${plural(S.passes[o.k], 'time')}.` : 'This round counts as a pass.') : 'Not a pass yet. To pass: ' + esc(o.passText.charAt(0).toLowerCase() + o.passText.slice(1)) + '.' + (isLevel && S.passes[o.k] ? ` ${name} stays passed from an earlier round.` : '')}${coverLine}</p>
       ${o.fix && o.fix.length ? `<h2 class="h3">What to fix</h2><ul class="fix">${o.fix.map(f => `<li>${esc(f)}</li>`).join('')}</ul>` : ''}
@@ -58,6 +58,7 @@ function finish(o) {
     <aside class="sheet">${o.side || ''}</aside></div>
     ${o.model ? `<section class="section sheet" aria-labelledby="model-h"><div class="cols"><div class="stack"><h2 id="model-h" class="h3">One strong answer</h2>${o.model}</div>${o.mine ? `<div class="stack"><h2 class="h3">Your answer</h2>${o.mine}</div>` : ''}</div></section>` : ''}
     ${coachPanel(o.ctx)}</div>`;
+  const sl = $('#seeLeft'); if (sl) sl.onclick = () => { showLeft = o.k; };
   $('#again').onclick = e => { if (location.hash === '#play-' + o.k) { e.preventDefault(); route(); } };
   bindCoach(o.ctx);
 }
@@ -198,7 +199,7 @@ routes['play-flash'] = () => {
 routes['play-missing'] = () => {
   const lv = LV.missing, due = dueItems().filter(x => x.startsWith('ms:'));
   const picks = due.slice(0, 4).map(id => { const [, mid, g] = id.split(':'); return { m: P.missing.find(x => x.id === mid), g: Number(g) }; }).filter(x => x.m);
-  for (const m of shuffle(P.missing)) { if (picks.length >= 4) break; if (!picks.some(p => p.m.id === m.id)) picks.push({ m, g: Math.floor(Math.random() * 6) }); }
+  for (const m of shuffle(P.missing).sort((a, b) => (S.cleared['ms:' + a.id] ? 1 : 0) - (S.cleared['ms:' + b.id] ? 1 : 0))) { if (picks.length >= 4) break; if (!picks.some(p => p.m.id === m.id)) picks.push({ m, g: Math.floor(Math.random() * 6) }); }
   let i = 0, got = 0; const fixes = [];
   const stage = frame(lv, '', lv.secs);
   const next = () => {
@@ -336,7 +337,7 @@ routes['play-arena'] = () => {
 /* ---------- level 7: rapid answer ---------- */
 routes['play-rapid'] = () => {
   if (locked('rapid')) return;
-  const lv = LV.rapid; let mode = 'mixed', cs = pick(P.rapid);
+  const lv = LV.rapid, fresh = a => { const u = a.filter(x => !S.cleared['rp:' + x.id]); return pick(u.length ? u : a); }; let mode = 'mixed', cs = fresh(P.rapid);
   const stage = frame(lv, 'Level 7. Answer aloud in five minutes, stage by stage, and end on one recommendation.', lv.secs);
   const how = P.closingHow, inApp = () => !!cap.sample && !cap.coachOff;
   const modelHtml = () => cs.model ? `<ol class="cues">${P.maps[cs.map].stages.map((s, i) => `<li><b>${esc(s.t)}.</b> ${esc(cs.model[i])}</li>`).join('')}</ol><div class="verdict"><b>How it closes</b>${esc(cs.close)}</div>` : '';
@@ -346,8 +347,8 @@ routes['play-rapid'] = () => {
       <div class="cols"><div class="sheet stack"><p class="case">${esc(cs.text)}</p>${cs.brief ? `<p>${esc(cs.brief)}</p>` : ''}<dl class="facts facts--text"><div><dt>Map</dt><dd>${esc(P.maps[cs.map].name)}</dd></div><div><dt>Go deep on</dt><dd>${esc(cs.focus)}</dd></div><div><dt>Target</dt><dd>5 minutes, out loud</dd></div></dl>
       <div class="row"><button type="button" class="btn btn--go" id="go">Start the challenge</button><button type="button" class="btn" id="re">Shuffle case</button></div></div>
       ${how ? `<aside class="well stack" aria-labelledby="close-h"><h2 id="close-h" class="h3">How to close</h2><p>${esc(how.what)}</p><p><mark>${esc(how.template)}</mark></p><p class="meta">Spend about 45 seconds on each of the six stages, then close in that one sentence.</p></aside>` : ''}</div></div>`;
-    $$('input[name="ct"]').forEach(r => r.onchange = () => { mode = r.value; cs = pick(P.rapid.filter(x => mode === 'mixed' || x.map === mode)); card(); });
-    $('#re').onclick = () => { cs = pick(P.rapid.filter(x => (mode === 'mixed' || x.map === mode) && x.id !== cs.id)); card(); };
+    $$('input[name="ct"]').forEach(r => r.onchange = () => { mode = r.value; cs = fresh(P.rapid.filter(x => mode === 'mixed' || x.map === mode)); card(); });
+    $('#re').onclick = () => { cs = fresh(P.rapid.filter(x => (mode === 'mixed' || x.map === mode) && x.id !== cs.id)); card(); };
     $('#go').onclick = run; $('#go').focus();
   };
   const run = () => {

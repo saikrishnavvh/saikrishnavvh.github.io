@@ -58,6 +58,21 @@ function levelPool(k) {
   }
 }
 function coverage(k) { const pool = levelPool(k); return { n: pool.filter(id => S.cleared[id]).length, of: pool.length }; }
+/* what each question is called, and whether it waits as a miss */
+function poolLabel(id) {
+  const by = (arr, k) => (arr || []).find(x => x.id === k);
+  if (id.startsWith('sh:')) { const q = seqOf(id.slice(3)); return q ? q.name : id; }
+  if (id.startsWith('ms:')) { const m = by(P.missing, id.slice(3)); return m ? m.case : id; }
+  if (id.startsWith('so:')) { const q = by(P.segOpen, id.slice(3)); return q ? q.title : id; }
+  if (id.startsWith('ar:')) { const a = by(P.arena, id.slice(3)); return a ? `${a.title}. ${a.brief}` : id; }
+  if (id.startsWith('rp:')) { const r = by(P.rapid, id.slice(3)); return r ? r.text : id; }
+  if (id.startsWith('bs:')) { const b = by(P.boss, id.slice(3)); return b ? b.text : id; }
+  if (id.startsWith('st:')) { const d = STORIES && by(STORIES.drills, id.slice(3)); return d ? d.q : id; }
+  const x = by(P.cards, id) || by(BANK, id) || by(P.select, id); return x ? (x.q && !x.case ? x.q : x.case) : id;
+}
+const waitingMiss = id => id.startsWith('ms:') ? Object.keys(S.items).some(k => k.startsWith(id + ':') && !S.items[k].done) : !!(S.items[id] && !S.items[id].done);
+const leftIn = k => levelPool(k).filter(id => !S.cleared[id]);
+let showLeft = ''; /* a result screen's "See which" opens that level's list */
 function isComplete(k) { const cv = coverage(k); return (S.passes[k] || 0) > 0 && cv.of > 0 && cv.n >= cv.of; }
 function load() { try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && j.v === 1) return norm(j); } catch (e) { /* storage off */ } return blank(); }
 /* reset, a pasted progress code and undo replace everything, and that wins over any other copy */
@@ -411,8 +426,11 @@ routes.levels = () => {
     const open = isOpen(lv.key), passes = S.passes[lv.key] || 0, plays = S.plays[lv.key] || 0, b = S.best[lv.key], earned = S.earned[lv.key] || 0, passed = passes > 0, done = isComplete(lv.key), cv = coverage(lv.key);
     const status = !open ? esc(needText(lv.key)) : passed ? `Passed ${plural(passes, 'time')} in ${plural(plays, 'round')}` : plays ? `Played ${plural(plays, 'time')}, not passed yet` : 'Open, not played yet';
     const cover = open && cv.of ? `<div class="lvl__cover"><div class="meter meter--thin" role="img" aria-label="${cv.n} of ${cv.of} questions cleared"><i style="--p:${(cv.n / cv.of).toFixed(3)}"></i></div><span class="meta">${cv.n} of ${cv.of} questions cleared${done ? '' : cv.n ? `, ${cv.of - cv.n} to go` : ''}</span></div>` : '';
+    const left = open ? leftIn(lv.key) : [], missed = left.filter(waitingMiss), fresh = left.filter(id => !waitingMiss(id));
+    const leftList = (h, ids) => ids.length ? `<h3 class="left__h">${h} (${ids.length})</h3><ol class="left__list">${ids.map(id => `<li>${esc(poolLabel(id))}</li>`).join('')}</ol>` : '';
+    const leftBox = left.length ? `<details class="left" data-k="${esc(lv.key)}" ${showLeft === lv.key ? 'open' : ''}><summary>Show the ${left.length} still to clear</summary><p class="meta">Rounds in this level deal these first.</p>${leftList('Missed, waiting in review', missed)}${leftList('Not answered yet', fresh)}</details>` : '';
     return `<li class="lvl ${open ? '' : 'lvl--locked'} ${done ? 'lvl--done' : ''}"><span class="lvl__n">${n}</span>
-      <div class="lvl__main"><div class="lvl__name">${esc(lv.name)}${done ? ' <span class="done-tag">Completed</span>' : passed ? ' <span class="done-tag done-tag--pass">Passed</span>' : ''}</div><div class="lvl__does">${esc(lv.does)}</div><div class="meta">${status}</div>${cover}</div>
+      <div class="lvl__main"><div class="lvl__name">${esc(lv.name)}${done ? ' <span class="done-tag">Completed</span>' : passed ? ' <span class="done-tag done-tag--pass">Passed</span>' : ''}</div><div class="lvl__does">${esc(lv.does)}</div><div class="meta">${status}</div>${cover}${leftBox}</div>
       <div class="lvl__cells"><div class="lvl__cell"><b>${esc(lv.time)}</b></div><div class="lvl__cell"><b class="num">${earned} XP</b>earned, +${lv.xp} a round</div><div class="lvl__cell"><b>${esc(extra || lv.pri)}</b>${b ? `best ${b.score} of ${b.of}` : ''}</div></div>
       <div class="lvl__go">${open ? `<a class="btn btn--sm" href="#play-${lv.key}">${plays ? 'Play again' : 'Play'}</a>` : '<span class="meta">Locked</span>'}</div></li>`;
   };
@@ -425,6 +443,7 @@ routes.levels = () => {
     ${STORIES ? row({ key: 'stories', name: 'Story recall', does: 'A behavioural question, your STAR answer aloud, then the story notes from your bank.', time: '90 seconds a question', xp: 20 }, 'S', 'Private') : ''}</ol>
     <p class="meta section">Pass rules: ${P.levels.map(l => `${l.name}, ${l.pass.charAt(0).toLowerCase() + l.pass.slice(1)}`).join('. ')}.</p></div>`;
   const b = $('#openAll'); if (b) b.onclick = () => { S.unlockAll = true; save(); route(); };
+  if (showLeft) { const d = $(`details.left[data-k="${showLeft}"]`); showLeft = ''; if (d) setTimeout(() => d.closest('.lvl').scrollIntoView({ block: 'start' }), 60); }
 };
 
 /* ---------- maps (practice first) ---------- */
