@@ -295,3 +295,4 @@ summary { cursor: pointer; color: var(--color-accent-2); padding-block: var(--sp
 summary:hover { color: var(--color-ink); }
 @media (max-width: 40rem) { .reqs li { grid-template-columns: minmax(0, 1fr); } }
 .help:empty { display: none; }
+.verdict .cues + p { margin-top: var(--space-sm); }

@@ -116,9 +116,10 @@ function shuffleBoard(host, map, opts, done) {
   });
   return { stop: () => $$('.tile', host).forEach(t => { t.disabled = true; }), get placed() { return placed; }, get slips() { return slips; }, get firstMiss() { return firstMiss; } };
 }
-function form(fields) { return fields.map(f => f.area
-  ? `<div class="field"><div class="row split"><label for="${f.id}">${esc(f.label)}</label>${f.dict ? dictBtn(f.id) : ''}</div><textarea id="${f.id}" class="area" rows="${f.rows || 3}"></textarea><p class="help" id="${f.id}-hint" aria-live="polite"></p></div>`
-  : `<div class="field"><label for="${f.id}">${esc(f.label)}</label><input id="${f.id}" class="input" type="text" autocomplete="off"></div>`).join(''); }
+function form(fields) { return fields.map(f => { const h = f.help ? `<p class="help" id="${f.id}-h">${esc(f.help)}</p>` : '', d = f.help ? ` aria-describedby="${f.id}-h"` : '';
+  return f.area
+  ? `<div class="field"><div class="row split"><label for="${f.id}">${esc(f.label)}</label>${f.dict ? dictBtn(f.id) : ''}</div>${h}<textarea id="${f.id}" class="area" rows="${f.rows || 3}"${d}></textarea><p class="help" id="${f.id}-hint" aria-live="polite"></p></div>`
+  : `<div class="field"><label for="${f.id}">${esc(f.label)}</label>${h}<input id="${f.id}" class="input" type="text" autocomplete="off"${d}></div>`; }).join(''); }
 const val = id => ($('#' + id) ? $('#' + id).value.trim() : '');
 function checks(legend, items) { return `<fieldset class="checks"><legend>${esc(legend)}</legend>${items.map((t, i) => `<label class="check"><input type="checkbox" name="rb" value="${i}"><span>${esc(t)}</span></label>`).join('')}</fieldset>`; }
 const ticked = () => $$('input[name="rb"]:checked').length;
@@ -197,38 +198,50 @@ routes['play-missing'] = () => {
 routes['play-segment'] = () => {
   if (locked('segment')) return;
   const lv = LV.segment, segs = BANK.filter(b => b.kind === 'seg');
-  const stage = frame(lv, 'Level 4. Three dimensions, pick one, defend it. Or warm up with quick picks.', lv.secs);
+  const stage = frame(lv, 'Level 4. Three ways to split the users, pick one, defend it. Or warm up with quick picks.', lv.secs);
   stage.innerHTML = `<div class="stack"><fieldset class="seg"><legend>Mode</legend><input type="radio" name="md" id="md-o" value="open" checked><label for="md-o">Open answer</label><input type="radio" name="md" id="md-q" value="quick"><label for="md-q">Quick picks</label></fieldset>
     <div class="row"><button type="button" class="btn btn--go" id="go">Deal a case</button></div></div>`;
   $('#go').focus();
   $('#go').onclick = () => ($('input[name="md"]:checked').value === 'open' ? openSprint : quickPicks)();
   function openSprint() {
-    const q = preferDue('b', segs, 1)[0]; seen(q.id);
-    stage.innerHTML = `<div class="cols"><div class="stack"><p class="case">${esc(q.case)}</p><p class="meta">Focus: user segmentation. Target: 90 seconds.</p>
-      <form class="stack" id="f" novalidate>${form([{ id: 'd1', label: 'Dimension 1' }, { id: 'd2', label: 'Dimension 2' }, { id: 'd3', label: 'Dimension 3' }])}
-      <fieldset class="seg"><legend>The best of the three</legend>${[1, 2, 3].map(n => `<input type="radio" name="bst" id="b${n}" value="${n}"><label for="b${n}">Dimension ${n}</label>`).join('')}</fieldset>
-      ${form([{ id: 'why', label: 'Why that one', area: true, dict: true }])}
+    if (!P.segOpen) return quickPicks(); /* an older cached data.js: fall back until it refreshes */
+    const q = preferDue('so:', P.segOpen, 1, x => 'so:' + x.id)[0], id = 'so:' + q.id; seen(id);
+    let nudged = false;
+    stage.innerHTML = `<div class="cols"><div class="stack">
+      <div class="sheet stack"><p class="case">${esc(q.title)}</p><p>${esc(q.brief)}</p>
+        <dl class="facts facts--text"><div><dt>Goal</dt><dd>${esc(q.goal)}</dd></div><div><dt>Target</dt><dd>90 seconds</dd></div></dl></div>
+      <p class="lead">Name three different ways to split these users. Pick the one that most changes what you’d build, and say why.</p>
+      <form class="stack" id="f" novalidate>${form([
+        { id: 'd1', label: 'Split 1', help: 'Name the split and its groups, like “trip purpose: business, family, budget”.' },
+        { id: 'd2', label: 'Split 2' }, { id: 'd3', label: 'Split 3' }])}
+      <fieldset class="seg"><legend>The one you’d build for first</legend>${[1, 2, 3].map(n => `<input type="radio" name="bst" id="b${n}" value="${n}"><label for="b${n}">Split ${n}</label>`).join('')}</fieldset>
+      ${form([{ id: 'why', label: 'Why that one', area: true, dict: true, help: 'Say what you’d build differently for its groups, and tie it to the goal.' }])}
       <p class="help" id="err" aria-live="polite"></p><div class="row"><button type="submit" class="btn btn--go">Check my answer</button></div></form></div>
-      <aside class="well"><h2 class="h3">Axes to reach for</h2><ul class="cues">${P.cards.find(c => c.id === 'c-d2').a.map(x => `<li>${esc(x)}</li>`).join('')}</ul></aside></div>`;
+      <aside class="well stack" aria-labelledby="hint-h"><h2 id="hint-h" class="h3">Hints</h2>
+        <ol class="cues"><li>Split by behaviour, need or context before age or city.</li><li>A good split changes what you’d build for each group.</li><li>Pick on size, severity, reach or fit with the goal, and say which.</li></ol>
+        <div id="nudge"><button type="button" class="btn btn--sm" id="nudgeBtn">Nudge for this case</button></div>
+        <details><summary>Ways to split users</summary><ul class="cues">${P.cards.find(c => c.id === 'c-d2').a.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>
+      </aside></div>`;
     $$('[data-dictate]').forEach(bindDictate);
+    $('#nudgeBtn').onclick = () => { nudged = true; $('#nudge').innerHTML = `<p><mark>${esc(q.hint)}</mark></p>`; };
     const c = clock(lv.secs); $('#d1').focus();
     $('#f').onsubmit = e => {
       e.preventDefault();
-      const dims = [val('d1'), val('d2'), val('d3')], best = $('input[name="bst"]:checked');
-      if (dims.filter(Boolean).length < 2 || !best) { $('#err').className = 'help help--err'; $('#err').textContent = dims.filter(Boolean).length < 2 ? 'Write at least two dimensions first.' : 'Pick the best of your dimensions, then check.'; (dims[0] ? (dims[1] ? $('#b1') : $('#d2')) : $('#d1')).focus(); return; }
-      c.stop(); const t = c.elapsed();
-      stage.innerHTML = `<div class="cols"><div class="stack"><p class="case">${esc(q.case)}</p><div class="verdict"><b>One strong answer: ${esc(q.o[q.a])}.</b>${esc(q.why)}</div>
-        <div class="sheet stack">${checks('Score yourself honestly', ['At least two of my dimensions are behaviour, need or context, not only demographics', 'My pick changes what we would build', 'My reason names size, severity, reach or fit with the goal'])}
+      const dims = [val('d1'), val('d2'), val('d3')], best = $('input[name="bst"]:checked'), filled = dims.filter(Boolean).length;
+      if (filled < 2 || !best) { $('#err').className = 'help help--err'; $('#err').textContent = filled < 2 ? 'Write at least two splits first.' : 'Pick the split you’d build for first, then check.'; (filled < 2 ? (dims[0] ? $('#d2') : $('#d1')) : $('#b1')).focus(); return; }
+      c.stop(); const t = c.elapsed(), why = val('why');
+      stage.innerHTML = `<div class="cols"><div class="stack"><p class="case">${esc(q.title)}</p>
+        <div class="verdict"><b>One strong answer</b><ol class="cues">${q.model.dims.map((d, n) => `<li>${esc(d)}${n === q.model.pick ? ' <mark>build for this first</mark>' : ''}</li>`).join('')}</ol><p>${esc(q.model.why)}</p></div>
+        <div class="sheet stack">${checks('Score yourself honestly', ['At least two of my splits are behaviour, need or context, not only demographics', 'My pick changes what we would build for each group', 'My reason ties to the goal: size, severity, reach or fit'])}
         <div class="row"><button type="button" class="btn btn--go" id="sc">Save my score</button></div></div></div>
-        <aside class="well"><h2 class="h3">Your answer</h2><ol class="cues">${dims.map((d, n) => `<li>${esc(d || '(blank)')}${Number(best.value) === n + 1 ? ' <mark>picked</mark>' : ''}</li>`).join('')}</ol><p>${esc(val('why') || '(no reason given)')}</p><p class="meta">${Math.round(t)} seconds${t > lv.secs ? ', over time' : ''}.</p></aside></div>`;
-      const why = val('why');
+        <aside class="well stack"><h2 class="h3">Your answer</h2><ol class="cues">${dims.map((d, n) => `<li>${esc(d || '(blank)')}${Number(best.value) === n + 1 ? ' <mark>picked</mark>' : ''}</li>`).join('')}</ol><p>${esc(why || '(no reason given)')}</p><p class="meta">${Math.round(t)} seconds${t > lv.secs ? ', over time' : ''}${nudged ? ', with the nudge' : ''}.</p></aside></div>`;
       $('#sc').onclick = () => {
         const n = ticked(), passed = n >= 2;
-        if (passed) hit(q.id); else miss(q.id, { label: q.case, map: 'design', stage: 1, k: 'segment' });
+        if (passed) hit(id); else miss(id, { label: q.title, map: 'design', stage: 1, k: 'segment' });
         finish({ k: 'segment', score: n, of: 3, passed, passText: lv.pass, head: `${n} of 3 rubric checks`, sub: `${Math.round(t)} seconds on the clock.`,
-          fix: [n < 3 ? 'Tie the chosen dimension to what you would build differently for that group.' : 'Now say it in under 45 seconds.'],
+          fix: [n < 3 ? 'Tie the split you pick to what you’d build differently for each of its groups.' : 'Now say it aloud in under 45 seconds.'],
           side: `<h2 class="h3">Pick a segment like this</h2><ul class="cues">${P.cards.find(c2 => c2.id === 'c-d3').a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`,
-          ctx: { level: 'Segmentation sprint', caseText: q.case, score: `${n} of 3 self-scored checks`, answer: `Dimensions: ${dims.filter(Boolean).join('; ')}\nBest: dimension ${best.value}\nWhy: ${why}` } });
+          ctx: { level: 'Segmentation sprint', caseText: `${q.title} ${q.brief} Goal: ${q.goal}`, score: `${n} of 3 self-scored checks${nudged ? ', used the hint' : ''}`, answer: `Splits: ${dims.filter(Boolean).join('; ')}\nBuild for first: split ${best.value}\nWhy: ${why}` } });
       };
     };
   }
@@ -399,6 +412,7 @@ routes['play-review'] = () => {
     else if (id.startsWith('ms:')) { const [, mid, g] = id.split(':'); missingView(stage, P.missing.find(m => m.id === mid), Number(g), done); }
     else if (id.startsWith('sh:')) { stage.innerHTML = '<div id="b"></div>'; shuffleBoard($('#b'), id.slice(3), { lives: 3 }, r => setTimeout(() => done(r.placed === 6 && r.slips <= 1), 500)); }
     else if (id.startsWith('ar:')) { const a = P.arena.find(x => 'ar:' + x.id === id); stage.innerHTML = `<div class="sheet card"><p class="case">${esc(a.title)}</p><p>${esc(a.brief)}</p><p class="meta">Say your choice and the trade-off aloud, then check.</p><div id="back"></div><div class="row" id="ctl"><button type="button" class="btn btn--go" id="flip">Show a strong answer</button></div></div>`; $('#flip').onclick = () => { $('#back').innerHTML = `<p>${esc(a.strong)}</p>`; $('#ctl').innerHTML = '<button type="button" class="btn" id="no">Mine was weaker</button><button type="button" class="btn btn--go" id="yes">Mine held up</button>'; $('#yes').onclick = () => done(true); $('#no').onclick = () => done(false); }; }
+    else if (id.startsWith('so:')) { const q = P.segOpen.find(x => 'so:' + x.id === id); if (!q) { i++; next(); return; } stage.innerHTML = `<div class="sheet card"><p class="case">${esc(q.title)}</p><p>${esc(q.brief)}</p><p class="meta">Goal: ${esc(lc(q.goal))} Say three splits and the one you’d build for first, aloud, then check.</p><div id="back"></div><div class="row" id="ctl"><button type="button" class="btn btn--go" id="flip">Show a strong answer</button></div></div>`; $('#flip').onclick = () => { $('#back').innerHTML = `<ol class="cues">${q.model.dims.map((d, n) => `<li>${esc(d)}${n === q.model.pick ? ' <mark>build for this first</mark>' : ''}</li>`).join('')}</ol><p>${esc(q.model.why)}</p>`; $('#ctl').innerHTML = '<button type="button" class="btn" id="no">Mine was weaker</button><button type="button" class="btn btn--go" id="yes">Mine held up</button>'; $('#yes').onclick = () => done(true); $('#no').onclick = () => done(false); }; }
     else if (id.startsWith('st:') && STORIES) storyItem(stage, STORIES.drills.find(d => 'st:' + d.id === id), done);
     else { const q = findItem(id); if (q) mcq(stage, q, i + 1, ids.length, done); else { i++; next(); } }
   };
