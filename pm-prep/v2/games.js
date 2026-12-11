@@ -1,7 +1,9 @@
 /* PM Reps levels. Each level renders into #stage, keeps its own small state, and ends in finish(). */
 'use strict';
 
+let roundT = 0; /* when the current round began: questions cleared after it count toward this round */
 function frame(lv, sub, secs, label) {
+  roundT = Date.now();
   view.innerHTML = `<div class="wrap"><div class="play__top"><div><h1>${esc(lv.name)}</h1><p class="meta" id="sub">${sub}</p></div>
     ${secs ? `<div class="clock" id="clock" role="timer" aria-label="${esc(label || 'Time left')}"><span class="clock__t">${mmss(secs)}</span><div class="clock__bar"><i></i></div></div>` : ''}</div>
     <div id="stage"></div></div>`;
@@ -37,14 +39,19 @@ function finish(o) {
   const isLevel = P.levels.some(l => l.key === o.k), openBefore = P.levels.filter(l => isOpen(l.key)).map(l => l.key), firstPass = isLevel && o.passed && !(S.passes[o.k] > 0);
   const r0 = rankOf(S.xp), xp = award(o.k, o), r1 = rankOf(S.xp), nxt = nextRoutine();
   const opened = P.levels.filter(l => isOpen(l.key) && !openBefore.includes(l.key)).map(l => l.name);
+  const cv = isLevel ? coverage(o.k) : null, left = cv ? cv.of - cv.n : 0, complete = isLevel && isComplete(o.k);
+  const justDone = complete && levelPool(o.k).some(id => (S.cleared[id] || 0) >= roundT), name = isLevel ? esc(LV[o.k].name) : '';
+  const openLine = opened.length ? ` New level open: ${esc(opened.join(' and '))}.` : '';
+  const coverLine = !isLevel || justDone || firstPass ? '' : complete ? ` All ${cv.of} questions in ${name} are cleared.` : left ? ` ${cv.n} of ${cv.of} questions cleared in this level, ${left} to go.` : ' Every question is cleared; a pass completes the level.';
   const nk = nxt && stepLevel(nxt.level), go = nk && nk !== o.k;
   view.innerHTML = `<div class="wrap"><div class="result">
     <section class="score" aria-labelledby="res-h"><h1 id="res-h">${esc(o.head)}</h1>
       ${o.sub ? `<p class="lead">${esc(o.sub)}</p>` : ''}
       <dl class="facts facts--xp"><div><dt>XP this round</dt><dd class="figure num">+${xp}</dd></div><div><dt>XP in this level</dt><dd class="figure num">${S.earned[o.k] || xp}</dd></div><div><dt>Total XP</dt><dd class="figure num">${S.xp}</dd></div></dl>
-      ${firstPass ? `<p class="rankup done-banner"><b>Level ${LV[o.k].n} complete.</b> ${opened.length ? `New level open: ${esc(opened.join(' and '))}.` : 'It shows as completed on the Levels page.'}</p>` : ''}
+      ${justDone ? `<p class="rankup done-banner"><b>Level ${LV[o.k].n} complete.</b> All ${cv.of} questions cleared.${openLine}</p>`
+        : firstPass ? `<p class="rankup pear"><b>Level ${LV[o.k].n} passed.</b>${openLine} Clear all ${cv.of} questions to complete it: ${left} to go.</p>` : ''}
       ${r1.name !== r0.name ? `<p class="rankup pear">New rank: <b>${esc(r1.name)}</b>. Next up, ${esc(lc(r1.aim))}.</p>` : ''}
-      <p>${o.passed ? (isLevel && !firstPass ? `A pass. ${esc(LV[o.k].name)} stays completed, now passed ${plural(S.passes[o.k], 'time')}.` : 'This round counts as a pass.') : 'Not a pass yet. To pass: ' + esc(o.passText.charAt(0).toLowerCase() + o.passText.slice(1)) + '.' + (isLevel && S.passes[o.k] ? ` ${esc(LV[o.k].name)} stays completed from an earlier pass.` : '')}</p>
+      <p>${o.passed ? (isLevel && !firstPass ? `A pass. ${name} now passed ${plural(S.passes[o.k], 'time')}.` : 'This round counts as a pass.') : 'Not a pass yet. To pass: ' + esc(o.passText.charAt(0).toLowerCase() + o.passText.slice(1)) + '.' + (isLevel && S.passes[o.k] ? ` ${name} stays passed from an earlier round.` : '')}${coverLine}</p>
       ${o.fix && o.fix.length ? `<h2 class="h3">What to fix</h2><ul class="fix">${o.fix.map(f => `<li>${esc(f)}</li>`).join('')}</ul>` : ''}
       <div class="row">${go ? `<a class="btn btn--go" href="#play-${nk}">Next: ${esc(lc(nxt.name))}</a>` : ''}<a class="btn ${go ? '' : 'btn--go'}" href="#play-${o.k}" id="again">Play again</a><a class="btn btn--quiet" href="#today">Back to today</a></div>
     </section>
@@ -358,7 +365,7 @@ routes['play-rapid'] = () => {
         ${cs.model ? `<h2 class="h3">One strong answer</h2>${modelHtml()}` : ''}</div>
         <div class="sheet stack">${checks('Did you close like a PM?', P.closing)}<div class="row"><button type="button" class="btn btn--go" id="sc">Save my score</button></div></div></div>`;
       $('#sc').onclick = () => {
-        const n = ticked(), passed = covered >= 5 && n >= 4, fix = [];
+        const n = ticked(), passed = covered >= 5 && n >= 4, fix = []; if (passed) markCleared('rp:' + cs.id);
         st.forEach((s, i) => { if (at[i] === null) { fix.push(`You skipped ${lc(s.t)}. Its flashcard comes back tomorrow.`); const card2 = P.cards.find(x => x.map === cs.map && x.stage === i); if (card2) miss(card2.id, { label: card2.q, map: cs.map, stage: i, k: 'rapid' }); else slip(cs.map, i, 'rapid'); } });
         if (n < 4) fix.push(how ? 'End on one decision, not a summary. Say: ' + how.template : 'End on one recommendation, a metric and a guardrail.');
         if (t < 150) fix.push(`You finished in ${mmss(t).replace('+', '')}. Five minutes gives each stage about 45 seconds: a point, a reason and an example each.`);
@@ -416,7 +423,7 @@ routes['play-boss'] = () => {
         <div class="row"><button type="button" class="btn btn--go" id="sc">Save my score</button></div></div>
         <aside class="well"><h2 class="h3">${mine} of 6 turns answered</h2><p class="meta">${Math.round(t / 60)} minutes on the clock.</p></aside></div>`;
       $('#sc').onclick = () => {
-        const n = ticked(), passed = mine >= 6 && n >= 4;
+        const n = ticked(), passed = mine >= 6 && n >= 4; if (passed) markCleared('bs:' + bs.id);
         finish({ k: 'boss', score: n, of: 6, passed, passText: lv.pass, head: `${mine} of 6 turns, ${n} of 6 on the rubric`, sub: bs.text,
           fix: n < 6 ? ['Ask Claude below for a scorecard of the whole transcript.'] : [], side: sideMap(bs.map),
           ctx: { level: 'Boss battle (full mock interview)', auto: mine > 0, caseText: bs.text, score: `${mine} of 6 turns answered, self-scored ${n} of 6, ${Math.round(t / 60)} minutes`, answer: turns.map(x => (x.who === 'them' ? 'Interviewer: ' : 'Me: ') + x.text).join('\n') } });

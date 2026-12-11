@@ -24,13 +24,41 @@ const onGitHub = /github\.io$/.test(location.hostname);
 
 /* ---------- state ---------- */
 const KEY = 'pm-reps-v2', BASE = KEY + ':base';
-const blank = () => ({ v: 1, xp: 0, days: [], passes: {}, plays: {}, best: {}, items: {}, seen: {}, slips: [], log: [], today: { date: '', done: {} }, unlockAll: false, notes: [], chat: [], requests: [], answers: [], earned: {}, epoch: 0, lastMap: 'design', updated: 0 });
+const blank = () => ({ v: 1, xp: 0, days: [], passes: {}, plays: {}, best: {}, items: {}, seen: {}, slips: [], log: [], today: { date: '', done: {} }, unlockAll: false, notes: [], chat: [], requests: [], answers: [], earned: {}, cleared: {}, epoch: 0, lastMap: 'design', updated: 0 });
 /* fill in what older saves lack: XP earned per level is rebuilt from the round log */
 function norm(j) {
   const s = Object.assign(blank(), j);
   if (!j.earned) { s.earned = {}; s.log.forEach(l => { s.earned[l.k] = (s.earned[l.k] || 0) + (l.xp || 0); }); }
+  if (!j.cleared) s.cleared = backfillCleared(s);
   return s;
 }
+/* older saves never recorded cleared questions: count what was seen and isn't waiting as a miss */
+function backfillCleared(s) {
+  const c = {}, open = id => { const it = s.items[id]; return !!it && !it.done && it.box === 0; };
+  Object.keys(s.seen || {}).forEach(id => {
+    if (P.missing.some(m => m.id === id)) { if (!Object.keys(s.items).some(k => k.startsWith('ms:' + id + ':') && open(k))) c['ms:' + id] = 1; }
+    else if (!open(id)) c[id] = 1;
+  });
+  Object.keys((s.best && s.best.shuffleTime) || {}).forEach(k => { c['sh:' + k] = 1; });
+  return c;
+}
+/* the questions each level deals. A pass opens the next level; a level is completed once every question in it is cleared */
+function levelPool(k) {
+  switch (k) {
+    case 'shuffle': return ['sh:design', 'sh:strategy'].concat((P.sequences || []).map(q => 'sh:' + q.id));
+    case 'flash': return P.cards.map(x => x.id);
+    case 'missing': return P.missing.map(m => 'ms:' + m.id);
+    case 'segment': return (P.segOpen || []).map(q => 'so:' + q.id).concat(BANK.filter(b => b.kind === 'seg').map(b => b.id));
+    case 'select': return P.select.concat(BANK.filter(b => b.kind !== 'seg')).map(q => q.id);
+    case 'arena': return P.arena.map(a => 'ar:' + a.id);
+    case 'rapid': return P.rapid.map(r => 'rp:' + r.id);
+    case 'boss': return P.boss.map(b => 'bs:' + b.id);
+    case 'stories': return STORIES ? STORIES.drills.filter(d => d.story).map(d => 'st:' + d.id) : [];
+    default: return [];
+  }
+}
+function coverage(k) { const pool = levelPool(k); return { n: pool.filter(id => S.cleared[id]).length, of: pool.length }; }
+function isComplete(k) { const cv = coverage(k); return (S.passes[k] || 0) > 0 && cv.of > 0 && cv.n >= cv.of; }
 function load() { try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && j.v === 1) return norm(j); } catch (e) { /* storage off */ } return blank(); }
 /* reset, a pasted progress code and undo replace everything, and that wins over any other copy */
 function replaceState(next) { S = norm(next); S.epoch = Date.now(); save(); }
@@ -72,7 +100,8 @@ function award(k, o) {
 /* spaced repetition: a miss comes back after 1 day, then 3, 7 and 14 on each correct review */
 const STEPS = [1, 3, 7, 14];
 function miss(id, meta) { const it = S.items[id]; S.items[id] = { box: 0, due: addDays(day(), 1), misses: (it ? it.misses : 0) + 1, label: meta.label }; if (!meta.noSlip) slip(meta.map, meta.stage, meta.k); }
-function hit(id) { const it = S.items[id]; if (!it || it.done || it.due > day()) return; it.box++; if (it.box >= STEPS.length) { it.done = true; it.due = null; } else it.due = addDays(day(), STEPS[it.box]); }
+function markCleared(id) { if (id.startsWith('ms:')) id = id.split(':').slice(0, 2).join(':'); if (!S.cleared[id]) S.cleared[id] = Date.now(); }
+function hit(id) { markCleared(id); const it = S.items[id]; if (!it || it.done || it.due > day()) return; it.box++; if (it.box >= STEPS.length) { it.done = true; it.due = null; } else it.due = addDays(day(), STEPS[it.box]); }
 function slip(map, stage, k) { S.slips.unshift({ d: day(), t: Date.now(), map: map || 'both', stage: stage ?? -1, k }); S.slips = S.slips.slice(0, 200); }
 const dueItems = () => Object.entries(S.items).filter(([, it]) => !it.done && it.due && it.due <= day()).sort((a, b) => a[1].due.localeCompare(b[1].due)).map(([id]) => id);
 
@@ -92,6 +121,7 @@ function mergeState(base0, mine0, theirs0) {
   o.xp = Math.max(0, n(theirs.xp) + n(mine.xp) - n(base.xp));
   ['plays', 'passes', 'earned'].forEach(f => { new Set([...Object.keys(mine[f]), ...Object.keys(base[f])]).forEach(k => { o[f][k] = Math.max(0, n(o[f][k]) + n(mine[f][k]) - n(base[f][k])); }); });
   Object.entries(mine.seen).forEach(([k, v]) => { o.seen[k] = Math.max(n(o.seen[k]), v); });
+  Object.entries(mine.cleared).forEach(([k, v]) => { if (!o.cleared[k] || v < o.cleared[k]) o.cleared[k] = v; });
   Object.entries(mine.best).forEach(([k, v]) => {
     if (eq(v, base.best[k])) return;
     if (k === 'shuffleTime') { const t = o.best.shuffleTime = Object.assign({}, o.best.shuffleTime); Object.entries(v).forEach(([m, x]) => { if (!t[m] || x < t[m]) t[m] = x; }); return; }
@@ -378,16 +408,17 @@ routes.today = () => {
 /* ---------- levels ---------- */
 routes.levels = () => {
   const row = (lv, n, extra) => {
-    const open = isOpen(lv.key), passes = S.passes[lv.key] || 0, plays = S.plays[lv.key] || 0, b = S.best[lv.key], earned = S.earned[lv.key] || 0, done = passes > 0;
-    const status = !open ? esc(needText(lv.key)) : done ? `Passed ${plural(passes, 'time')} in ${plural(plays, 'round')}` : plays ? `Played ${plural(plays, 'time')}, not passed yet` : 'Open, not played yet';
+    const open = isOpen(lv.key), passes = S.passes[lv.key] || 0, plays = S.plays[lv.key] || 0, b = S.best[lv.key], earned = S.earned[lv.key] || 0, passed = passes > 0, done = isComplete(lv.key), cv = coverage(lv.key);
+    const status = !open ? esc(needText(lv.key)) : passed ? `Passed ${plural(passes, 'time')} in ${plural(plays, 'round')}` : plays ? `Played ${plural(plays, 'time')}, not passed yet` : 'Open, not played yet';
+    const cover = open && cv.of ? `<div class="lvl__cover"><div class="meter meter--thin" role="img" aria-label="${cv.n} of ${cv.of} questions cleared"><i style="--p:${(cv.n / cv.of).toFixed(3)}"></i></div><span class="meta">${cv.n} of ${cv.of} questions cleared${done ? '' : cv.n ? `, ${cv.of - cv.n} to go` : ''}</span></div>` : '';
     return `<li class="lvl ${open ? '' : 'lvl--locked'} ${done ? 'lvl--done' : ''}"><span class="lvl__n">${n}</span>
-      <div class="lvl__main"><div class="lvl__name">${esc(lv.name)}${done ? ' <span class="done-tag">Completed</span>' : ''}</div><div class="lvl__does">${esc(lv.does)}</div><div class="meta">${status}</div></div>
+      <div class="lvl__main"><div class="lvl__name">${esc(lv.name)}${done ? ' <span class="done-tag">Completed</span>' : passed ? ' <span class="done-tag done-tag--pass">Passed</span>' : ''}</div><div class="lvl__does">${esc(lv.does)}</div><div class="meta">${status}</div>${cover}</div>
       <div class="lvl__cells"><div class="lvl__cell"><b>${esc(lv.time)}</b></div><div class="lvl__cell"><b class="num">${earned} XP</b>earned, +${lv.xp} a round</div><div class="lvl__cell"><b>${esc(extra || lv.pri)}</b>${b ? `best ${b.score} of ${b.of}` : ''}</div></div>
-      <div class="lvl__go">${open ? `<a class="btn btn--sm" href="#play-${lv.key}">${done ? 'Play again' : 'Play'}</a>` : '<span class="meta">Locked</span>'}</div></li>`;
+      <div class="lvl__go">${open ? `<a class="btn btn--sm" href="#play-${lv.key}">${plays ? 'Play again' : 'Play'}</a>` : '<span class="meta">Locked</span>'}</div></li>`;
   };
-  const locked = P.levels.some(l => !isOpen(l.key)), nDone = P.levels.filter(l => (S.passes[l.key] || 0) > 0).length;
+  const locked = P.levels.some(l => !isOpen(l.key)), nDone = P.levels.filter(l => isComplete(l.key)).length, nPass = P.levels.filter(l => (S.passes[l.key] || 0) > 0).length;
   view.innerHTML = `<div class="wrap">
-    <div class="head head--row"><div><h1>Eight levels, easy to hard</h1><p class="lead">${nDone ? `${nDone} of ${P.levels.length} levels completed, ${S.xp} XP in total.` : 'Pass a level to complete it.'} Each level opens when you pass the one that feeds it.</p></div>
+    <div class="head head--row"><div><h1>Eight levels, easy to hard</h1><p class="lead">${nPass ? `${nPass} of ${P.levels.length} levels passed, ${nDone} completed, ${S.xp} XP in total.` : 'Pass a round to open the next level.'} A pass opens the next level. Clear every question in a level to complete it, so new questions reopen it.</p></div>
     ${locked ? '<button type="button" class="btn btn--sm" id="openAll">Interview this week? Open all</button>' : ''}</div>
     <div class="lvls__head" aria-hidden="true"><span></span><span>Level</span><span>Time</span><span>XP earned</span><span>Priority for you</span><span></span></div>
     <ol class="lvls">${P.levels.map(l => row(l, l.n)).join('')}

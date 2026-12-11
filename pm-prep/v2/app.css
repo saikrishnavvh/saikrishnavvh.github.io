@@ -302,3 +302,6 @@ summary:hover { color: var(--color-ink); }
 .done-banner { background: var(--grain), var(--color-mint); color: var(--color-ink); box-shadow: 0 5px 0 0 var(--color-mint-deep); }
 .facts--xp { margin-block: var(--space-xs); }
 .facts dd.figure { font-size: var(--text-2xl); font-variant-numeric: tabular-nums; }
+.done-tag--pass { background: var(--color-paper-3); }
+.lvl__cover { display: flex; align-items: center; gap: var(--space-xs); margin-top: var(--space-2xs); }
+.meter--thin { height: 6px; flex: 0 0 8rem; }
