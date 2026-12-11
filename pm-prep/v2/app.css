@@ -300,3 +300,5 @@ summary:hover { color: var(--color-ink); }
 .lvl--done .lvl__n { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; font-size: var(--text-lg); color: var(--color-ink); background: var(--grain), var(--color-mint); box-shadow: 0 3px 0 0 var(--color-mint-deep); }
 .done-tag { display: inline-block; margin-left: var(--space-xs); padding: 0 var(--space-xs); border-radius: var(--radius-stock); background: var(--color-mint); color: var(--color-ink); font-size: var(--text-sm); font-weight: 600; vertical-align: 0.15em; }
 .done-banner { background: var(--grain), var(--color-mint); color: var(--color-ink); box-shadow: 0 5px 0 0 var(--color-mint-deep); }
+.facts--xp { margin-block: var(--space-xs); }
+.facts dd.figure { font-size: var(--text-2xl); font-variant-numeric: tabular-nums; }

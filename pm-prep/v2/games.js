@@ -41,7 +41,7 @@ function finish(o) {
   view.innerHTML = `<div class="wrap"><div class="result">
     <section class="score" aria-labelledby="res-h"><h1 id="res-h">${esc(o.head)}</h1>
       ${o.sub ? `<p class="lead">${esc(o.sub)}</p>` : ''}
-      <p class="gain"><span class="figure num">+${xp}</span><span>XP</span><span class="meta">${S.xp} XP in total</span></p>
+      <dl class="facts facts--xp"><div><dt>XP this round</dt><dd class="figure num">+${xp}</dd></div><div><dt>XP in this level</dt><dd class="figure num">${S.earned[o.k] || xp}</dd></div><div><dt>Total XP</dt><dd class="figure num">${S.xp}</dd></div></dl>
       ${firstPass ? `<p class="rankup done-banner"><b>Level ${LV[o.k].n} complete.</b> ${opened.length ? `New level open: ${esc(opened.join(' and '))}.` : 'It shows as completed on the Levels page.'}</p>` : ''}
       ${r1.name !== r0.name ? `<p class="rankup pear">New rank: <b>${esc(r1.name)}</b>. Next up, ${esc(lc(r1.aim))}.</p>` : ''}
       <p>${o.passed ? (isLevel && !firstPass ? `A pass. ${esc(LV[o.k].name)} stays completed, now passed ${plural(S.passes[o.k], 'time')}.` : 'This round counts as a pass.') : 'Not a pass yet. To pass: ' + esc(o.passText.charAt(0).toLowerCase() + o.passText.slice(1)) + '.' + (isLevel && S.passes[o.k] ? ` ${esc(LV[o.k].name)} stays completed from an earlier pass.` : '')}</p>
@@ -99,23 +99,26 @@ function missingView(host, m, gone, done, last) {
     $('#nx').focus(); $('#nx').onclick = () => done(ok, gone);
   });
 }
-function shuffleBoard(host, map, opts, done) {
-  const st = P.maps[map].stages; let placed = 0, slips = 0, firstMiss = -1;
+/* an ordered framework: one of the two maps, or another sequence from P.sequences */
+const seqOf = key => P.maps[key] ? { id: key, map: key, name: P.maps[key].name + ' map', use: P.maps[key].arc.join(', then '), steps: P.maps[key].stages.map(s => s.t) } : (P.sequences || []).find(q => q.id === key) || null;
+const seqSide = q => `<h2 class="h3">${esc(q.name)}</h2><p class="arc">${esc(q.use)}</p><ol class="map">${q.steps.map(s => `<li><div><b>${esc(s)}</b></div></li>`).join('')}</ol>`;
+function shuffleBoard(host, key, opts, done) {
+  const st = seqOf(key).steps; let placed = 0, slips = 0, firstMiss = -1;
   host.innerHTML = `<div class="board"><div class="kraft"><ol class="slots" aria-label="Your order">${st.map(() => '<li class="slot"><span>&nbsp;</span></li>').join('')}</ol></div>
-    <div class="tiles" role="group" aria-label="Stages to place">${shuffle(st.map((s, i) => i)).map(i => `<button type="button" class="tile" data-i="${i}">${esc(st[i].t)}</button>`).join('')}</div>
-    <p class="help" id="say" aria-live="polite">Tap stage 1.</p></div>`;
+    <div class="tiles" role="group" aria-label="Steps to place">${shuffle(st.map((s, i) => i)).map(i => `<button type="button" class="tile" data-i="${i}">${esc(st[i])}</button>`).join('')}</div>
+    <p class="help" id="say" aria-live="polite">Tap step 1.</p></div>`;
   const slots = $$('.slot', host), say = $('#say', host);
   $$('.tile', host).forEach(b => b.onclick = () => {
     const i = Number(b.dataset.i);
     if (i === placed) {
-      slots[placed].classList.add('slot--on'); slots[placed].querySelector('span').textContent = st[i].t; b.classList.add('tile--used'); b.disabled = true; placed++;
-      say.textContent = placed < st.length ? `Good. Tap stage ${placed + 1}.` : 'All six in order.';
-      if (placed === st.length) done({ placed, slips, firstMiss });
+      slots[placed].classList.add('slot--on'); slots[placed].querySelector('span').textContent = st[i]; b.classList.add('tile--used'); b.disabled = true; placed++;
+      say.textContent = placed < st.length ? `Good. Tap step ${placed + 1}.` : `All ${st.length} in order.`;
+      if (placed === st.length) done({ placed, slips, firstMiss, total: st.length });
     } else {
       slips++; if (firstMiss < 0) firstMiss = placed;
       b.classList.remove('tile--wrong'); void b.offsetWidth; b.classList.add('tile--wrong'); setTimeout(() => b.classList.remove('tile--wrong'), 420);
-      say.textContent = `Not stage ${placed + 1}. ${opts.lives ? `${Math.max(0, opts.lives - slips)} attempts left.` : ''}`;
-      if (opts.lives && slips >= opts.lives) { $$('.tile', host).forEach(t => { t.disabled = true; }); done({ placed, slips, firstMiss, out: true }); }
+      say.textContent = `Not step ${placed + 1}. ${opts.lives ? `${Math.max(0, opts.lives - slips)} attempts left.` : ''}`;
+      if (opts.lives && slips >= opts.lives) { $$('.tile', host).forEach(t => { t.disabled = true; }); done({ placed, slips, firstMiss, out: true, total: st.length }); }
     }
   });
   return { stop: () => $$('.tile', host).forEach(t => { t.disabled = true; }), get placed() { return placed; }, get slips() { return slips; }, get firstMiss() { return firstMiss; } };
@@ -130,28 +133,33 @@ const ticked = () => $$('input[name="rb"]:checked').length;
 
 /* ---------- level 1: framework shuffle ---------- */
 routes['play-shuffle'] = () => {
-  const lv = LV.shuffle, stage = frame(lv, 'Level 1. Pick a map, start the clock, then tap the stages in order. Three wrong taps end the round.', lv.secs);
-  const map = S.lastMap || 'design';
-  stage.innerHTML = `<div class="stack"><fieldset class="seg" id="mp"><legend>Map</legend>${['design', 'strategy'].map(k => `<input type="radio" name="map" id="mp-${k}" value="${k}" ${k === map ? 'checked' : ''}><label for="mp-${k}">${esc(P.maps[k].name)}</label>`).join('')}</fieldset>
-    <div class="row"><button type="button" class="btn btn--go" id="go">Start the clock</button></div><div id="b"></div></div>`;
+  const lv = LV.shuffle, stage = frame(lv, 'Level 1. Pick a framework, start the clock, then tap its steps in order. Three wrong taps end the round.', lv.secs);
+  const more = (P.sequences || []).length, pick0 = S.lastShuffle === 'more' && more ? 'more' : (S.lastMap || 'design');
+  const kinds = [['design', 'Product design map'], ['strategy', 'Product strategy map']].concat(more ? [['more', `More frameworks (${more})`]] : []);
+  stage.innerHTML = `<div class="stack"><fieldset class="seg" id="mp"><legend>Framework</legend>${kinds.map(([k, label]) => `<input type="radio" name="map" id="mp-${k}" value="${k}" ${k === pick0 ? 'checked' : ''}><label for="mp-${k}">${esc(label)}</label>`).join('')}</fieldset>
+    ${more ? `<p class="meta">More frameworks deals one you’ve seen least: ${esc(P.sequences.slice(0, 4).map(q => q.name).join(', '))} and others.</p>` : ''}
+    <div class="row"><button type="button" class="btn btn--go" id="go">Start the clock</button></div><div id="hd"></div><div id="b"></div></div>`;
   $('#go').focus();
   $('#go').onclick = () => {
-    const k = $('input[name="map"]:checked').value; S.lastMap = k;
+    const kind = $('input[name="map"]:checked').value; S.lastShuffle = kind;
+    const q = kind === 'more' ? preferDue('sh:', P.sequences, 1, x => 'sh:' + x.id)[0] : seqOf(kind);
+    if (q.map) S.lastMap = q.map; seen('sh:' + q.id);
     $$('#mp input').forEach(i => { i.disabled = true; }); $('#go').closest('.row').remove();
+    $('#hd').innerHTML = `<p class="case">${esc(q.name)}</p><p class="meta">${esc(q.use)} ${q.steps.length} steps.</p>`;
     let board; const c = clock(lv.secs, { hard: true, onEnd: () => end(true) });
     const end = (timeout) => {
-      c.stop(); board.stop(); const t = c.elapsed(), all = board.placed === 6, passed = all && board.slips <= 1 && t <= lv.secs;
-      const id = 'sh:' + k, mapName = lc(P.maps[k].name);
-      if (passed) { hit(id); const b = S.best.shuffleTime || (S.best.shuffleTime = {}); if (!b[k] || t < b[k]) b[k] = t; }
-      else miss(id, { label: `Shuffle the ${mapName} map`, map: k, stage: board.firstMiss < 0 ? board.placed : board.firstMiss, k: 'shuffle' });
-      finish({ k: 'shuffle', score: board.placed, of: 6, passed, passText: lv.pass,
-        head: all ? `All six, in ${t.toFixed(1)} seconds` : `${board.placed} of 6 ${timeout ? 'before the clock ran out' : 'before the attempts ran out'}`,
-        sub: `${P.maps[k].name} map. ${plural(board.slips, 'wrong tap')}.`,
-        fix: board.firstMiss === 0 ? [`You opened on the wrong stage. Every ${mapName} answer starts with ${lc(stageName(k, 0))}.`]
-          : board.firstMiss > 0 ? [`You stalled at stage ${board.firstMiss + 1}, ${lc(stageName(k, board.firstMiss))}. Say stages ${board.firstMiss} and ${board.firstMiss + 1} together three times.`] : [],
-        side: sideMap(k), ctx: { level: 'Framework shuffle', caseText: `Order the ${mapName} map`, score: `${board.placed} of 6 placed, ${board.slips} wrong taps, ${t.toFixed(1)} s` } });
+      c.stop(); board.stop(); const t = c.elapsed(), n = q.steps.length, all = board.placed === n, passed = all && board.slips <= 1 && t <= lv.secs;
+      const id = 'sh:' + q.id, nm = q.map ? lc(P.maps[q.map].name) + ' map' : q.name;
+      if (passed) { hit(id); const b = S.best.shuffleTime || (S.best.shuffleTime = {}); if (!b[q.id] || t < b[q.id]) b[q.id] = t; }
+      else miss(id, { label: `Put the ${nm} in order`, map: q.map || 'both', stage: q.map ? (board.firstMiss < 0 ? board.placed : board.firstMiss) : -1, k: 'shuffle', noSlip: !q.map });
+      finish({ k: 'shuffle', score: board.placed, of: n, passed, passText: lv.pass,
+        head: all ? `All ${n}, in ${t.toFixed(1)} seconds` : `${board.placed} of ${n} ${timeout ? 'before the clock ran out' : 'before the attempts ran out'}`,
+        sub: `${q.name}. ${plural(board.slips, 'wrong tap')}.`,
+        fix: board.firstMiss === 0 ? [q.map ? `You opened on the wrong stage. Every ${lc(P.maps[q.map].name)} answer starts with ${lc(q.steps[0])}.` : `You opened on the wrong step. ${q.name} starts with ${lc(q.steps[0])}.`]
+          : board.firstMiss > 0 ? [`You stalled at step ${board.firstMiss + 1}, ${lc(q.steps[board.firstMiss])}. Say steps ${board.firstMiss} and ${board.firstMiss + 1} together three times.`] : [],
+        side: q.map ? sideMap(q.map) : seqSide(q), ctx: { level: 'Framework shuffle', caseText: `Order the ${nm}: ${q.steps.join(', ')}`, score: `${board.placed} of ${n} placed, ${board.slips} wrong taps, ${t.toFixed(1)} s` } });
     };
-    board = shuffleBoard($('#b'), k, { lives: 3 }, r => end(false, r));
+    board = shuffleBoard($('#b'), q.id, { lives: 3 }, r => end(false, r));
   };
 };
 
@@ -316,15 +324,15 @@ routes['play-arena'] = () => {
 routes['play-rapid'] = () => {
   if (locked('rapid')) return;
   const lv = LV.rapid; let mode = 'mixed', cs = pick(P.rapid);
-  const stage = frame(lv, 'Level 7. Answer aloud in two minutes, stage by stage, and end on one recommendation.', lv.secs);
+  const stage = frame(lv, 'Level 7. Answer aloud in five minutes, stage by stage, and end on one recommendation.', lv.secs);
   const how = P.closingHow, inApp = () => !!cap.sample && !cap.coachOff;
   const modelHtml = () => cs.model ? `<ol class="cues">${P.maps[cs.map].stages.map((s, i) => `<li><b>${esc(s.t)}.</b> ${esc(cs.model[i])}</li>`).join('')}</ol><div class="verdict"><b>How it closes</b>${esc(cs.close)}</div>` : '';
   const modelText = () => cs.model ? P.maps[cs.map].stages.map((s, i) => `${s.t}: ${cs.model[i]}`).join('\n') + '\nClose: ' + cs.close : '';
   const card = () => {
     stage.innerHTML = `<div class="stack"><fieldset class="seg"><legend>Case type</legend>${['mixed', 'design', 'strategy'].map(k => `<input type="radio" name="ct" id="ct-${k}" value="${k}" ${k === mode ? 'checked' : ''}><label for="ct-${k}">${k === 'mixed' ? 'Mixed' : P.maps[k].name}</label>`).join('')}</fieldset>
-      <div class="cols"><div class="sheet stack"><p class="case">${esc(cs.text)}</p>${cs.brief ? `<p>${esc(cs.brief)}</p>` : ''}<dl class="facts facts--text"><div><dt>Map</dt><dd>${esc(P.maps[cs.map].name)}</dd></div><div><dt>Go deep on</dt><dd>${esc(cs.focus)}</dd></div><div><dt>Target</dt><dd>2 minutes, out loud</dd></div></dl>
+      <div class="cols"><div class="sheet stack"><p class="case">${esc(cs.text)}</p>${cs.brief ? `<p>${esc(cs.brief)}</p>` : ''}<dl class="facts facts--text"><div><dt>Map</dt><dd>${esc(P.maps[cs.map].name)}</dd></div><div><dt>Go deep on</dt><dd>${esc(cs.focus)}</dd></div><div><dt>Target</dt><dd>5 minutes, out loud</dd></div></dl>
       <div class="row"><button type="button" class="btn btn--go" id="go">Start the challenge</button><button type="button" class="btn" id="re">Shuffle case</button></div></div>
-      ${how ? `<aside class="well stack" aria-labelledby="close-h"><h2 id="close-h" class="h3">How to close</h2><p>${esc(how.what)}</p><p><mark>${esc(how.template)}</mark></p><p class="meta">Spend about 20 seconds on each of the six stages, then close in that one sentence.</p></aside>` : ''}</div></div>`;
+      ${how ? `<aside class="well stack" aria-labelledby="close-h"><h2 id="close-h" class="h3">How to close</h2><p>${esc(how.what)}</p><p><mark>${esc(how.template)}</mark></p><p class="meta">Spend about 45 seconds on each of the six stages, then close in that one sentence.</p></aside>` : ''}</div></div>`;
     $$('input[name="ct"]').forEach(r => r.onchange = () => { mode = r.value; cs = pick(P.rapid.filter(x => mode === 'mixed' || x.map === mode)); card(); });
     $('#re').onclick = () => { cs = pick(P.rapid.filter(x => (mode === 'mixed' || x.map === mode) && x.id !== cs.id)); card(); };
     $('#go').onclick = run; $('#go').focus();
@@ -344,7 +352,7 @@ routes['play-rapid'] = () => {
     function review(t) {
       clean(); const tr = val('tr'), covered = at.filter(x => x !== null).length, span = Math.max(lv.secs, t);
       stage.innerHTML = `<div class="cols"><div class="stack"><h2>${covered} of 6 stages in ${mmss(t).replace('+', '')}</h2>
-        <figure class="stack bare"><div class="tl" role="img" aria-label="When you reached each stage">${at.map((x, i) => x === null ? '' : `<span class="tl__mark" style="left:${(x / span * 100).toFixed(1)}%" title="${esc(st[i].t)}"></span>`).join('')}</div><div class="tl__axis"><span>0:00</span><span>1:00</span><span>${mmss(span)}</span></div>
+        <figure class="stack bare"><div class="tl" role="img" aria-label="When you reached each stage">${at.map((x, i) => x === null ? '' : `<span class="tl__mark" style="left:${(x / span * 100).toFixed(1)}%" title="${esc(st[i].t)}"></span>`).join('')}</div><div class="tl__axis"><span>0:00</span><span>${mmss(span / 2)}</span><span>${mmss(span)}</span></div>
         <figcaption class="meta">Each mark is a stage you tapped, placed at the second you reached it.</figcaption></figure>
         <ul class="cover">${st.map((s, i) => `<li class="${at[i] === null ? 'miss' : ''}"><span>${esc(s.t)}</span><span class="num">${at[i] === null ? 'missed' : mmss(at[i])}</span></li>`).join('')}</ul>
         ${cs.model ? `<h2 class="h3">One strong answer</h2>${modelHtml()}` : ''}</div>
@@ -353,11 +361,11 @@ routes['play-rapid'] = () => {
         const n = ticked(), passed = covered >= 5 && n >= 4, fix = [];
         st.forEach((s, i) => { if (at[i] === null) { fix.push(`You skipped ${lc(s.t)}. Its flashcard comes back tomorrow.`); const card2 = P.cards.find(x => x.map === cs.map && x.stage === i); if (card2) miss(card2.id, { label: card2.q, map: cs.map, stage: i, k: 'rapid' }); else slip(cs.map, i, 'rapid'); } });
         if (n < 4) fix.push(how ? 'End on one decision, not a summary. Say: ' + how.template : 'End on one recommendation, a metric and a guardrail.');
-        if (t < 60) fix.push(`You finished in ${Math.round(t)} seconds. Two minutes gives each stage about 20 seconds: one point and one reason each.`);
+        if (t < 150) fix.push(`You finished in ${mmss(t).replace('+', '')}. Five minutes gives each stage about 45 seconds: a point, a reason and an example each.`);
         const words = tr.split(/\s+/).filter(Boolean).length;
         finish({ k: 'rapid', score: covered + n, of: 11, passed, passText: lv.pass, head: `${covered} of 6 stages, ${n} of 5 closing checks`, sub: cs.text, fix, side: sideMap(cs.map),
           model: modelHtml(), mine: tr ? `<p class="pre">${esc(tr)}</p>` : '<p class="meta">Nothing typed this time.</p>',
-          ctx: { level: 'Rapid answer (two minutes, spoken)', auto: words >= 12, nudge: words >= 12 ? '' : 'Next time, dictate or type your answer in the answer box and Claude checks it on its own.', model: modelText(), caseText: `${cs.text} ${cs.brief || ''}`.trim(), score: `Stages covered: ${st.filter((s, i) => at[i] !== null).map(s => s.t).join(', ') || 'none'}. Missed: ${st.filter((s, i) => at[i] === null).map(s => s.t).join(', ') || 'none'}. Closing checks: ${n} of 5. Time: ${Math.round(t)} s.`, answer: tr } });
+          ctx: { level: 'Rapid answer (five minutes, spoken)', auto: words >= 12, nudge: words >= 12 ? '' : 'Next time, dictate or type your answer in the answer box and Claude checks it on its own.', model: modelText(), caseText: `${cs.text} ${cs.brief || ''}`.trim(), score: `Stages covered: ${st.filter((s, i) => at[i] !== null).map(s => s.t).join(', ') || 'none'}. Missed: ${st.filter((s, i) => at[i] === null).map(s => s.t).join(', ') || 'none'}. Closing checks: ${n} of 5. Time: ${Math.round(t)} s.`, answer: tr } });
       };
     }
   };
@@ -429,7 +437,7 @@ routes['play-review'] = () => {
     const done = ok => { if (ok) { got++; hit(id); } else { fix.push(it.label); S.items[id] = Object.assign(it, { box: 0, due: addDays(day(), 1), misses: it.misses + 1 }); } i++; save(); next(); };
     if (id.startsWith('c-')) cardView(stage, P.cards.find(c => c.id === id), done);
     else if (id.startsWith('ms:')) { const [, mid, g] = id.split(':'); missingView(stage, P.missing.find(m => m.id === mid), Number(g), done); }
-    else if (id.startsWith('sh:')) { stage.innerHTML = '<div id="b"></div>'; shuffleBoard($('#b'), id.slice(3), { lives: 3 }, r => setTimeout(() => done(r.placed === 6 && r.slips <= 1), 500)); }
+    else if (id.startsWith('sh:')) { const q = seqOf(id.slice(3)); if (!q) { i++; next(); return; } stage.innerHTML = `<div class="stack"><p class="case">${esc(q.name)}</p><div id="b"></div></div>`; shuffleBoard($('#b'), q.id, { lives: 3 }, r => setTimeout(() => done(r.placed === r.total && r.slips <= 1), 500)); }
     else if (id.startsWith('ar:')) { const a = P.arena.find(x => 'ar:' + x.id === id); stage.innerHTML = `<div class="sheet card"><p class="case">${esc(a.title)}</p><p>${esc(a.brief)}</p><p class="meta">Say your choice and the trade-off aloud, then check.</p><div id="back"></div><div class="row" id="ctl"><button type="button" class="btn btn--go" id="flip">Show a strong answer</button></div></div>`; $('#flip').onclick = () => { $('#back').innerHTML = `<p>${esc(a.strong)}</p>`; $('#ctl').innerHTML = '<button type="button" class="btn" id="no">Mine was weaker</button><button type="button" class="btn btn--go" id="yes">Mine held up</button>'; $('#yes').onclick = () => done(true); $('#no').onclick = () => done(false); }; }
     else if (id.startsWith('so:')) { const q = P.segOpen.find(x => 'so:' + x.id === id); if (!q) { i++; next(); return; } stage.innerHTML = `<div class="sheet card"><p class="case">${esc(q.title)}</p><p>${esc(q.brief)}</p><p class="meta">Goal: ${esc(lc(q.goal))} Say three splits and the one you’d build for first, aloud, then check.</p><div id="back"></div><div class="row" id="ctl"><button type="button" class="btn btn--go" id="flip">Show a strong answer</button></div></div>`; $('#flip').onclick = () => { $('#back').innerHTML = `<ol class="cues">${q.model.dims.map((d, n) => `<li>${esc(d)}${n === q.model.pick ? ' <mark>build for this first</mark>' : ''}</li>`).join('')}</ol><p>${esc(q.model.why)}</p>`; $('#ctl').innerHTML = '<button type="button" class="btn" id="no">Mine was weaker</button><button type="button" class="btn btn--go" id="yes">Mine held up</button>'; $('#yes').onclick = () => done(true); $('#no').onclick = () => done(false); }; }
     else if (id.startsWith('st:') && STORIES) storyItem(stage, STORIES.drills.find(d => 'st:' + d.id === id), done);

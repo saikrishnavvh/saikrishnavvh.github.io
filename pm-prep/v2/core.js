@@ -71,7 +71,7 @@ function award(k, o) {
 
 /* spaced repetition: a miss comes back after 1 day, then 3, 7 and 14 on each correct review */
 const STEPS = [1, 3, 7, 14];
-function miss(id, meta) { const it = S.items[id]; S.items[id] = { box: 0, due: addDays(day(), 1), misses: (it ? it.misses : 0) + 1, label: meta.label }; slip(meta.map, meta.stage, meta.k); }
+function miss(id, meta) { const it = S.items[id]; S.items[id] = { box: 0, due: addDays(day(), 1), misses: (it ? it.misses : 0) + 1, label: meta.label }; if (!meta.noSlip) slip(meta.map, meta.stage, meta.k); }
 function hit(id) { const it = S.items[id]; if (!it || it.done || it.due > day()) return; it.box++; if (it.box >= STEPS.length) { it.done = true; it.due = null; } else it.due = addDays(day(), STEPS[it.box]); }
 function slip(map, stage, k) { S.slips.unshift({ d: day(), t: Date.now(), map: map || 'both', stage: stage ?? -1, k }); S.slips = S.slips.slice(0, 200); }
 const dueItems = () => Object.entries(S.items).filter(([, it]) => !it.done && it.due && it.due <= day()).sort((a, b) => a[1].due.localeCompare(b[1].due)).map(([id]) => id);
@@ -423,6 +423,9 @@ routes.progress = () => {
   const slips = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 6), top = slips.length ? slips[0][1] : 1;
   const best = P.levels.filter(l => S.best[l.key]);
   const sb = S.best.shuffleTime || {};
+  let run = S.xp; const rounds = S.log.map(l => { const r = { l, total: run }; run -= l.xp || 0; return r; });
+  const roundsTable = rs => `<table><thead><tr><th>Day</th><th>Level</th><th class="num">Score</th><th class="num">XP earned</th><th class="num">Total XP</th></tr></thead><tbody>${rs.map(({ l, total }) => `<tr><td>${fmtDay(l.d)}</td><td>${esc(LV[l.k] ? LV[l.k].name : l.k)}${l.passed ? ' ✓' : ''}</td><td class="num">${l.score} of ${l.of}</td><td class="num">+${l.xp}</td><td class="num">${total}</td></tr>`).join('')}</tbody></table>`;
+  const seqName = k => k === 'design' ? 'design map' : k === 'strategy' ? 'strategy map' : ((P.sequences || []).find(q => q.id === k) || { name: k }).name;
   view.innerHTML = `<div class="wrap">
     <div class="head"><h1>Progress</h1><p class="meta" id="sync">${esc(syncText())}</p></div>
     <dl class="facts sheet"><div><dt>Total XP</dt><dd class="num">${S.xp}</dd></div><div><dt>Streak</dt><dd class="num">${plural(streak(), 'day')}</dd></div><div><dt>Days practised</dt><dd class="num">${S.days.length}</dd></div></dl>
@@ -435,12 +438,13 @@ routes.progress = () => {
       </section></div>
     <div class="grid2 section">
       <section aria-labelledby="best-h"><h2 id="best-h">Personal bests</h2>
-        ${best.length || sb.design || sb.strategy ? `<table><thead><tr><th>Level</th><th class="num">Best</th></tr></thead><tbody>
-          ${sb.design ? `<tr><td>Shuffle, design map</td><td class="num">${sb.design.toFixed(1)} s</td></tr>` : ''}${sb.strategy ? `<tr><td>Shuffle, strategy map</td><td class="num">${sb.strategy.toFixed(1)} s</td></tr>` : ''}
+        ${best.length || Object.keys(sb).length ? `<table><thead><tr><th>Level</th><th class="num">Best</th></tr></thead><tbody>
+          ${Object.entries(sb).map(([k, t]) => `<tr><td>Shuffle, ${esc(seqName(k))}</td><td class="num">${t.toFixed(1)} s</td></tr>`).join('')}
           ${best.map(l => `<tr><td>${esc(l.name)}</td><td class="num">${S.best[l.key].score} of ${S.best[l.key].of}</td></tr>`).join('')}</tbody></table>`
           : '<p>Bests appear after your first round.</p>'}</section>
       <section aria-labelledby="rec-h"><h2 id="rec-h">Recent rounds</h2>
-        ${S.log.length ? `<table><thead><tr><th>Day</th><th>Level</th><th class="num">Score</th><th class="num">XP</th></tr></thead><tbody>${S.log.slice(0, 8).map(l => `<tr><td>${fmtDay(l.d)}</td><td>${esc(LV[l.k] ? LV[l.k].name : l.k)}${l.passed ? ' ✓' : ''}</td><td class="num">${l.score} of ${l.of}</td><td class="num">${l.xp}</td></tr>`).join('')}</tbody></table>`
+        ${S.log.length ? `<p class="meta">XP each round earned, and your total right after it. A tick marks a pass.</p>${roundsTable(rounds.slice(0, 10))}
+          ${rounds.length > 10 ? `<details class="section"><summary>All ${rounds.length} rounds</summary>${roundsTable(rounds.slice(10))}</details>` : ''}`
           : '<div class="empty"><p>Nothing played yet.</p><a class="btn btn--sm" href="#play-shuffle">Start with a shuffle</a></div>'}</section></div>
     <section class="section" aria-labelledby="notes-h"><h2 id="notes-h">Your notes to Claude</h2>
       ${S.notes.length ? `<ul class="log">${S.notes.slice(0, 6).map(n => `<li><span class="meta">${fmtDay(n.d)}</span><div><b>${esc(n.note || 'No comment')}</b><p class="meta">${esc(n.reply.slice(0, 280))}${n.reply.length > 280 ? '…' : ''}</p></div><span class="meta">${esc(n.level)}</span></li>`).join('')}</ul>`
