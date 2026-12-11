@@ -305,3 +305,5 @@ summary:hover { color: var(--color-ink); }
 .done-tag--pass { background: var(--color-paper-3); }
 .lvl__cover { display: flex; align-items: center; gap: var(--space-xs); margin-top: var(--space-2xs); }
 .meter--thin { height: 6px; flex: 0 0 8rem; }
+.fw-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); }
+.fw--again { background: var(--grain), var(--color-accent); box-shadow: 0 var(--edge) 0 0 var(--color-accent-deep); }

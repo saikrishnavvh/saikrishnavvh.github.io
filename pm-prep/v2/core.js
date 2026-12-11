@@ -99,7 +99,7 @@ function award(k, o) {
 
 /* spaced repetition: a miss comes back after 1 day, then 3, 7 and 14 on each correct review */
 const STEPS = [1, 3, 7, 14];
-function miss(id, meta) { const it = S.items[id]; S.items[id] = { box: 0, due: addDays(day(), 1), misses: (it ? it.misses : 0) + 1, label: meta.label }; if (!meta.noSlip) slip(meta.map, meta.stage, meta.k); }
+function miss(id, meta) { const it = S.items[id]; S.items[id] = { box: 0, due: addDays(day(), 1), misses: (it ? it.misses : 0) + 1, label: meta.label, t: Date.now() }; if (!meta.noSlip) slip(meta.map, meta.stage, meta.k); }
 function markCleared(id) { if (id.startsWith('ms:')) id = id.split(':').slice(0, 2).join(':'); if (!S.cleared[id]) S.cleared[id] = Date.now(); }
 function hit(id) { markCleared(id); const it = S.items[id]; if (!it || it.done || it.due > day()) return; it.box++; if (it.box >= STEPS.length) { it.done = true; it.due = null; } else it.due = addDays(day(), STEPS[it.box]); }
 function slip(map, stage, k) { S.slips.unshift({ d: day(), t: Date.now(), map: map || 'both', stage: stage ?? -1, k }); S.slips = S.slips.slice(0, 200); }

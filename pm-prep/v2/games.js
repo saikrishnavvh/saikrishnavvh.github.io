@@ -140,18 +140,24 @@ const ticked = () => $$('input[name="rb"]:checked').length;
 
 /* ---------- level 1: framework shuffle ---------- */
 routes['play-shuffle'] = () => {
-  const lv = LV.shuffle, stage = frame(lv, 'Level 1. Pick a framework, start the clock, then tap its steps in order. Three wrong taps end the round.', lv.secs);
-  const more = (P.sequences || []).length, pick0 = S.lastShuffle === 'more' && more ? 'more' : (S.lastMap || 'design');
-  const kinds = [['design', 'Product design map'], ['strategy', 'Product strategy map']].concat(more ? [['more', `More frameworks (${more})`]] : []);
-  stage.innerHTML = `<div class="stack"><fieldset class="seg" id="mp"><legend>Framework</legend>${kinds.map(([k, label]) => `<input type="radio" name="map" id="mp-${k}" value="${k}" ${k === pick0 ? 'checked' : ''}><label for="mp-${k}">${esc(label)}</label>`).join('')}</fieldset>
-    ${more ? `<p class="meta">More frameworks deals one you’ve seen least: ${esc(P.sequences.slice(0, 4).map(q => q.name).join(', '))} and others.</p>` : ''}
-    <div class="row"><button type="button" class="btn btn--go" id="go">Start the clock</button></div><div id="hd"></div><div id="b"></div></div>`;
-  $('#go').focus();
-  $('#go').onclick = () => {
-    const kind = $('input[name="map"]:checked').value; S.lastShuffle = kind;
-    const q = kind === 'more' ? preferDue('sh:', P.sequences, 1, x => 'sh:' + x.id)[0] : seqOf(kind);
-    if (q.map) S.lastMap = q.map; seen('sh:' + q.id);
-    $$('#mp input').forEach(i => { i.disabled = true; }); $('#go').closest('.row').remove();
+  const lv = LV.shuffle, stage = frame(lv, 'Level 1. Tap a framework to start its 30-second clock, then tap its steps in order. Three wrong taps end the round.', lv.secs);
+  const all = ['design', 'strategy'].concat((P.sequences || []).map(q => q.id)).map(seqOf), bt = S.best.shuffleTime || {};
+  /* missed last time, and not put right since */
+  const failed = q => { const id = 'sh:' + q.id, it = S.items[id]; return !!it && !it.done && it.box === 0 && !((S.cleared[id] || 0) > (it.t || 0)); };
+  const state = q => failed(q) ? 'again' : S.cleared['sh:' + q.id] ? 'done' : 'new';
+  const groups = [['again', 'Practise again', 'You missed these last time. Each comes back in Review mistakes too.'], ['new', 'Not cleared yet', ''], ['done', 'Cleared', '']]
+    .map(([k, h, note]) => ({ k, h, note, qs: all.filter(q => state(q) === k) })).filter(gr => gr.qs.length);
+  const card = q => { const st = state(q); return `<button type="button" class="choice fw ${st === 'again' ? 'fw--again' : ''}" data-id="${esc(q.id)}"><b>${esc(q.name)}</b>${st === 'done' ? ' <span class="done-tag">Cleared</span>' : ''}<br><span class="meta">${q.steps.length} steps. ${st === 'again' ? 'Missed last time.' : st === 'done' ? (bt[q.id] ? `Best ${bt[q.id].toFixed(1)} s.` : 'Cleared.') : 'Not cleared yet.'}</span></button>`; };
+  const nAgain = all.filter(failed).length;
+  stage.innerHTML = `<div class="stack" id="pick"><div class="row"><button type="button" class="btn btn--go" id="any">${nAgain ? 'Practise a missed one' : 'Deal me one'}</button><p class="meta">${all.length} frameworks: ${nAgain} to practise again, ${all.filter(q => state(q) === 'new').length} not cleared yet, ${all.filter(q => state(q) === 'done').length} cleared.</p></div>
+    ${groups.map(gr => `<section class="stack" aria-labelledby="fw-${gr.k}"><h2 class="h3" id="fw-${gr.k}">${gr.h} <span class="meta">(${gr.qs.length})</span></h2>${gr.note ? `<p class="meta">${gr.note}</p>` : ''}<div class="choices fw-list">${gr.qs.map(card).join('')}</div></section>`).join('')}</div>
+    <div id="hd"></div><div id="b"></div>`;
+  $('#any').focus();
+  $('#any').onclick = () => { const pool = all.filter(failed); play(pool.length ? shuffle(pool)[0] : preferDue('sh:', all, 1, x => 'sh:' + x.id)[0]); };
+  $$('.fw', stage).forEach(b => { b.onclick = () => play(seqOf(b.dataset.id)); });
+  function play(q) {
+    S.lastShuffle = q.id; if (q.map) S.lastMap = q.map; seen('sh:' + q.id);
+    $('#pick').remove(); window.scrollTo(0, 0);
     $('#hd').innerHTML = `<p class="case">${esc(q.name)}</p><p class="meta">${esc(q.use)} ${q.steps.length} steps.</p>`;
     let board; const c = clock(lv.secs, { hard: true, onEnd: () => end(true) });
     const end = (timeout) => {
@@ -167,7 +173,7 @@ routes['play-shuffle'] = () => {
         side: q.map ? sideMap(q.map) : seqSide(q), ctx: { level: 'Framework shuffle', caseText: `Order the ${nm}: ${q.steps.join(', ')}`, score: `${board.placed} of ${n} placed, ${board.slips} wrong taps, ${t.toFixed(1)} s` } });
     };
     board = shuffleBoard($('#b'), q.id, { lives: 3 }, r => end(false, r));
-  };
+  }
 };
 
 /* ---------- level 2: flashcards ---------- */
