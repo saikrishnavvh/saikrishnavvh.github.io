@@ -131,14 +131,29 @@
     .lifecycle-results p { margin: 0; font-size: .875rem; font-variant-numeric: tabular-nums; }
     .lifecycle-results strong { color: var(--ink); font-weight: 600; }
 
-    .personal-grid { display: grid; grid-template-columns: repeat(2, 1fr); border-top: 1px solid var(--ink); }
-    .personal-card { padding: 24px 24px 24px 0; border-bottom: 1px solid var(--line); }
-    .personal-card:nth-child(even) { padding-left: 24px; border-left: 1px solid var(--line); }
-    .personal-card h3 { margin: 8px 0 4px; font-size: 1.125rem; font-weight: 600; }
-    .personal-card p { margin: 0; color: var(--muted); font-size: .875rem; }
-    .personal-card a { display: inline-block; margin-top: 12px; color: var(--blue); font-size: .875rem; font-weight: 500; }
-    .personal-card a + a { margin-left: 20px; }
-    .personal-card a:hover { color: var(--ink); }
+    .project-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--ink); border-left: 1px solid var(--line); }
+    .project { display: flex; flex-direction: column; padding: 20px 20px 24px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .project-shot { display: block; aspect-ratio: 800 / 460; margin-bottom: 20px; overflow: hidden; border: 1px solid var(--line); background: var(--white); transition: border-color .16s var(--ease); }
+    .project-shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left; }
+    .project-shot:hover { border-color: var(--blue); }
+    .project-body { display: flex; flex: 1; flex-direction: column; }
+    .status { display: inline-flex; align-items: center; gap: 8px; }
+    .status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .status.live { color: #15803d; }
+    .project h3 { margin: 8px 0; font-size: 1.25rem; font-weight: 500; letter-spacing: -.01em; line-height: 1.25; }
+    .project p { margin: 0; color: var(--muted); font-size: .9375rem; }
+    .project-links { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: auto; padding-top: 16px; font-size: .875rem; font-weight: 500; }
+    .project-links a { color: var(--blue); }
+    .project-links a:hover { color: var(--ink); }
+    .project-list { margin-top: 40px; }
+    .project-list .meta { display: block; margin-bottom: 12px; color: var(--muted); }
+    .project-row { display: grid; grid-template-columns: 208px minmax(0, 1fr); gap: 28px; padding: 16px 0; border-top: 1px solid var(--line); }
+    .project-row:first-of-type { border-top-color: var(--ink); }
+    .project-row:last-child { border-bottom: 1px solid var(--line); }
+    .project-row h3 { margin: 0; font-size: 1rem; font-weight: 600; line-height: 1.5; }
+    .project-row p { max-width: 640px; margin: 0; color: var(--muted); font-size: .9375rem; }
+    .hero-aside a { color: var(--blue); }
+    .hero-aside a:hover { color: var(--ink); }
 
     .about-grid { display: grid; grid-template-columns: 208px minmax(0,1fr); gap: 28px; }
     .about-copy { max-width: 770px; color: var(--muted); font-size: 1.0625rem; margin: 12px 0 0; }
@@ -162,8 +177,14 @@
     footer { padding: 16px 0 24px; color: var(--muted); font: 400 .75rem/1.5 var(--mono); }
     .footer-inner { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 
+    @media (max-width: 900px) {
+      .project-grid { grid-template-columns: 1fr; }
+      .project { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+      .project-shot { margin-bottom: 0; }
+    }
     @media (max-width: 780px) {
       .nav-links { display: none; }
+      .project-row { grid-template-columns: 128px minmax(0, 1fr); gap: 20px; }
       .hero-row { grid-template-columns: 1fr; gap: 24px; }
       .hero-aside { max-width: 520px; }
       .section-head, .role, .about-grid { grid-template-columns: 128px minmax(0,1fr); gap: 20px; }
@@ -180,12 +201,14 @@
       .section-head, .role, .about-grid { grid-template-columns: 1fr; gap: 12px; }
       .section-index { padding-top: 0; }
       section { padding: 56px 0; }
-      .work-grid, .personal-grid, .education { grid-template-columns: 1fr; }
+      .work-grid, .education { grid-template-columns: 1fr; }
       .work-card { min-height: 0; padding: 20px 16px 24px; }
       .work-card.full { grid-column: auto; }
       .work-card h3 { margin-top: 24px; }
       .lifecycle-steps { grid-template-columns: 1fr; gap: 16px; }
-      .personal-card, .personal-card:nth-child(even) { padding: 20px 0; border-left: 0; }
+      .project { display: flex; padding: 16px 16px 20px; }
+      .project-shot { margin-bottom: 16px; }
+      .project-row { grid-template-columns: 1fr; gap: 4px; }
       .education-item, .education-item + .education-item { padding: 16px 0; border-left: 0; }
       .education-item + .education-item { border-top: 1px solid var(--line); }
     }
@@ -199,7 +222,7 @@
       <div class="nav-links">
         <a href="#experience">Experience</a>
         <a href="#work">Selected work</a>
-        
+        <a href="#projects">Projects</a>
         <a href="#about">About</a>
         <a class="nav-github" href="https://github.com/saikrishnavvh" target="_blank" rel="noopener noreferrer" aria-label="View Sai Krishna's GitHub profile">
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 .297a12 12 0 00-3.794 23.383c.6.111.82-.261.82-.577v-2.234c-3.338.726-4.043-1.416-4.043-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.108-.775.418-1.304.762-1.604-2.665-.304-5.466-1.332-5.466-5.93 0-1.31.469-2.381 1.236-3.221-.124-.303-.536-1.524.117-3.176 0 0 1.008-.322 3.3 1.23a11.49 11.49 0 016.004 0c2.291-1.552 3.297-1.23 3.297-1.23.655 1.653.243 2.873.12 3.176.77.84 1.234 1.911 1.234 3.221 0 4.61-2.804 5.624-5.475 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.219.694.825.576A12.002 12.002 0 0024 12.297c0-6.627-5.373-12-12-12"/></svg>
@@ -225,7 +248,7 @@
           </div>
           <aside class="hero-aside" data-enter>
             <strong>Currently</strong>
-            Looking for my next product manager role, and building small tools in the meantime
+            Looking for my next product manager role, and building <a href="#projects">small tools</a> in the meantime
           </aside>
         </div>
         <div class="metrics" data-enter aria-label="Selected career outcomes">
@@ -309,28 +332,55 @@
     <section id="projects">
       <div class="wrap">
         <div class="section-head">
-          <div class="section-index">03 / Personal projects</div>
-          <div><h2>Tools I’m building for everyday problems</h2><p class="section-intro">Small products that let me apply product thinking beyond my day job</p></div>
+          <div class="section-index">03 / Projects</div>
+          <div><h2>Tools I’ve built for problems I had</h2><p class="section-intro">Three are live and free to use; two stay private because they hold my own data</p></div>
         </div>
-        <div class="personal-grid">
-          <article class="personal-card">
-            <span class="tag">Public project</span><h3>My Calcy Hub</h3>
-            <p>Everyday calculations, financial planning tools and converters in one place—from loan part-payments and SIPs to unit conversion and A/B test significance.</p>
-            <a href="https://mycalcyhub.lovable.app/" target="_blank" rel="noopener noreferrer">Explore My Calcy Hub ↗</a>
-            <a href="https://github.com/saikrishnavvh/mycalcyhub" target="_blank" rel="noopener noreferrer">GitHub repo ↗</a>
+        <div class="project-grid">
+          <article class="project">
+            <a class="project-shot" href="https://saikrishnavvh.github.io/pm-prep/v2/" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"><img src="assets/projects/pm-reps.webp" width="800" height="460" loading="lazy" decoding="async" alt=""></a>
+            <div class="project-body">
+              <span class="tag status live">Live</span>
+              <h3>PM Reps</h3>
+              <p>Eight levels of PM interview drills, from framework recall to timed case answers, with streaks, XP and spaced review. Installs as an app.</p>
+              <div class="project-links">
+                <a href="https://saikrishnavvh.github.io/pm-prep/v2/" target="_blank" rel="noopener noreferrer">Open app ↗</a>
+                <a href="https://github.com/saikrishnavvh/saikrishnavvh.github.io/tree/main/pm-prep/v2" target="_blank" rel="noopener noreferrer">Code ↗</a>
+              </div>
+            </div>
           </article>
-          <article class="personal-card">
-            <span class="tag">Early access</span><h3>My Career Companion</h3>
-            <p>A career toolkit for organising achievements, tailoring resumes to a role, finding gaps against a job description and preparing applications.</p>
-            <a href="https://mycareercompanion.lovable.app/" target="_blank" rel="noopener noreferrer">Explore My Career Companion ↗</a>
+          <article class="project">
+            <a class="project-shot" href="https://mycalcyhub.lovable.app/" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"><img src="assets/projects/my-calcy-hub.webp" width="800" height="460" loading="lazy" decoding="async" alt=""></a>
+            <div class="project-body">
+              <span class="tag status live">Live</span>
+              <h3>My Calcy Hub</h3>
+              <p>35 calculators for loans, investments, tax, units and dates, plus A/B test significance and sample size. Everything is worked out in your browser.</p>
+              <div class="project-links">
+                <a href="https://mycalcyhub.lovable.app/" target="_blank" rel="noopener noreferrer">Open app ↗</a>
+                <a href="https://github.com/saikrishnavvh/mycalcyhub" target="_blank" rel="noopener noreferrer">Code ↗</a>
+              </div>
+            </div>
           </article>
-          <article class="personal-card">
-            <span class="tag">Private project</span><h3>Investment Portfolio Tracker</h3>
-            <p>A consolidated view of equities, mutual funds, US stocks, crypto, metals and retirement savings, with live prices and section-level XIRR.</p>
+          <article class="project">
+            <a class="project-shot" href="https://mycareercompanion.lovable.app/" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"><img src="assets/projects/my-career-companion.webp" width="800" height="460" loading="lazy" decoding="async" alt=""></a>
+            <div class="project-body">
+              <span class="tag status">Early access</span>
+              <h3>My Career Companion</h3>
+              <p>One master resume, a match score against any job description, and cover letters built from your own career moments.</p>
+              <div class="project-links">
+                <a href="https://mycareercompanion.lovable.app/" target="_blank" rel="noopener noreferrer">Open app ↗</a>
+              </div>
+            </div>
           </article>
-          <article class="personal-card">
-            <span class="tag">Private project</span><h3>Job Application Tracker</h3>
-            <p>A personal workspace to organise job descriptions, listing links, application status and interview experiences.</p>
+        </div>
+        <div class="project-list">
+          <span class="meta">Private tools</span>
+          <article class="project-row">
+            <h3>Investment portfolio tracker</h3>
+            <p>Equities, mutual funds, US stocks, crypto, metals and retirement savings in one view, with live prices and XIRR for each asset class.</p>
+          </article>
+          <article class="project-row">
+            <h3>Job application tracker</h3>
+            <p>Job descriptions, listing links, application status and interview notes in one workspace.</p>
           </article>
         </div>
       </div>
@@ -407,7 +457,7 @@
         });
 
         // Sections: fade up the first time they scroll into view; anything already on screen stays put
-        const items = gsap.utils.toArray('.section-head, .role, .work-card, .personal-card, .about-grid > .section-index, .about-grid h2, .about-copy, .education-item, .contact-row > div')
+        const items = gsap.utils.toArray('.section-head, .role, .work-card, .project, .project-row, .about-grid > .section-index, .about-grid h2, .about-copy, .education-item, .contact-row > div')
           .filter((el) => el.getBoundingClientRect().top > innerHeight);
         const hidden = new Set(items);
         gsap.set(items, { autoAlpha: 0, y: 16 });
