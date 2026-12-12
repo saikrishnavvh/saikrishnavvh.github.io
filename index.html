@@ -8,7 +8,7 @@
   <title>Sai Krishna V V H — Product Manager</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     :root {
       color-scheme: light;
@@ -16,12 +16,12 @@
       --white: #fff;
       --ink: #17191d;
       --muted: #58606b;
+      --faint: #858b94;
       --line: #d7d9d8;
-      --soft-line: #e5e6e2;
       --blue: #2855df;
-      --blue-soft: #e8edff;
       --mono: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
       --sans: "Manrope", Inter, ui-sans-serif, system-ui, sans-serif;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
       --max: 1160px;
     }
     * { box-sizing: border-box; }
@@ -30,138 +30,155 @@
       margin: 0; background: var(--paper); color: var(--ink);
       font: 16px/1.65 var(--sans); -webkit-font-smoothing: antialiased;
     }
-    a { color: inherit; text-decoration: none; }
+    a { color: inherit; text-decoration: none; transition: color .16s var(--ease); }
     a:hover { color: var(--blue); }
+    a:focus-visible, .button:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     .wrap { width: min(var(--max), calc(100% - 48px)); margin-inline: auto; }
+
+    /* Navigation */
     .nav {
       position: sticky; top: 0; z-index: 10; background: rgba(245,245,241,.94);
-      backdrop-filter: blur(14px); border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(12px); border-bottom: 1px solid var(--line);
     }
-    .nav-inner { min-height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
-    .brand { font-size: .92rem; font-weight: 800; letter-spacing: -.04em; white-space: nowrap; }
-    .nav-links { display: flex; gap: clamp(14px, 2.4vw, 30px); color: var(--muted); font-size: .82rem; }
-    .nav-links a:hover { color: var(--blue); }
-    .nav-cta { color: var(--blue); font-size: .84rem; font-weight: 800; white-space: nowrap; }
-    .nav-github { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: .82rem; font-weight: 700; white-space: nowrap; }
-    .nav-github:hover { color: var(--blue); }
-    .nav-github svg { display: block; width: 19px; height: 19px; }
+    .nav-inner { min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .brand { font-size: 1rem; font-weight: 600; white-space: nowrap; }
+    .nav-links { display: flex; align-items: center; gap: clamp(16px, 2.4vw, 32px); color: var(--muted); font-size: .875rem; }
+    .nav-cta { color: var(--blue); font-size: .875rem; font-weight: 500; white-space: nowrap; }
+    .nav-github { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+    .nav-github svg { display: block; width: 18px; height: 18px; }
 
-    .hero { padding: clamp(46px, 5.5vw, 70px) 0 34px; }
-    .eyebrow, .section-index, .meta, .tag, .metric-label {
-      font: 500 .69rem/1.5 var(--mono); letter-spacing: .055em; text-transform: uppercase;
+    /* Shared meta labels: mono, sentence case, no tracking */
+    .eyebrow, .section-index, .meta, .tag {
+      font: 400 .75rem/1rem var(--mono); letter-spacing: 0;
     }
-    .eyebrow, .section-index { color: var(--blue); }
+    .eyebrow, .section-index, .tag { color: var(--blue); }
+
+    /* Hero */
+    .hero { padding: clamp(48px, 7vw, 96px) 0 48px; }
     h1 {
-      max-width: 920px; margin: 14px 0 18px; font-size: clamp(3rem, 6.6vw, 5.6rem);
-      font-weight: 700; line-height: .99; letter-spacing: -.085em;
+      max-width: 920px; margin: 16px 0 24px; font-size: clamp(2.5rem, 6vw, 4.5rem);
+      font-weight: 500; line-height: 1.04; letter-spacing: -.03em; text-wrap: balance;
     }
-    .hero-row { display: grid; grid-template-columns: 1.3fr .7fr; gap: 60px; align-items: end; }
-    .hero-copy { max-width: 700px; color: var(--muted); font-size: clamp(1rem, 1.5vw, 1.08rem); line-height: 1.55; }
-    .hero-aside { padding-left: 20px; border-left: 2px solid var(--blue); color: var(--muted); font-size: .88rem; }
-    .hero-aside strong { display: block; margin-bottom: 4px; color: var(--ink); font-size: .95rem; }
-    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+    .hero-row { display: grid; grid-template-columns: 1.3fr .7fr; gap: 64px; align-items: end; }
+    .hero-copy { max-width: 36rem; margin: 0; color: var(--muted); font-size: clamp(1.0625rem, 1.4vw, 1.125rem); line-height: 1.6; }
+    .hero-aside { padding-left: 20px; border-left: 2px solid var(--blue); color: var(--muted); font-size: .875rem; line-height: 1.5; }
+    .hero-aside strong { display: block; margin-bottom: 4px; color: var(--ink); font-size: .9375rem; font-weight: 600; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
     .button {
       min-height: 44px; display: inline-flex; align-items: center; justify-content: center;
-      padding: 10px 17px; border: 1px solid var(--ink); background: var(--ink); color: var(--white);
-      font-size: .84rem; font-weight: 800; transition: .18s ease;
+      padding: 0 20px; border: 1px solid var(--ink); background: var(--ink); color: var(--white);
+      font-size: .875rem; font-weight: 500;
+      transition: color .16s var(--ease), background-color .16s var(--ease), border-color .16s var(--ease), transform .12s var(--ease);
     }
-    .button:hover { background: var(--blue); border-color: var(--blue); color: white; }
+    .button:hover { background: var(--blue); border-color: var(--blue); color: var(--white); }
+    .button:active { transform: scale(.98); }
     .button.secondary { background: transparent; color: var(--ink); }
     .button.secondary:hover { color: var(--blue); border-color: var(--blue); background: transparent; }
-    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 34px; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--line); }
-    .metric { padding: 21px 20px 22px 0; }
-    .metric + .metric { padding-left: 22px; border-left: 1px solid var(--line); }
-    .metric-value { display: block; font-size: clamp(1.8rem, 3vw, 2.5rem); font-weight: 700; line-height: 1.15; letter-spacing: -.065em; }
-    .metric-label { display: block; margin-top: 7px; color: var(--muted); font-size: .65rem; }
-    section { padding: 78px 0; border-top: 1px solid var(--line); }
-    .section-head { display: grid; grid-template-columns: 210px 1fr; gap: 28px; margin-bottom: 34px; }
+
+    /* Results strip: the one moment. Before value recedes, the step is blue, the result reads first */
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 48px; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--line); }
+    .metric { padding: 20px 24px 24px 0; }
+    .metric + .metric { padding-left: 24px; border-left: 1px solid var(--line); }
+    .metric-value {
+      display: block; font-size: clamp(1.75rem, 3vw, 2.25rem); font-weight: 500; line-height: 1.15;
+      letter-spacing: -.01em; font-variant-numeric: tabular-nums;
+    }
+    .metric-value .was { color: var(--faint); }
+    .step { color: var(--blue); }
+    .metric-value .step { margin: 0 .2em; }
+    .metric-label { display: block; margin-top: 8px; color: var(--muted); font-size: .875rem; line-height: 1.4; }
+
+    /* Sections */
+    section { padding: 80px 0; border-top: 1px solid var(--line); }
+    .section-head { display: grid; grid-template-columns: 208px 1fr; gap: 28px; margin-bottom: 40px; }
     .section-index { padding-top: 12px; }
-    h2 { margin: 0; max-width: 780px; font-size: clamp(2rem, 4.5vw, 3.55rem); font-weight: 700; letter-spacing: -.065em; line-height: 1.08; }
+    h2 { margin: 0; max-width: 780px; font-size: clamp(1.75rem, 3.6vw, 2.75rem); font-weight: 500; letter-spacing: -.02em; line-height: 1.12; text-wrap: balance; }
     .section-intro { max-width: 670px; color: var(--muted); margin: 12px 0 0; }
+
     .timeline { border-top: 1px solid var(--ink); }
     .role {
-      display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 28px;
-      padding: 27px 0 30px; border-bottom: 1px solid var(--line);
+      display: grid; grid-template-columns: 208px minmax(0, 1fr); gap: 28px;
+      padding: 28px 0 32px; border-bottom: 1px solid var(--line);
     }
     .role-date { color: var(--muted); }
-    .role-date .meta { display: block; font-size: .65rem; }
-    .role h3 { margin: 0; font-size: 1.48rem; font-weight: 700; letter-spacing: -.045em; }
-    .role-title { margin: 2px 0 10px; color: var(--blue); font-size: .91rem; font-weight: 700; }
+    .role-date .meta { display: block; }
+    .role h3 { margin: 0; font-size: 1.5rem; font-weight: 500; letter-spacing: -.01em; line-height: 1.25; }
+    .role-title { margin: 4px 0 12px; color: var(--blue); font-size: .9375rem; font-weight: 500; }
     .role p { max-width: 780px; margin: 0; color: var(--muted); }
-    .role ul { display: grid; gap: 8px; margin: 14px 0 0; padding-left: 19px; color: var(--muted); }
-    .role li::marker { color: var(--blue); }
-    .inline-stat { color: var(--ink); font-weight: 800; }
+    .role p + p { margin-top: 8px; }
+
     .work-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); border-top: 1px solid var(--ink); border-left: 1px solid var(--line); }
-    .work-card { min-height: 290px; padding: 25px 26px 27px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-    .work-card.full { grid-column: 1 / -1; min-height: 0; }
-    .lifecycle-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 20px; }
-    .lifecycle-steps > div { padding-top: 13px; border-top: 1px solid var(--line); }
-    .lifecycle-steps p { margin-top: 8px; }
-    .lifecycle-results { display: flex; flex-wrap: wrap; gap: 16px 36px; margin-top: 10px; padding-top: 13px; border-top: 1px solid var(--line); }
-    .lifecycle-results p { margin: 0; font-size: .82rem; }
-    .lifecycle-results strong { color: var(--ink); }
+    .work-card { min-height: 288px; padding: 24px 24px 28px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
     .work-card:nth-child(odd) { background: rgba(255,255,255,.35); }
+    .work-card.full { grid-column: 1 / -1; min-height: 0; }
     .work-top { display: flex; justify-content: space-between; gap: 12px; color: var(--blue); }
-    .work-card h3 { max-width: 440px; margin: 30px 0 10px; font-size: clamp(1.35rem, 2.6vw, 2rem); letter-spacing: -.055em; line-height: 1.15; }
-    .work-card p { max-width: 510px; color: var(--muted); margin: 0; font-size: .93rem; }
-    .result-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 20px; }
-    .result { padding: 5px 9px; background: var(--blue-soft); color: #203fae; font-size: .72rem; font-weight: 800; }
-    .focus-grid { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--ink); border-bottom: 1px solid var(--line); }
-    .focus-card { padding: 22px 22px 24px 0; }
-    .focus-card + .focus-card { padding-left: 22px; border-left: 1px solid var(--line); }
-    .focus-card h3 { margin: 12px 0 8px; font-size: 1.05rem; letter-spacing: -.03em; }
-    .focus-card p { color: var(--muted); font-size: .88rem; margin: 0; }
+    .work-card h3 { max-width: 440px; margin: 32px 0 12px; font-size: clamp(1.375rem, 2.4vw, 1.75rem); font-weight: 500; letter-spacing: -.015em; line-height: 1.2; }
+    .work-card.full h3 { max-width: 640px; }
+    .work-card p { max-width: 510px; color: var(--muted); margin: 0; font-size: .9375rem; }
+    .lifecycle-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 24px; }
+    .lifecycle-steps > div { padding-top: 12px; border-top: 1px solid var(--line); }
+    .lifecycle-steps .section-index { display: block; padding-top: 0; }
+    .lifecycle-steps p { margin-top: 8px; }
+    .lifecycle-results { display: flex; flex-wrap: wrap; gap: 8px 32px; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--line); }
+    .lifecycle-results p { margin: 0; font-size: .875rem; font-variant-numeric: tabular-nums; }
+    .lifecycle-results strong { color: var(--ink); font-weight: 600; }
+
     .personal-grid { display: grid; grid-template-columns: repeat(2, 1fr); border-top: 1px solid var(--ink); }
-    .personal-card { padding: 23px 24px 23px 0; border-bottom: 1px solid var(--line); }
+    .personal-card { padding: 24px 24px 24px 0; border-bottom: 1px solid var(--line); }
     .personal-card:nth-child(even) { padding-left: 24px; border-left: 1px solid var(--line); }
-    .personal-card h3 { margin: 6px 0 4px; font-size: 1.18rem; letter-spacing: -.04em; }
-    .personal-card p { margin: 0; color: var(--muted); font-size: .88rem; }
-    .personal-card .tag { color: var(--blue); font-size: .64rem; }
-    .personal-card a { display: inline-block; margin-top: 11px; color: var(--blue); font-size: .82rem; font-weight: 800; }
-    .about-grid { display: grid; grid-template-columns: 210px minmax(0,1fr); gap: 28px; }
-    .about-copy { max-width: 770px; color: var(--muted); font-size: 1.06rem; margin: 0; }
-    .education { display: grid; grid-template-columns: repeat(2,1fr); margin-top: 28px; border-top: 1px solid var(--ink); }
-    .education-item { padding: 19px 20px 0 0; }
+    .personal-card h3 { margin: 8px 0 4px; font-size: 1.125rem; font-weight: 600; }
+    .personal-card p { margin: 0; color: var(--muted); font-size: .875rem; }
+    .personal-card a { display: inline-block; margin-top: 12px; color: var(--blue); font-size: .875rem; font-weight: 500; }
+    .personal-card a + a { margin-left: 20px; }
+    .personal-card a:hover { color: var(--ink); }
+
+    .about-grid { display: grid; grid-template-columns: 208px minmax(0,1fr); gap: 28px; }
+    .about-copy { max-width: 770px; color: var(--muted); font-size: 1.0625rem; margin: 12px 0 0; }
+    .education { display: grid; grid-template-columns: repeat(2,1fr); margin-top: 32px; border-top: 1px solid var(--ink); }
+    .education-item { padding: 20px 20px 0 0; }
     .education-item + .education-item { border-left: 1px solid var(--line); padding-left: 20px; }
-    .education-item .meta { color: var(--muted); font-size: .65rem; }
-    .education-item h3 { margin: 7px 0 1px; font-size: 1rem; }
-    .education-item p { margin: 0; color: var(--muted); font-size: .85rem; }
-    .contact { padding: 78px 0 86px; background: var(--ink); color: var(--white); }
+    .education-item .meta { color: var(--muted); }
+    .education-item h3 { margin: 8px 0 2px; font-size: 1rem; font-weight: 600; }
+    .education-item p { margin: 0; color: var(--muted); font-size: .875rem; }
+
+    .contact { padding: 80px 0 88px; background: var(--ink); color: var(--white); }
     .contact .section-index { color: #a8baff; }
     .contact-row { display: flex; align-items: end; justify-content: space-between; gap: 32px; }
-    .contact h2 { max-width: 680px; }
-    .contact-copy { margin: 14px 0 0; color: #c1c7d0; }
-    .contact-links { display: flex; flex-direction: column; align-items: flex-start; gap: 9px; }
-    .contact-links a { color: white; font-weight: 700; }
+    .contact h2 { max-width: 680px; margin-top: 4px; }
+    .contact-copy { margin: 16px 0 0; color: #c1c7d0; }
+    .contact-links { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+    .contact-links a { color: var(--white); font-weight: 500; }
     .contact-links a:hover { color: #a8baff; }
-    footer { padding: 17px 0 25px; color: var(--muted); font: 500 .65rem/1.5 var(--mono); text-transform: uppercase; letter-spacing: .04em; }
+    .contact a:focus-visible { outline-color: #a8baff; }
+
+    footer { padding: 16px 0 24px; color: var(--muted); font: 400 .75rem/1.5 var(--mono); }
     .footer-inner { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
     @media (max-width: 780px) {
       .nav-links { display: none; }
-      .hero-row { grid-template-columns: 1fr; gap: 22px; }
+      .hero-row { grid-template-columns: 1fr; gap: 24px; }
       .hero-aside { max-width: 520px; }
-      .section-head, .role, .about-grid { grid-template-columns: 130px minmax(0,1fr); gap: 20px; }
+      .section-head, .role, .about-grid { grid-template-columns: 128px minmax(0,1fr); gap: 20px; }
       .contact-row { align-items: flex-start; flex-direction: column; }
     }
     @media (max-width: 560px) {
-      .nav-inner { gap: 12px; }
-      .nav-github-label { display: none; }
-
       .wrap { width: calc(100% - 32px); }
-      .nav-inner { min-height: 60px; }
-      .hero { padding-top: 66px; }
-      .metrics { grid-template-columns: 1fr; margin-top: 45px; }
-      .metric, .metric + .metric { padding: 15px 0; border-left: 0; }
+      .nav-inner { min-height: 56px; gap: 12px; }
+      .nav-github-label { display: none; }
+      .hero { padding-top: 48px; }
+      .metrics { grid-template-columns: 1fr; margin-top: 32px; }
+      .metric, .metric + .metric { padding: 16px 0; border-left: 0; }
       .metric + .metric { border-top: 1px solid var(--line); }
       .section-head, .role, .about-grid { grid-template-columns: 1fr; gap: 12px; }
-      section { padding: 58px 0; }
-      .work-grid, .focus-grid, .personal-grid, .education { grid-template-columns: 1fr; }
-      .work-card { min-height: 0; padding: 22px 18px; }
+      .section-index { padding-top: 0; }
+      section { padding: 56px 0; }
+      .work-grid, .personal-grid, .education { grid-template-columns: 1fr; }
+      .work-card { min-height: 0; padding: 20px 16px 24px; }
       .work-card.full { grid-column: auto; }
-      .lifecycle-steps { grid-template-columns: 1fr; gap: 14px; }
-      .focus-card, .focus-card + .focus-card { padding: 18px 0; border-left: 0; }
-      .focus-card + .focus-card { border-top: 1px solid var(--line); }
-      .personal-card, .personal-card:nth-child(even) { padding: 18px 0; border-left: 0; }
+      .work-card h3 { margin-top: 24px; }
+      .lifecycle-steps { grid-template-columns: 1fr; gap: 16px; }
+      .personal-card, .personal-card:nth-child(even) { padding: 20px 0; border-left: 0; }
       .education-item, .education-item + .education-item { padding: 16px 0; border-left: 0; }
       .education-item + .education-item { border-top: 1px solid var(--line); }
     }
@@ -182,32 +199,32 @@
           <span class="nav-github-label">GitHub</span>
         </a>
       </div>
-      <a class="nav-cta" href="#contact">Let’s talk ↗</a>
+      <a class="nav-cta" href="#contact">Let’s talk</a>
     </div>
   </nav>
 
   <main>
     <header class="hero" id="top">
       <div class="wrap">
-        <div class="eyebrow">Product Manager · 5 years · Bengaluru, India</div>
-        <h1>I build messaging and AI support products.</h1>
+        <div class="eyebrow">Product manager · 5 years · Bengaluru</div>
+        <h1>I build messaging and AI support products</h1>
         <div class="hero-row">
           <div>
-            <p class="hero-copy">At Uber, I shaped chat across a global marketplace. At Paytm, I built multilingual AI support for consumers and merchants. Earlier, I led digital transformation at L&amp;T.</p>
+            <p class="hero-copy">Most recently at Uber, I set the two-year roadmap for chat across Rides, Eats, Grocery and Courier. At Paytm, I built multilingual AI support for consumers and merchants. Earlier, I led digital transformation at L&amp;T.</p>
             <div class="hero-actions">
-              <a class="button" href="#work">Explore selected work ↓</a>
+              <a class="button" href="#work">See selected work ↓</a>
               <a class="button secondary" href="https://drive.google.com/file/d/1mlyBoxW63q1BG-t9cWa4HL7NKpOQ8wcZ/view?usp=share_link" target="_blank" rel="noopener noreferrer">View resume ↗</a>
             </div>
           </div>
           <aside class="hero-aside">
             <strong>Currently</strong>
-            Building personal products and looking for my next Product Manager role.
+            Looking for my next product manager role, and building small tools in the meantime
           </aside>
         </div>
         <div class="metrics" aria-label="Selected career outcomes">
-          <div class="metric"><span class="metric-value">42% → 78%</span><span class="metric-label">AI support CSAT at Paytm</span></div>
-          <div class="metric"><span class="metric-value">30% → 95%</span><span class="metric-label">First-time resolution</span></div>
-          <div class="metric"><span class="metric-value">12</span><span class="metric-label">Languages supported by the chatbot</span></div>
+          <div class="metric"><span class="metric-value"><span class="was">42%</span><span class="step" aria-hidden="true">→</span><span class="sr-only"> to </span>78%</span><span class="metric-label">AI support CSAT at Paytm</span></div>
+          <div class="metric"><span class="metric-value"><span class="was">30%</span><span class="step" aria-hidden="true">→</span><span class="sr-only"> to </span>95%</span><span class="metric-label">Chatbot first-time resolution</span></div>
+          <div class="metric"><span class="metric-value">12</span><span class="metric-label">Languages the chatbot speaks</span></div>
         </div>
       </div>
     </header>
@@ -216,7 +233,7 @@
       <div class="wrap">
         <div class="section-head">
           <div class="section-index">01 / Experience</div>
-          <div><h2>Products, platforms, and operations at scale.</h2><p class="section-intro">Product work across consumer communication, customer support, and frontline digital transformation.</p></div>
+          <div><h2>Products, platforms, and operations at scale</h2><p class="section-intro">Product work across consumer communication, customer support, and frontline digital transformation</p></div>
         </div>
         <div class="timeline">
           <article class="role">
@@ -252,29 +269,29 @@
       <div class="wrap">
         <div class="section-head">
           <div class="section-index">02 / Selected work</div>
-          <div><h2>How I shaped the product experience.</h2><p class="section-intro">A few workstreams that show the direction I set and the product systems I helped build.</p></div>
+          <div><h2>How I shaped the product experience</h2><p class="section-intro">A few workstreams that show the direction I set and the product systems I helped build</p></div>
         </div>
         <div class="work-grid">
           <article class="work-card">
             <div class="work-top"><span class="meta">01 · Uber · Platform direction</span><span class="meta">Two-year horizon</span></div>
-            <h3>Set a shared direction for chat messaging.</h3>
+            <h3>Set a shared direction for chat messaging</h3>
             <p>I devised a two-year vision and roadmap for chat across Rides, Eats, Grocery and Courier. The work focused on a common messaging foundation that could serve distinct conversation contexts and support new formats over time.</p>
           </article>
           <article class="work-card">
             <div class="work-top"><span class="meta">02 · Uber · Messaging experience</span><span class="meta">iOS · Android · Web</span></div>
-            <h3>Bring messaging capabilities into one evolving experience.</h3>
+            <h3>Bring messaging capabilities into one evolving experience</h3>
             <p>I led the composer redesign and brought together voice notes, image sharing, emoji reactions and a unified chat header. The intent was to make new ways to communicate feel like a natural extension of chat, not separate one-off features.</p>
           </article>
           <article class="work-card full lifecycle-card">
             <div class="work-top"><span class="meta">03 · Paytm · Support lifecycle</span><span class="meta">Consumers · Merchants · Agents</span></div>
-            <h3>Improve support from problem discovery through learning from resolution.</h3>
+            <h3>Improve support from problem discovery through learning from resolution</h3>
             <div class="lifecycle-steps">
               <div><span class="section-index">01 / Discover</span><p>Used support interactions and customer feedback to identify where people got stuck, what drove repeat contact, and where self-service or agent workflows fell short.</p></div>
               <div><span class="section-index">02 / Resolve</span><p>Built and improved multilingual chatbot and voice automation, agent tools, an in-house CRM pilot, and merchant service tracking—matching the resolution path to the issue.</p></div>
               <div><span class="section-index">03 / Learn</span><p>Collected post-resolution feedback through WhatsApp, reopened tickets after negative feedback, and used CSAT, first-time resolution and adoption to guide iteration.</p></div>
             </div>
             <div class="lifecycle-results">
-              <p><strong>Chatbot:</strong> 12 languages · CSAT 42% → 78% · first-time resolution 30% → 95% · adoption 6% → 64%</p>
+              <p><strong>Chatbot:</strong> 12 languages · CSAT 42% <span class="step">→</span> 78% · first-time resolution 30% <span class="step">→</span> 95% · adoption 6% <span class="step">→</span> 64%</p>
               <p><strong>Merchant support:</strong> uncontactable cases −45% · support-page traffic 10×</p>
             </div>
           </article>
@@ -286,26 +303,26 @@
       <div class="wrap">
         <div class="section-head">
           <div class="section-index">03 / Personal projects</div>
-          <div><h2>Tools I’m building for everyday problems.</h2><p class="section-intro">Small products that let me apply product thinking beyond my day job.</p></div>
+          <div><h2>Tools I’m building for everyday problems</h2><p class="section-intro">Small products that let me apply product thinking beyond my day job</p></div>
         </div>
         <div class="personal-grid">
           <article class="personal-card">
-            <span class="tag">PUBLIC PROJECT</span><h3>My Calcy Hub</h3>
+            <span class="tag">Public project</span><h3>My Calcy Hub</h3>
             <p>Everyday calculations, financial planning tools and converters in one place—from loan part-payments and SIPs to unit conversion and A/B test significance.</p>
             <a href="https://mycalcyhub.lovable.app/" target="_blank" rel="noopener noreferrer">Explore My Calcy Hub ↗</a>
-            <a href="https://github.com/saikrishnavvh/mycalcyhub" target="_blank" rel="noopener noreferrer">Github repo link ↗</a>
+            <a href="https://github.com/saikrishnavvh/mycalcyhub" target="_blank" rel="noopener noreferrer">GitHub repo ↗</a>
           </article>
           <article class="personal-card">
-            <span class="tag">EARLY ACCESS</span><h3>My Career Companion</h3>
+            <span class="tag">Early access</span><h3>My Career Companion</h3>
             <p>A career toolkit for organising achievements, tailoring resumes to a role, finding gaps against a job description and preparing applications.</p>
             <a href="https://mycareercompanion.lovable.app/" target="_blank" rel="noopener noreferrer">Explore My Career Companion ↗</a>
           </article>
           <article class="personal-card">
-            <span class="tag">PRIVATE PROJECT</span><h3>Investment Portfolio Tracker</h3>
+            <span class="tag">Private project</span><h3>Investment Portfolio Tracker</h3>
             <p>A consolidated view of equities, mutual funds, US stocks, crypto, metals and retirement savings, with live prices and section-level XIRR.</p>
           </article>
           <article class="personal-card">
-            <span class="tag">PRIVATE PROJECT</span><h3>Job Application Tracker</h3>
+            <span class="tag">Private project</span><h3>Job Application Tracker</h3>
             <p>A personal workspace to organise job descriptions, listing links, application status and interview experiences.</p>
           </article>
         </div>
@@ -317,7 +334,7 @@
         <div class="about-grid">
           <div class="section-index">04 / About</div>
           <div>
-            <h2>A little more context.</h2>
+            <h2>A little more context</h2>
             <p class="about-copy">I have around five years of product management experience across global consumer platforms, customer support systems and digital transformation. I’m especially energised by applied AI, messaging and customer experience—where a well-framed product decision can make a complex system feel simple.</p>
             <div class="education">
               <article class="education-item"><div class="meta">Aug 2020 — Apr 2022</div><h3>Indian Institute of Management Bangalore</h3><p>Master of Business Administration (MBA)</p></article>
@@ -333,7 +350,7 @@
         <div>
           <div class="section-index">05 / Contact</div>
           <h2>Have a product problem worth solving?</h2>
-          <p class="contact-copy">Bengaluru, India · Open to Product Management opportunities</p>
+          <p class="contact-copy">Bengaluru, India · Open to product management roles</p>
         </div>
         <div class="contact-links">
           <a href="mailto:saikrishnavvh@gmail.com">saikrishnavvh@gmail.com ↗</a>
