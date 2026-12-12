@@ -9,6 +9,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+      document.documentElement.classList.add('motion');
+      setTimeout(function () { if (!window.__motionStarted) document.documentElement.classList.remove('motion'); }, 2500);
+    }
+  </script>
   <style>
     :root {
       color-scheme: light;
@@ -35,6 +41,7 @@
     a:focus-visible, .button:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     .wrap { width: min(var(--max), calc(100% - 48px)); margin-inline: auto; }
+    .motion [data-enter] { visibility: hidden; }
 
     /* Navigation */
     .nav {
@@ -206,25 +213,25 @@
   <main>
     <header class="hero" id="top">
       <div class="wrap">
-        <div class="eyebrow">Product manager · 5 years · Bengaluru</div>
-        <h1>I build messaging and AI support products</h1>
+        <div class="eyebrow" data-enter>Product manager · 5 years · Bengaluru</div>
+        <h1 data-enter>I build messaging and AI support products</h1>
         <div class="hero-row">
           <div>
-            <p class="hero-copy">Most recently at Uber, I set the two-year roadmap for chat across Rides, Eats, Grocery and Courier. At Paytm, I built multilingual AI support for consumers and merchants. Earlier, I led digital transformation at L&amp;T.</p>
-            <div class="hero-actions">
+            <p class="hero-copy" data-enter>Most recently at Uber, I set the two-year roadmap for chat across Rides, Eats, Grocery and Courier. At Paytm, I built multilingual AI support for consumers and merchants. Earlier, I led digital transformation at L&amp;T.</p>
+            <div class="hero-actions" data-enter>
               <a class="button" href="#work">See selected work ↓</a>
               <a class="button secondary" href="https://drive.google.com/file/d/1mlyBoxW63q1BG-t9cWa4HL7NKpOQ8wcZ/view?usp=share_link" target="_blank" rel="noopener noreferrer">View resume ↗</a>
             </div>
           </div>
-          <aside class="hero-aside">
+          <aside class="hero-aside" data-enter>
             <strong>Currently</strong>
             Looking for my next product manager role, and building small tools in the meantime
           </aside>
         </div>
-        <div class="metrics" aria-label="Selected career outcomes">
-          <div class="metric"><span class="metric-value"><span class="was">42%</span><span class="step" aria-hidden="true">→</span><span class="sr-only"> to </span>78%</span><span class="metric-label">AI support CSAT at Paytm</span></div>
-          <div class="metric"><span class="metric-value"><span class="was">30%</span><span class="step" aria-hidden="true">→</span><span class="sr-only"> to </span>95%</span><span class="metric-label">Chatbot first-time resolution</span></div>
-          <div class="metric"><span class="metric-value">12</span><span class="metric-label">Languages the chatbot speaks</span></div>
+        <div class="metrics" data-enter aria-label="Selected career outcomes">
+          <div class="metric"><span class="metric-value"><span class="was">42%</span><span class="step" aria-hidden="true">→</span><span class="sr-only"> to </span><span class="now" data-from="42">78%</span></span><span class="metric-label">AI support CSAT at Paytm</span></div>
+          <div class="metric"><span class="metric-value"><span class="was">30%</span><span class="step" aria-hidden="true">→</span><span class="sr-only"> to </span><span class="now" data-from="30">95%</span></span><span class="metric-label">Chatbot first-time resolution</span></div>
+          <div class="metric"><span class="metric-value"><span class="now" data-from="0">12</span></span><span class="metric-label">Languages the chatbot speaks</span></div>
         </div>
       </div>
     </header>
@@ -362,5 +369,72 @@
   </main>
 
   <footer><div class="wrap footer-inner"><span>© 2026 Sai Krishna V V H</span><a href="#top">Back to top ↑</a></div></footer>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/gsap.min.js" integrity="sha512-VMHB/Dy1/3d+djJPdMhxbplbZgbfPNHy+yWCxB1MSrwUEcNE+gnviL/DwlGsh9wwobnRTiQc6ChK2ZoJamshXA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/ScrollTrigger.min.js" integrity="sha512-D5qw2l97FMLBYpI6cEo6DrCnswh1uRJUPWZnFz31dip5SubdDrsNB/crWM38QEvZbRDobtyvxFRPx9o0ksViMg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script>
+  {
+    const root = document.documentElement;
+    if (!window.gsap || !window.ScrollTrigger) {
+      root.classList.remove('motion');
+    } else {
+      window.__motionStarted = true;
+      gsap.registerPlugin(ScrollTrigger);
+      gsap.defaults({ ease: 'power3.out', duration: 0.6 });
+      const mm = gsap.matchMedia();
+
+      mm.add('(prefers-reduced-motion: no-preference)', (ctx) => {
+        // Hero: one short fade and rise, staggered top to bottom
+        if (root.classList.contains('motion')) {
+          gsap.fromTo('[data-enter]', { autoAlpha: 0, y: 12 },
+            { autoAlpha: 1, y: 0, stagger: 0.06, clearProps: 'transform' });
+        }
+
+        // Results: the after figure counts up from the before figure as the arrow steps in
+        const nows = gsap.utils.toArray('.metric-value .now');
+        nows.forEach((el) => {
+          const final = el.textContent;
+          const to = parseFloat(final);
+          const suffix = final.replace(/[0-9.]/g, '');
+          const from = Number(el.dataset.from) || 0;
+          const step = el.parentNode.querySelector('.step');
+          const n = { v: from };
+          el.dataset.final = final;
+          el.textContent = from + suffix;
+          const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 92%', once: true } });
+          if (step) tl.from(step, { x: -8, autoAlpha: 0, duration: 0.4 }, 0.35);
+          tl.to(n, { v: to, duration: 1.2, ease: 'power2.out',
+            onUpdate: () => { el.textContent = Math.round(n.v) + suffix; } }, step ? 0.5 : 0.35);
+        });
+
+        // Sections: fade up the first time they scroll into view; anything already on screen stays put
+        const items = gsap.utils.toArray('.section-head, .role, .work-card, .personal-card, .about-grid > .section-index, .about-grid h2, .about-copy, .education-item, .contact-row > div')
+          .filter((el) => el.getBoundingClientRect().top > innerHeight);
+        const hidden = new Set(items);
+        gsap.set(items, { autoAlpha: 0, y: 16 });
+        const show = ctx.add('show', (els, animate) => {
+          els = els.filter((el) => hidden.has(el));
+          if (!els.length) return;
+          els.forEach((el) => hidden.delete(el));
+          if (animate) gsap.to(els, { autoAlpha: 1, y: 0, stagger: 0.06, overwrite: true, clearProps: 'transform' });
+          else gsap.set(els, { autoAlpha: 1, y: 0, clearProps: 'transform' });
+        });
+        ScrollTrigger.batch(items, { start: 'top 90%', onEnter: (els) => show(els, true) });
+        // Anything skipped by a jump link or a restored scroll position just appears
+        const catchUp = () => show([...hidden].filter((el) => el.getBoundingClientRect().top < innerHeight * 0.9), false);
+        ScrollTrigger.addEventListener('refresh', catchUp);
+        ScrollTrigger.addEventListener('scrollEnd', catchUp);
+
+        return () => {
+          nows.forEach((el) => { if (el.dataset.final) el.textContent = el.dataset.final; });
+          ScrollTrigger.removeEventListener('refresh', catchUp);
+          ScrollTrigger.removeEventListener('scrollEnd', catchUp);
+          root.classList.remove('motion');
+        };
+      });
+
+      if (document.fonts) document.fonts.ready.then(() => ScrollTrigger.refresh());
+    }
+  }
+  </script>
 </body>
 </html>
