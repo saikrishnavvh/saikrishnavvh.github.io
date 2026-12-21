@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Parking fee claims by voice</title>
+  <meta name="description" content="Interview prototype: AI voice support for driver parking fee reimbursement, with the human agent console. Mock data; not affiliated with Grab.">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=17">
+</head>
+<body>
+  <header class="demo-bar" id="demo-bar"></header>
+  <main class="stage" id="stage">
+    <section class="zone zone-driver" aria-labelledby="zone-driver-title">
+      <header class="zone-h"><span class="zone-tag">Driver</span><div><h2 id="zone-driver-title">Grab Driver app</h2><p>What the delivery driver sees on their phone</p></div></header>
+      <div class="driver-col" id="driver-col">
+        <div class="phone" id="phone">
+          <div class="phone-screen" id="phone-screen"></div>
+        </div>
+      </div>
+    </section>
+    <section class="zone zone-agent" aria-labelledby="zone-agent-title">
+      <header class="zone-h"><span class="zone-tag">Support agent</span><div><h2 id="zone-agent-title">Grab Support Console</h2><p>What the human support agent sees on their desktop when a claim needs a person</p></div></header>
+      <div class="agent-col" id="agent-col"></div>
+    </section>
+  </main>
+  <p class="disclaimer">Interview prototype built by a product candidate. All drivers, jobs, receipts and claims are mock data. Not affiliated with or endorsed by Grab.</p>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="data.js?v=17"></script>
+  <script src="engine.js?v=17"></script>
+  <script src="voice.js?v=17"></script>
+  <script src="app.js?v=17"></script>
+</body>
+</html>
