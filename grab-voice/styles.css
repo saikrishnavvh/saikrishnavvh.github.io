@@ -497,8 +497,11 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
 .pc-ended { width: 100%; display: flex; flex-direction: column; gap: 10px; }
 .pc-note { text-align: center; color: rgba(255,255,255,.8); margin-bottom: 8px; }
 .pc-done { background: rgba(255,255,255,.18); color: #fff; }
-.call-mini.phone { background: #34C759; }
-.call-mini.phone::before { background: #fff; }
+.call-mini.on-phone { background: #34C759; }
+.call-mini.on-phone::before { background: #fff; }
+/* Upload link pinned over a phone call until the driver taps it */
+.push.pinned { top: 44px; border: 1.5px solid var(--grab); }
+.push.pinned .t::after { content: 'Tap to open'; float: right; font-weight: 600; font-size: 11px; color: var(--grab); }
 
 /* ---------- Two clearly separated, labelled zones: driver and support agent ---------- */
 .zone { border-radius: 22px; padding: 12px 14px 14px; min-width: 0; }

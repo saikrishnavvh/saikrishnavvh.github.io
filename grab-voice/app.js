@@ -113,7 +113,7 @@ function renderDemoBar() {
 
 /* ---------- Driver app ---------- */
 // Entrance animations play only the first time an overlay is drawn, not on every re-render.
-const seen = { call: null, sheet: null, push: null };
+const seen = { call: null, sheet: null, push: null, pin: null };
 const enter = (k, obj) => { const fresh = obj !== seen[k]; seen[k] = obj; return fresh ? ' enter' : ''; };
 function renderDriver() {
   const root = $('#phone-screen');
@@ -122,10 +122,14 @@ function renderDriver() {
     const c = ui.call;
     if (c && !c.minimized) h += callHTML().replace('class="call"', `class="call${enter('call', c)}"`);
     if (ui.sheet) h += sheetHTML().replace('class="scrim"', `class="scrim${enter('sheet', ui.sheet)}"`);
-    if (c && c.minimized) { seen.call = null; h += `<button class="call-mini${c.channel === 'Phone' ? ' phone' : ''}" data-act="mini-return">${c.channel === 'Phone' ? 'Phone call' : 'Support Assistant call'}, tap to return</button>`; }
+    if (c && c.minimized) { seen.call = null; h += `<button class="call-mini${c.channel === 'Phone' ? ' on-phone' : ''}" data-act="mini-return">${c.channel === 'Phone' ? 'Phone call' : 'Support Assistant call'}, tap to return</button>`; }
     if (ui.dialer && !c) h += dialerHTML();
     if (!ui.sheet) seen.sheet = null;
-    if (ui.push) h += `<button class="push${enter('push', ui.push)}" data-act="push-open"><span class="app">Grab</span><span><div class="t">${esc(ui.push.title)}</div><div class="b">${esc(ui.push.body)}</div></span></button>`;
+    // On a phone call the driver is outside the app, so the upload link waits as a notification pinned over the call.
+    const pin = c && c.channel === 'Phone' && c.waitEvidence && !c.minimized ? claimById(c.waitEvidence.claimId) : null;
+    if (pin) h += `<button class="push pinned${enter('pin', c.waitEvidence)}" data-act="push-pin"><span class="app">Grab</span><span><div class="t">Add your parking receipt</div><div class="b">${esc(merchantOf(pin))} claim. You're still on the call.</div></span></button>`;
+    else seen.pin = null;
+    if (ui.push && !pin) h += `<button class="push${enter('push', ui.push)}" data-act="push-open"><span class="app">Grab</span><span><div class="t">${esc(ui.push.title)}</div><div class="b">${esc(ui.push.body)}</div></span></button>`;
     root.innerHTML = h;
   });
 }
@@ -497,7 +501,7 @@ function callClock() { const s = Math.floor((Date.now() - ui.call.started) / 100
 function callEndHTML(c, claim) {
   const dropped = c.phase === 'dropped';
   const line = claim ? {
-    'Awaiting Evidence': claim.pendingMismatch ? 'Confirm which claim your receipt is for, in My claims.' : `${nextStep(claim)}. Use the link in your notifications or on Home.`,
+    'Awaiting Evidence': claim.pendingMismatch ? 'Confirm which claim your receipt is for, in My support requests.' : `${nextStep(claim)}. Use the link in your notifications or on Home.`,
     'Under Evaluation': 'Checking your receipt now.',
     'Approved': 'Approved. The payment is being sent.', 'Payment Pending': 'Approved. We\'ll tell you when the money is in your wallet.',
     'Reimbursed': `Paid. ${money(claim.amount)} is in your ${DRIVER.wallet}.`, 'Declined': claim.decision?.final ? 'Not approved after a support agent\'s review.' : 'Not approved. You can contest this from the claim page.',
@@ -656,10 +660,18 @@ async function listenLoop(tok, askId, chips, opts = {}) {
 }
 function waitEvidence(tok, claim, mode) {
   const c = ui.call;
-  return new Promise(res => { c.waitEvidence = { claimId: claim.id, res }; c.minimized = true; ui.sheet = { type: 'upload', claimId: claim.id, mode, sel: null }; renderDriver(); })
+  return new Promise(res => {
+    c.waitEvidence = { claimId: claim.id, res, mode };
+    if (c.channel === 'Phone') ui.push = null;             // the pinned notification replaces the passing one
+    else { c.minimized = true; ui.sheet = { type: 'upload', claimId: claim.id, mode, sel: null }; }
+    renderDriver();
+  })
     .then(item => { guard(tok); c.minimized = false; ui.sheet = null; renderDriver(); return item; });
 }
 const first = () => DRIVER.firstName;
+// On a phone call the driver isn't looking at the app, so lines that point at the screen change.
+const onPhone = () => !!ui.call && ui.call.channel === 'Phone';
+const phoneHello = () => onPhone() ? ' I\'ve matched this number to your account.' : '';
 const contestable = c => c.status === 'Declined' && !c.contested && !c.decision?.final;
 
 function startCall(orderId, opts = {}) {
@@ -720,7 +732,7 @@ async function callMain(tok, orderId, opts) {
       return endCall(tok, 'info');
     }
     if (['Approved', 'Payment Pending', 'Reimbursed'].includes(existing.status)) return duplicateFlow(tok, existing);
-    await say(tok, `Hi ${first()}. Your ${m} claim is ${DRIVER_STATUS[existing.status][0].toLowerCase()}. You can follow it under My claims.`);
+    await say(tok, `Hi ${first()}. Your ${m} claim is ${DRIVER_STATUS[existing.status][0].toLowerCase()}. You can follow it in your Grab app, under My support requests.`);
     await ask(tok, [{ k: 'ok', t: 'Okay, thanks' }]); return endCall(tok, 'info');
   }
   if (fromDraft) {
@@ -732,7 +744,9 @@ async function callMain(tok, orderId, opts) {
     // D1: the driver already said why they're calling by tapping "Paid for parking?"
     c.intent = 'Parking fee claim';
     await sysLine(tok, 'Topic chosen in Help: parking fee reimbursement');
-    await say(tok, `Hi ${first()}. You're calling about parking for ${o.merchant} at ${o.pickup.name}. Let me check the order.`);
+    await say(tok, onPhone()
+      ? `Hi ${first()}, it's the Grab support assistant.${phoneHello()} You're calling about parking for ${o.merchant} at ${o.pickup.name}. Let me check the order.`
+      : `Hi ${first()}. You're calling about parking for ${o.merchant} at ${o.pickup.name}. Let me check the order.`);
     return eligibilityFlow(tok, o, true);
   }
   return intentFlow(tok, o);
@@ -750,7 +764,7 @@ async function unverifiedFlow(tok, o) {
 
 async function intentFlow(tok, o) {
   const c = ui.call;
-  await say(tok, `Hi ${first()}, it's the Grab support assistant. How can I help with your ${o.merchant} order?`);
+  await say(tok, `Hi ${first()}, it's the Grab support assistant.${phoneHello()} How can I help with your ${o.merchant} order?`);
   const k = await ask(tok, [
     { k: 'park', t: 'I paid for parking at the pickup. Can I get it back?' },
     { k: 'park2', t: 'I want to claim the parking fee for this order' },
@@ -792,7 +806,9 @@ async function eligibilityFlow(tok, o, fromCard) {
   await sysLine(tok, `Created claim ${claim.id}, linked to order ${o.id}`);
   sendUploadLink(claim); changed();
   await sysLine(tok, 'Sent the upload link to the driver app');
-  await say(tok, 'Done, your claim is open and the upload link is in your app. Add the receipt now, or later?');
+  await say(tok, onPhone()
+    ? 'Done, your claim is open, and I\'ve sent the upload link to your Grab app. Add the receipt now, while we\'re on the call, or later?'
+    : 'Done, your claim is open and the upload link is in your app. Add the receipt now, or later?');
   return evidenceLoop(tok, claim);
 }
 
@@ -819,7 +835,7 @@ async function duplicateFlow(tok, claim) {
   await say(tok, `Hi ${first()}. This order already has a claim for ${money(claim.amount)}, ${state}. Each order can have one parking claim, so I won't open another.`);
   await sysLine(tok, `Duplicate blocked: kept ${claim.id}, no new claim, no payment`);
   const k = await ask(tok, [{ k: 'ok', t: 'Okay, thanks' }, { k: 'show', t: 'Where can I see that claim?' }]);
-  if (k === 'show') await say(tok, 'It\'s under My claims. I\'ll open it for you when we hang up.');
+  if (k === 'show') await say(tok, onPhone() ? 'In your Grab app, go to Account, then My support requests.' : 'It\'s under My support requests. I\'ll open it for you when we hang up.');
   else await say(tok, `Drive safe, ${first()}.`);
   return endCall(tok, 'info');
 }
@@ -832,7 +848,7 @@ async function evidenceLoop(tok, claim, chips = OPENERS) {
   while (true) {
     const k = await ask(tok, chips);
     if (k === 'later') {
-      await say(tok, `No problem. Use the link in your notifications any time before ${fmtDeadline(proofDeadline(claim))}.`);
+      await say(tok, `No problem. Use the link in your ${onPhone() ? 'Grab app ' : ''}notifications any time before ${fmtDeadline(proofDeadline(claim))}.`);
       return endCall(tok, 'saved');
     }
     if (k === 'nophoto') {
@@ -847,10 +863,12 @@ async function evidenceLoop(tok, claim, chips = OPENERS) {
       return endCall(tok, 'saved');
     }
     if (k === 'altnone') return noProofDecline(tok, claim);
-    await say(tok, 'I\'ve opened the upload screen. I\'ll wait.');
+    await say(tok, onPhone()
+      ? 'I\'ve sent a notification to your Grab app. Tap it to add the receipt. I\'ll stay on the line.'
+      : 'I\'ve opened the upload screen. I\'ll wait.');
     const item = await waitEvidence(tok, claim, mode);
     if (!item) {
-      await say(tok, 'No worries. Try again, or add it later?');
+      await say(tok, onPhone() ? 'No worries. Want me to send the notification again, or will you add it later?' : 'No worries. Try again, or add it later?');
       chips = mode === 'alt' ? [{ k: 'altyes', t: 'Try again' }, ...ALT_CHIPS.slice(1)] : OPENERS;
       continue;
     }
@@ -903,7 +921,7 @@ function settlePendingEval(c) {
 async function handleOutcome(tok, claim, res, item) {
   const f = item.fields;
   if (res.outcome === 'approve') {
-    await say(tok, `All good. I've approved ${money(f.amount)} and started the payment to your ${DRIVER.wallet}. You'll get a notification when it arrives.`);
+    await say(tok, `All good. I've approved ${money(f.amount)} and started the payment to your ${DRIVER.wallet}. You'll get a notification ${onPhone() ? 'in the Grab app ' : ''}when it arrives.`);
     await ask(tok, [{ k: 'ok', t: 'Great, thanks' }]);
     await say(tok, claim.status === 'Reimbursed' ? `It's just been paid. Drive safe, ${first()}.` : `Drive safe, ${first()}.`);
     endCall(tok, 'resolved'); return null;
@@ -1351,6 +1369,11 @@ const actions = {
   'open-claim': el => navTo('claim', { claimId: el.dataset.id }),
   'open-notif': el => openNotification(store.notifications.find(n => n.id === el.dataset.id)),
   'push-open': () => ui.push && openNotification(ui.push),
+  'push-pin': () => {
+    const c = ui.call; if (!c || !c.waitEvidence) return;
+    c.minimized = true; ui.sheet = { type: 'upload', claimId: c.waitEvidence.claimId, mode: c.waitEvidence.mode || 'primary', sel: null };
+    renderDriver();
+  },
   help: el => { ui.sheet = { type: 'help', step: 'topics', orderId: el.dataset.id }; renderDriver(); },
   'help-topic': el => { ui.sheet = { type: 'help', step: 'contact', orderId: el.dataset.id }; renderDriver(); },
   'help-back': () => { ui.sheet = { type: 'help', step: 'topics', orderId: ui.sheet.orderId }; renderDriver(); },
