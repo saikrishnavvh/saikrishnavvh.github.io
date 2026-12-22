@@ -1,13 +1,253 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>GTM Flight School • SPM</title>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GTM Flight School: go-to-market interview practice</title>
+<meta name="description" content="Go-to-market interview practice for senior product managers: decision drills, buyer calls and timed mock interviews.">
+<link rel="preconnect" href="https://api.fontshare.com">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400&amp;display=swap">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f3f5f9;color:#172549;font:16px/1.53 system-ui,sans-serif}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header,main{max-width:1050px;margin:auto;padding:22px}header{font-weight:800}button,input,textarea,select{font:inherit;color:inherit}button,select{border:1px solid #d8dfed;border-radius:11px;background:white;padding:10px 15px;font-weight:650;cursor:pointer}button:hover{border-color:#345eee;color:#294ed8;transform:translateY(-1px)}button:disabled{cursor:default;transform:none}nav button{border:none;background:none;font-size:14px;padding:9px}strong,b{font-weight:720}small,.tag{font-size:12px;letter-spacing:1.3px;text-transform:uppercase;font-weight:750;color:#4560aa}h1,h2,h3,p{margin:0 0 14px}h1{font-size:clamp(33px,5vw,52px);line-height:1.09;letter-spacing:-2px}h2{letter-spacing:-.7px;line-height:1.25}section,article,details{background:white;border:1px solid #dfe4ef;border-radius:18px;padding:23px;margin-bottom:14px}.hero{background:linear-gradient(115deg,#101d46,#193ea7);color:white;position:relative;overflow:hidden;padding:34px;border:none}.hero>div{position:relative;max-width:66%}.hero small{color:#a1edff;display:block;margin-bottom:15px}.hero svg{position:absolute;right:0;top:0;height:100%;width:36%}.hero button{background:#baf5c8;border:none;color:#12284d}.pri,nav .active,.pri:hover{background:#244edd;color:white;border-color:#244edd}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.grid article{margin:0;display:flex;flex-direction:column}article p,.muted,footer{color:#576681}article .row{margin-top:auto}progress{width:100%;accent-color:#2e61ed;height:10px}main{padding-top:4px}.tag{background:#e9efff;border-radius:8px;padding:6px 9px}.good,.note,.bad{padding:16px;border-radius:12px;margin:12px 0;background:#dcf7e8;color:#135640}.bad{background:#ffeddf;color:#8a3d14}.note{background:#eef3ff;color:#273d79}.choice{display:block;width:100%;text-align:left;margin:10px 0;padding:16px;font-weight:540}.choice b{margin-right:14px}textarea,input[type=number]{display:block;width:100%;padding:12px;border:1px solid #cad4e7;border-radius:10px;margin:8px 0 14px}textarea{min-height:110px;resize:vertical}input[type=checkbox]{accent-color:#2453dc;width:19px;height:19px;vertical-align:middle;margin-right:9px}label{display:block;padding:6px 0}summary{font-weight:bold;cursor:pointer}details p{margin:14px 0 0}footer{font-size:13px;margin:30px 0}#clock{font:700 26px monospace}a{color:#2249ca}button:focus-visible{outline:3px solid orange} @media(max-width:690px){.grid{grid-template-columns:1fr}.hero svg{opacity:.15;width:70%}.hero>div{max-width:none}.hero,section,article,details{padding:18px}header,main{padding:14px}nav{gap:1px}nav button{font-size:13px;padding:7px}header{gap:6px}}
-.scene{max-width:840px;margin:auto}.brief{background:#f2f6ff;border-left:4px solid #4568d4;border-radius:4px 12px 12px 4px;padding:18px 20px;margin:18px 0}.brief p,.good p,.bad p,.brief h3{margin:7px 0 0}.brief details{margin:12px 0}.scene details{padding:13px 16px;border-radius:12px}.tip{margin:18px 0 0}.backup{margin-top:16px}.backup h3{margin:0}.backup p{margin-top:9px}#notice:not(:empty){margin-top:12px;font-weight:600}.scene h2{font-size:clamp(21px,3vw,26px)}.scene p{line-height:1.6}.scene progress{margin-top:12px}#feedback{scroll-margin-top:15px}.choice:disabled{opacity:1;transform:none}.choice:disabled:hover{color:inherit;border-color:inherit}textarea{font-size:16px}.brief summary{font-weight:600}details{overflow-wrap:anywhere}.row>*{max-width:100%}#xp{white-space:nowrap}
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: Coral (deal 1/3, seed interview-practice-tool-senior-5dc1·3e34ded5·2026-12-22·r0) · redesign: full
+ * nav: wordmark, five text tabs, XP; tabs drop to their own row on a phone · signature: the case sheet, your next drill open on the first screen · states: untried, correct, missed, flagged, run complete, storage blocked, import failed
+ * axes: light/grotesk-sans/warm · posture: restrained · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S5 R5 V4 · weakest: P, a drill list could be any quiz; the case now sits beside your reasoning the way an interviewer's prompt does */
+/* Hallmark · dismissed F4 · the third recipe is the chosen stop in the segmented plan control, cotton on a groove, not a filled primary button */
+:root {
+  color-scheme: light;
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px;
+  --text-xs: 0.8125rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.2rem; --text-xl: 1.44rem; --text-2xl: 1.728rem; --text-3xl: 2.074rem; --text-clock: 4rem;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --dur-micro: 120ms; --dur-short: 220ms;
+  --container: 1240px; --gutter: 40px; --gap-columns: 56px;
+  --color-paper: oklch(97% 0.006 55); --color-paper-2: oklch(94.5% 0.007 55); --color-paper-3: oklch(91.5% 0.009 55);
+  --color-ink: oklch(21% 0.012 38); --color-ink-2: oklch(29% 0.013 40); --color-muted: oklch(47% 0.013 45);
+  --color-rule: oklch(87% 0.009 55); --color-rule-2: oklch(81% 0.011 55);
+  --color-accent: oklch(74% 0.125 30); --color-accent-ink: oklch(21% 0.012 38); --color-accent-2: oklch(50% 0.16 29); --color-focus: oklch(54% 0.17 30);
+  --color-cotton: oklch(98.8% 0.0045 80); --color-board: oklch(22% 0.011 40); --color-board-type: oklch(96.5% 0.006 70);
+  --shade: 32% 0.03 50; --lit: 100% 0.005 80;
+  --font-display: "General Sans", ui-sans-serif, system-ui, sans-serif; --font-body: var(--font-display);
+  --font-outlier: "Geist Mono", ui-monospace, monospace;
+  --radius-stock: 8px; --radius-input: 6px; --radius-mark: 4px;
+  --edge-stock: inset 0 1px 0 oklch(var(--lit) / 0.9), inset 0 -1px 0 oklch(var(--shade) / 0.07), 0 0 0 0.5px oklch(var(--shade) / 0.22), 0 1px 0 oklch(var(--shade) / 0.12);
+  --cast-stock: 6px 5px 10px -6px oklch(var(--shade) / 0.3); --cast-sheet: 14px 14px 28px -16px oklch(var(--shade) / 0.32);
+  --press-groove: inset 1px 1.5px 2px oklch(var(--shade) / 0.16), inset -1px -1px 0 oklch(var(--lit) / 0.9), 0 0 0 0.5px oklch(var(--shade) / 0.2);
+  --tracking-display: -0.025em; --display-weight: 600;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+html { scrollbar-color: var(--color-muted) var(--color-paper); -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--color-paper); color: var(--color-ink); font-family: var(--font-body); font-size: var(--text-md); line-height: 1.55; -webkit-font-smoothing: antialiased; caret-color: var(--color-focus); }
+::selection { background: color-mix(in oklab, var(--color-accent) 26%, transparent); color: var(--color-ink); }
+:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; border-radius: var(--radius-mark); }
+/* Headings and answered cards take focus from script so a screen reader lands there; they are not controls, so no ring. */
+h1[tabindex="-1"]:focus-visible, li[tabindex="-1"]:focus-visible { outline-color: transparent; }
+h1, h2, h3 { margin: 0; font-family: var(--font-display); font-weight: var(--display-weight); font-synthesis: none; letter-spacing: var(--tracking-display); overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
+h1 { font-size: var(--text-3xl); line-height: 1.12; max-width: 26ch; }
+h2 { font-size: var(--text-xl); line-height: 1.2; max-width: 34ch; }
+h3 { font-size: var(--text-md); line-height: 1.35; letter-spacing: -0.005em; }
+p { margin: 0; max-width: 65ch; text-wrap: pretty; }
+ol, ul, dl, dd { margin: 0; padding: 0; list-style: none; }
+button, input, textarea { font: inherit; color: inherit; }
+svg { display: block; flex: none; }
+[hidden] { display: none !important; }
+
+.wrap { width: 100%; max-width: calc(var(--container) + 2 * var(--gutter)); margin-inline: auto; padding-inline: var(--gutter); }
+.fig { font-family: var(--font-outlier); font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.quiet { color: var(--color-muted); }
+.small { font-size: var(--text-sm); }
+.stack > * + * { margin-top: var(--space-md); }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); }
+.split { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-sm) var(--space-lg); }
+.lede { margin-top: var(--space-sm); font-size: var(--text-lg); line-height: 1.45; color: var(--color-ink-2); max-width: 56ch; }
+
+/* shell */
+.bar { display: flex; align-items: center; gap: var(--space-lg); min-height: 72px; border-bottom: 1px solid var(--color-rule); }
+.mark { font-weight: 600; letter-spacing: -0.015em; white-space: nowrap; }
+.tabs { display: flex; gap: var(--space-2xs); margin-left: auto; }
+.tabs button { position: relative; min-height: 40px; padding: 0 var(--space-sm); border: 0; border-radius: var(--radius-input); background: transparent; color: var(--color-muted); font-size: var(--text-sm); font-weight: 500; white-space: nowrap; cursor: pointer; transition: color var(--dur-micro) linear, background-color var(--dur-micro) linear; }
+.tabs button:hover { color: var(--color-ink); }
+.tabs button:active { background: var(--color-paper-3); }
+.tabs button[aria-current] { color: var(--color-ink); background: var(--color-paper-3); }
+.xp { min-width: 4.5rem; text-align: right; font-size: var(--text-sm); white-space: nowrap; }
+main { padding-block: var(--space-xl) var(--space-2xl); }
+.foot { padding-block: var(--space-lg) var(--space-xl); border-top: 1px solid var(--color-rule); color: var(--color-muted); font-size: var(--text-sm); }
+.foot p { max-width: 75ch; }
+
+/* controls: letterpress cards */
+.btn { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 var(--space-md); border: 0; border-radius: var(--radius-stock); background: var(--color-cotton); color: var(--color-ink); font-size: var(--text-sm); font-weight: 500; line-height: 1; white-space: nowrap; cursor: pointer; box-shadow: var(--edge-stock), var(--cast-stock); transition: transform var(--dur-micro) var(--ease-out), background-color var(--dur-micro) linear; }
+.btn::before { content: ""; position: absolute; inset: -2px; }
+.btn:hover { background: var(--color-paper-2); }
+.btn:active { transform: translateY(1px); }
+.btn:focus-visible { border-radius: var(--radius-stock); }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; background: var(--color-paper-3); transform: none; }
+.btn.pri { background: var(--color-board); color: var(--color-board-type); box-shadow: var(--cast-stock); }
+.btn.pri:hover { background: var(--color-ink-2); }
+
+.seg { display: inline-flex; gap: var(--space-2xs); padding: var(--space-2xs); border-radius: 12px; background: var(--color-paper-2); box-shadow: var(--press-groove); }
+.seg button { min-height: 40px; padding: 0 var(--space-md); border: 0; border-radius: var(--radius-stock); background: transparent; color: var(--color-muted); font-size: var(--text-sm); font-weight: 500; line-height: 1.25; cursor: pointer; white-space: nowrap; }
+.seg button .fig { margin-left: var(--space-2xs); font-size: var(--text-xs); font-weight: 400; }
+.seg button:hover { color: var(--color-ink); }
+.seg button:active { background: var(--color-paper-3); }
+.seg button[aria-pressed="true"] { background: var(--color-cotton); color: var(--color-ink); box-shadow: var(--edge-stock), var(--cast-stock); }
+
+.field { display: block; font-size: var(--text-sm); font-weight: 500; }
+.field textarea, .field input { display: block; width: 100%; margin-top: var(--space-2xs); border: 1px solid var(--color-muted); border-radius: var(--radius-input); background: var(--color-cotton); font-size: var(--text-md); font-weight: 400; outline: 2px solid transparent; outline-offset: -3px; }
+.field textarea { min-height: 7rem; padding: var(--space-sm); line-height: 1.5; resize: vertical; }
+.field input { min-height: 40px; padding: 0 var(--space-sm); font-family: var(--font-outlier); font-variant-numeric: tabular-nums; }
+.field textarea:hover, .field input:hover { background: var(--color-paper-2); }
+.field textarea:focus-visible, .field input:focus-visible { outline-color: var(--color-focus); border-radius: var(--radius-input); background: var(--color-cotton); }
+
+.tick { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: var(--space-sm); padding-block: var(--space-xs); cursor: pointer; }
+.tick input { width: 20px; height: 20px; margin: var(--space-3xs) 0 0; accent-color: var(--color-board); cursor: pointer; }
+
+details { border-top: 1px solid var(--color-rule); }
+details:last-child { border-bottom: 1px solid var(--color-rule); }
+summary { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); min-height: 48px; font-weight: 500; cursor: pointer; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary svg { color: var(--color-muted); transition: transform var(--dur-short) var(--ease-out); }
+summary:hover { color: var(--color-accent-2); }
+summary:active { color: var(--color-ink); }
+details[open] > summary svg { transform: rotate(180deg); }
+.fold { padding-bottom: var(--space-lg); }
+.folds > details + details { border-top: 1px solid var(--color-rule); }
+
+/* the case sheet */
+.sheet { padding: var(--space-xl); border-radius: var(--radius-stock); background: linear-gradient(100deg, var(--color-cotton), color-mix(in oklab, var(--color-cotton) 60%, var(--color-paper))); box-shadow: var(--edge-stock), var(--cast-sheet); }
+.sheet .where { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2xs) var(--space-md); padding-bottom: var(--space-md); margin-bottom: var(--space-lg); border-bottom: 1px solid var(--color-rule); font-size: var(--text-sm); color: var(--color-muted); }
+.sheet .situation { line-height: 1.6; }
+.sheet .ask { margin-top: var(--space-lg); font-size: var(--text-2xl); line-height: 1.2; font-weight: 600; letter-spacing: var(--tracking-display); text-wrap: balance; max-width: 28ch; }
+.sheet .actions { margin-top: var(--space-xl); }
+
+.two { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-xl) var(--gap-columns); align-items: start; margin-top: var(--space-xl); }
+.two.even { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.two.work { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); margin-top: var(--space-lg); }
+.pin { position: sticky; top: var(--space-lg); }
+.band { margin-top: var(--space-2xl); padding-top: var(--space-xl); border-top: 1px solid var(--color-rule); }
+.band.two { margin-top: var(--space-2xl); }
+
+/* plan */
+.tally { margin-top: var(--space-2xl); }
+.times { margin-top: var(--space-md); }
+.times li { display: grid; grid-template-columns: 4rem minmax(0, 1fr) auto; gap: var(--space-md); align-items: start; padding-block: var(--space-md); border-bottom: 1px solid var(--color-rule); }
+.times .fig { padding-top: var(--space-3xs); font-size: var(--text-sm); }
+.times p { margin-top: var(--space-3xs); font-size: var(--text-sm); color: var(--color-muted); }
+
+/* skill ledger */
+.ledger { margin-top: var(--space-lg); border-top: 1px solid var(--color-ink); }
+.ledger li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: var(--space-xs) var(--space-xl); align-items: center; padding-block: var(--space-md); border-bottom: 1px solid var(--color-rule); }
+.ledger h2, .ledger h3 { font-size: var(--text-lg); letter-spacing: -0.015em; }
+.ledger p { margin-top: var(--space-2xs); color: var(--color-muted); }
+.marks { display: flex; align-items: center; gap: var(--space-2xs); }
+.marks i { display: grid; place-items: center; width: 24px; height: 24px; border: 1px solid var(--color-rule-2); border-radius: var(--radius-mark); }
+.marks .yes { border-color: var(--color-board); background: var(--color-board); color: var(--color-board-type); }
+.marks .no { border-color: var(--color-accent-2); color: var(--color-accent-2); }
+.marks .fig { min-width: 3.5rem; margin-left: var(--space-xs); font-size: var(--text-sm); color: var(--color-muted); white-space: nowrap; }
+
+progress { display: block; width: 100%; height: 6px; border: 0; border-radius: 3px; overflow: hidden; appearance: none; -webkit-appearance: none; background: var(--color-paper-3); }
+progress::-webkit-progress-bar { background: var(--color-paper-3); }
+progress::-webkit-progress-value { background: var(--color-board); }
+progress::-moz-progress-bar { background: var(--color-board); }
+.runbar { display: grid; gap: var(--space-sm); }
+.runbar .split { flex-wrap: nowrap; }
+.runbar .fig { margin-left: var(--space-xs); white-space: nowrap; }
+
+/* answering */
+.opts { display: grid; gap: var(--space-sm); }
+.opt { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: var(--space-sm); width: 100%; padding: var(--space-md); border: 0; border-radius: var(--radius-stock); background: var(--color-cotton); text-align: left; line-height: 1.5; box-shadow: var(--edge-stock), var(--cast-stock); }
+button.opt { cursor: pointer; transition: transform var(--dur-micro) var(--ease-out), background-color var(--dur-micro) linear; }
+button.opt:hover { background: var(--color-paper-2); }
+button.opt:active { transform: translateY(1px); }
+button.opt:focus-visible { border-radius: var(--radius-stock); }
+button.opt:disabled { opacity: 0.6; cursor: not-allowed; background: var(--color-paper-3); box-shadow: none; }
+.opt .key { font-weight: 600; }
+.opt svg { margin-top: var(--space-2xs); }
+.opt p { margin-top: var(--space-xs); color: var(--color-ink-2); }
+.opt b { font-weight: 600; }
+.opt .verdict { margin: 0 0 var(--space-2xs); font-size: var(--text-sm); font-weight: 600; color: var(--color-ink); }
+.opt.best { box-shadow: inset 0 0 0 1.5px var(--color-board), var(--cast-stock); }
+.opt.miss { box-shadow: inset 0 0 0 1.5px var(--color-accent-2), var(--cast-stock); }
+.opt.miss > svg, .opt.miss .verdict { color: var(--color-accent-2); }
+.opt.rest { background: transparent; box-shadow: inset 0 0 0 1px var(--color-rule-2); }
+.follow { margin-top: var(--space-xl); padding-top: var(--space-lg); border-top: 1px solid var(--color-ink); }
+.follow .ask { margin-block: var(--space-xs) var(--space-lg); font-size: var(--text-lg); line-height: 1.4; }
+.miss-note { margin-top: var(--space-md); color: var(--color-accent-2); font-weight: 500; }
+
+/* buyer call */
+.thread { display: grid; gap: var(--space-md); }
+.thread li { max-width: 40rem; }
+.thread .who { font-size: var(--text-sm); font-weight: 500; color: var(--color-muted); }
+.thread .you { padding-left: var(--space-xl); }
+.now { font-size: var(--text-2xl); line-height: 1.25; max-width: 30ch; }
+
+/* economics */
+.inputs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-md); align-items: end; }
+.sums { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: var(--space-md); padding-block: var(--space-md); border-block: 1px solid var(--color-ink); }
+.sums dt { font-size: var(--text-sm); color: var(--color-muted); }
+.sums dd { font-size: var(--text-xl); line-height: 1.3; }
+.answer { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-sm); align-items: end; }
+.hint { min-height: 1lh; }
+
+/* mock */
+.clock { font-size: var(--text-clock); line-height: 1; letter-spacing: -0.04em; }
+.clock.over { color: var(--color-accent-2); }
+.rounds { margin-top: var(--space-lg); border-top: 1px solid var(--color-rule); }
+.rounds li { display: flex; justify-content: space-between; padding-block: var(--space-xs); border-bottom: 1px solid var(--color-rule); font-size: var(--text-sm); color: var(--color-muted); }
+.rounds [aria-current] { color: var(--color-ink); font-weight: 600; }
+
+/* cue sheet */
+.cues { counter-reset: c; display: grid; gap: var(--space-sm); }
+.cues li { counter-increment: c; display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); }
+.cues li::before { content: counter(c); font-family: var(--font-outlier); font-size: var(--text-sm); line-height: 1.75; color: var(--color-muted); }
+.lines dt { margin-top: var(--space-lg); font-weight: 600; }
+.lines dd { margin-top: var(--space-2xs); }
+.cover { margin-top: var(--space-md); }
+.cover div { display: flex; justify-content: space-between; gap: var(--space-md); padding-block: var(--space-sm); border-bottom: 1px solid var(--color-rule); }
+
+@media (max-width: 74rem) { .seg button .fig { display: block; margin: 0; } .seg button { padding-block: var(--space-2xs); } }
+@media (max-width: 60rem) {
+  :root { --gutter: 24px; --text-3xl: 1.85rem; --text-2xl: 1.5rem; }
+  .two, .two.even, .two.work { grid-template-columns: minmax(0, 1fr); }
+  .pin { position: static; }
+  .mock > aside { display: contents; }
+  .mock .timer { order: -1; }
+}
+@media (max-width: 45rem) {
+  .bar { flex-wrap: wrap; gap: 0 var(--space-md); padding-top: var(--space-sm); }
+  .xp { margin-left: auto; }
+  .tabs { order: 3; width: 100%; justify-content: space-between; margin: var(--space-2xs) 0 var(--space-xs); gap: 0; }
+  .tabs button { padding-inline: var(--space-xs); }
+  .sheet { padding: var(--space-lg); }
+  main { padding-top: var(--space-lg); }
+  .seg { display: flex; width: 100%; }
+  .seg button { flex: 1 1 0; padding-inline: var(--space-2xs); }
+  .ledger li { grid-template-columns: minmax(0, 1fr) auto; }
+  .ledger li > :first-child { grid-column: 1 / -1; }
+  .timer { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); }
+  .timer > * + * { margin-top: 0; }
+  .clock { --text-clock: 3rem; }
+  .times li { grid-template-columns: 3.5rem minmax(0, 1fr) auto; gap: var(--space-sm); }
+}
+@media (max-width: 24rem) { :root { --gutter: 16px; } .sums dd { font-size: var(--text-lg); } }
+@media (pointer: coarse) { .btn, .seg button, .tabs button, .field input { min-height: 48px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.01ms !important; } .btn:active, button.opt:active { transform: none; } }
 </style>
-<header><div><span style="color:#2452db;font-size:24px">✈</span> GTM Flight School</div><nav id="tabs"></nav><span class=tag id=xp></span></header><main><div id=app></div><footer>Independent interview practice. Cases, numbers and thresholds are illustrative and fictional. Scores track practice, never hiring odds. <span id=save></span></footer></main>
+</head>
+<body>
+<header class="wrap"><div class="bar"><div class="mark">GTM Flight School</div><nav id="tabs" class="tabs" aria-label="Sections"></nav><span class="xp fig" id="xp"></span></div></header>
+<main id="main" class="wrap"><div id="app"></div></main>
+<footer class="wrap"><div class="foot"><p>Independent interview practice. Cases, numbers and thresholds are illustrative and fictional. Scores track practice, never hiring odds. <span id="save"></span></p></div></footer>
+<noscript><p class="wrap">This practice tool needs JavaScript to run.</p></noscript>
 <script>
 const $=id=>document.getElementById(id),key='flight.school.v1';let s={},local=true;try{s=JSON.parse(localStorage.getItem(key)||'{}')}catch{local=false}
-function persist(){try{localStorage.setItem(key,JSON.stringify(s));local=true}catch{local=false}$('save').textContent=local?'Progress and notes saved in this browser.':'Session only • keep this tab open.';$('xp').textContent=points()+' XP';if($('state'))$('state').textContent=local?'Saved on this browser':'Session only · export before leaving'}
-const names=['Flight plan','Drills','Sales lab','Mock','Review'],titles=['Recruit your first ten users','Win the buyer','Choose a sales channel','Price for value','Check the economics','Decide when to launch'],desc=['Find a recurring problem and recruit people who face it.','Estimate the cost of the problem, explain the benefit and propose a pilot.','Compare in-product offers, agency referrals and direct sales.','Test willingness to pay and negotiate without giving away margin.','Calculate acquisition cost, contribution and payback.','Decide whether to launch or pause under pressure.']
+function persist(){
+try{localStorage.setItem(key,JSON.stringify(s));local=true}catch{local=false}
+$('save').textContent=local?'Progress and notes saved in this browser.':'This session only. Keep this tab open.'
+$('xp').textContent=points()+' XP'
+if($('state'))$('state').textContent=local?'Saved on this browser':'This session only. Export before leaving.'
+}
+const names=['Plan','Drills','Sales lab','Mock','Review'],slugs=['plan','drills','sales-lab','mock','review']
+const titles=['Recruit your first ten users','Win the buyer','Choose a sales channel','Price for value','Check the economics','Decide when to launch'],desc=['Find a recurring problem and recruit people who face it.','Estimate the cost of the problem, explain the benefit and propose a pilot.','Compare in-product offers, agency referrals and direct sales.','Test willingness to pay and negotiate without giving away margin.','Calculate acquisition cost, contribution and payback.','Decide whether to launch or pause under pressure.']
 const Q=[
  [
   "Taxi navigation",
@@ -522,24 +762,78 @@ const lessons=[
 'Customer acquisition cost (CAC) is total acquisition spending divided by new paying businesses. Monthly contribution is monthly revenue less variable costs. For a stable account, divide CAC by monthly contribution to estimate months to payback.',
 'Explain who could be affected and how serious the harm could be. Decide what can continue, who will investigate and when to review the evidence. Describe the cost of delaying the release as well as the cost of getting it wrong.'
 ]
-let page=0,queue=[],idx=0,mode=0,timer=0,until=0,remain=0,phase=0
-const btn=(t,f,c='')=>'<button class="'+c+'" onclick="'+f+'">'+t+'</button>',go=(t,n,c)=>btn(t,'show('+n+')',c),count=i=>Q.slice(i*4,i*4+4).filter((_,j)=>s['q'+(4*i+j)]===1).length
-function points(){return Q.filter((_,i)=>s['q'+i]===1).length*10+Object.keys(s).filter(k=>k.startsWith('pass')&&s[k]).length*25}
-function paint(h){$('tabs').innerHTML=names.map((n,i)=>go(n,i,page===i?'active':'')).join('');$('app').innerHTML=h;persist();window.scrollTo(0,0)}
+const calls=[[["Fleet owner","My drivers already know the city. You have a minute.","When did a driver last call dispatch for directions?","Would you be open to a free trial for drivers who joined this month?","Offering a trial assumes the drivers have a problem. Ask about a recent trip."],["Fleet owner","New drivers call us when they can’t find hotel entrances. Each call costs them about ten minutes.","If we showed drivers verified landmarks at hotel entrances, could we test whether they call less often on those trips?","Could we measure average trip time across all your routes during the trial?","Traffic can change average trip time. Focus on the hotel entrances where drivers ask for help."],["Fleet owner","I won’t pay if my team still has to guide drivers through every trip.","Could we run a two-week trial with ten drivers and track how often they need help? What results would justify paying for the service?","Could we track driver satisfaction for a fortnight and review the results?","Satisfaction doesn’t measure the help dispatchers have to provide. Agree on a time limit and success criteria."],["Fleet owner","If drivers call less often without taking more wrong turns, I’ll consider paying.","Could your dispatcher share the current call and wrong-turn rates on Monday? Can we meet two weeks later to decide whether to continue on a paid plan?","Could I send the drivers a survey in two weeks to see if they felt more confident?","Confirm who will provide the baseline and when the buyer will decide."]],[["Finance lead","Our spreadsheet is free. Why would I switch?","Could you walk me through the last time you closed the books? Which steps took the most time?","Would it help if I compared the licence costs of our tool and your spreadsheet?","Find out where the team loses time before claiming you can save it."],["Finance lead","Two analysts spent five hours each tracing exceptions. I can’t risk an incorrect match.","Could we run a read-only test on last month’s records and compare the time taken and the number of errors with your results?","Could we run a live pilot with one analyst and review mistakes at the end of the week?","Compare results with a completed financial period before changing live records."],["Finance lead","That sounds reasonable, but your monthly fee of ₹4,000 is twice my budget.","Is ₹2,000 a firm spending limit, or are you unsure the savings justify the fee? Would it help if I checked whether we could cover one business entity for ₹2,000?","Would a full year paid upfront work if I could bring the monthly price down to ₹2,000?","A blanket discount reduces margin before you know why the buyer objects."],["Finance lead","One entity might work. Our financial controller approves purchases.","Could we meet your controller on Tuesday to agree on accuracy and time targets, then decide on a paid plan after the test?","Can we run the pilot first and then send the results to your controller for approval?","The controller may require different evidence. Agree on the decision criteria before investing in the pilot."]]]
+const stories=[
+[8,'Tell me about a product you helped more people adopt.','Why did usage change? What did you personally decide? How much of the change was voluntary?','Define adoption and the eligible group|Describe the prior workflow and how people discovered the product|Identify your decision and an alternative|Separate usage, quality and business impact','Choose a real example. Start with the task and the barrier. Define the numerator, denominator and time period. Explain one decision you made, one alternative you ruled out and the evidence behind it. If a default changed, explain how you distinguished automatic enrolment from voluntary use. State what you could not establish.'],
+[7,'Tell me about a launch that involved significant risk.','Suppose leadership wants to expand faster. What would change your recommendation?','Describe the user’s situation|Explain what was uncertain or disputed|Identify a safeguard and who owned the decision|Explain what you learned and what remained uncertain','Use a real launch. Explain who might be harmed and how you limited the first release. Distinguish the people who could try the product from those who did. Give a concrete reason to stop or expand. Separate what you measured from what you would measure today.']]
+const maps=[12,'Imagine it’s 2006. Smartphones exist, but Google Maps does not. How would you launch a minimum viable navigation app?','How would you recruit ten people to try the app before covering the whole city? What if experienced taxi drivers see no need for the app?','Clarify the goal, budget, GPS access and road data|Choose a group that often travels to unfamiliar destinations|Explain how you would recruit ten users|Describe the minimum route guidance and a fallback|Define repeat use and a test of willingness to pay','I’d first confirm our budget and whether phones have GPS and we have usable road data. My goal is to help new taxi drivers find unfamiliar hotel entrances without calling dispatch. If experienced drivers already know the routes, I’d review dispatch calls and ride along with new hires to check whether they need help. I’d ask two depots in the same area for ten introductions each. If half agree, we have ten volunteers. If entrances explain most delays, I’d verify entrances at 20 frequently visited hotels and test route previews, spoken directions and a way to call dispatch if drivers get lost. Without road data, I’d test manually prepared route cards first. I’d compare calls and wrong turns per trip on similar routes and measure how many drivers voluntarily use the app on their next eligible trip. If calls fall without more wrong turns, I’d show the fleet owner the time saved and ask for a paid extension.']
+const full=[
+[3,'Why are you interested in this growth role?','Introduce yourself in 60 seconds, then explain which skill you want to develop.','Connect your experience to adoption|Give one measurable result|Name a commercial skill you want to develop','Use one project where a decision you owned changed adoption. Explain the original problem, what you chose and how you measured the result. Connect the next commercial skill you want to develop to the work this role requires. Use an outcome you can substantiate.'],
+stories[0],
+[10,'How would you launch a paid reconciliation assistant for online merchants?','You have no prospect list. Your tool flags differences between online orders and bank deposits. How would you get ten stores to start a trial, test whether they will pay and decide what to leave out?','Identify a recurring problem and a group you can reach|Name the user, buyer and current workaround|Show the recruitment numbers and who owns outreach|Define an outcome, a price test and what to defer','I’d target finance teams whose analysts manually match settlement files against internal records every week. I’d ask bookkeeping partners for introductions and personally contact 50 qualified teams. If 40% agree to a conversation and half of those join the pilot, that gives us ten pilots. I’d check those assumptions weekly. I’d start with a read-only report that flags exceptions for one settlement file format. The goal is to reduce analyst time without increasing incorrect matches. I’d defer automatic ledger updates. Before the trial, I’d agree on targets and a price with the finance head, then track how many teams sign a paid extension.'],
+[7,'How would you pitch a trial of your payment matching tool to a sceptical head of finance?','“My accountant already does this. Why should I pay you?”','Ask about the last close|Quantify the time and risk involved|Propose a measurable test|Agree on a date for the next step','How many hours did your accountant spend investigating discrepancies the last time you closed the books? What happens if a match is wrong? If that work is costly, could we test the tool on a completed month with your controller? We’d compare hours spent and incorrect matches without changing your records. Could we agree on targets this Tuesday and meet the following Friday to decide whether the savings justify a paid pilot?'],
+[6,'How would you sell the payment matching tool and test the monthly price?','Direct acquisition costs ₹6,000 per paying account. Each account pays ₹2,000 a month and costs ₹800 a month to serve. The partner channel costs ₹3,200 per paying account upfront plus 20% of monthly revenue. How does customer retention affect your choice?','Calculate both payback periods|Include the recurring commission|Explain how retention affects the choice|Test the price with buyers','Direct sales leave ₹1,200 per account each month, so payback takes five months. The partner earns ₹400 per account each month, leaving ₹800 and a four-month payback. After seven paid months, both channels have generated ₹2,400 per account after acquisition costs. For otherwise comparable accounts, I’d favour direct sales if I expect more than seven paid months. For shorter relationships, I’d test the partner channel and check that customers stay long enough to recover costs. I’d compare retention across channels, check whether the partner reaches new merchants and ask buyers to renew at ₹2,000 a month.'],
+[6,'Sales wants a general release, but two pilot merchants report incorrect matches. Would you proceed?','Who will speak to the merchants, and when will you review the decision?','Limit further exposure|Assign specific actions to owners|Define when to resume|Explain the commercial trade-off','I’d hold the wider release and pause affected reports. Support would contact both merchants today and check who else might be affected. Engineering would reproduce the errors and test the fix. I’d own the rollout decision and review progress with Sales tomorrow. Before expanding, I’d require an independent check that the corrected reports match verified records, including the failed cases. I’d weigh the revenue delayed by the pause against the cost of incorrect records and lost merchant trust.'],
+[5,'What would you recommend for the payment matching tool after the pilot errors?','Summarise your recommendation in 45 seconds, then ask two questions about the role.','State your recommendation|Name evidence that would change your mind|Ask two questions about the role','I’d start with finance teams that spend hours resolving settlement discrepancies each week. I’d hold the wider release until we verify the fix, then expand only if teams can repeatedly reconcile records accurately on their own and agree to pay. If they need our staff every time, I’d investigate where they get stuck before recruiting more teams. What is the biggest obstacle to keeping merchants active today? How do product managers here recruit their first pilot customers?']]
+const opener='“What decision should the MVP help us make, and what assets do we already have?”'
+let page=0,queue=[],idx=0,mode=0,timer=0,until=0,remain=0,phase=0,drawn=false
+const ICON={
+yes:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5"/></svg>',
+no:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>',
+down:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6 8 10.5 12.5 6"/></svg>'}
+const btn=(t,f,c='',about='')=>'<button type="button" class="btn '+c+'" onclick="'+f+'"'+(about?' aria-label="'+t+': '+about+'"':'')+'>'+t+'</button>'
+const go=(t,n,c)=>btn(t,'show('+n+')',c)
+const seg=(label,items)=>'<div class="seg" role="group" aria-label="'+label+'">'+items.map(([t,m,f,on])=>'<button type="button" aria-pressed="'+!!on+'" onclick="'+f+'">'+t+' <span class="fig">'+m+' min</span></button>').join('')+'</div>'
+const fold=(t,h)=>'<details><summary>'+t+ICON.down+'</summary><div class="fold stack">'+h+'</div></details>'
+const count=i=>Q.slice(i*4,i*4+4).filter((_,j)=>s['q'+(4*i+j)]===1).length
+const badges=()=>Object.keys(s).filter(k=>k.startsWith('pass')&&s[k]).length
+function marks(i){
+let v=[0,1,2,3].map(j=>s['q'+(4*i+j)]),miss=v.filter(x=>x===-1).length
+return '<div class="marks" role="img" aria-label="'+count(i)+' of 4 correct'+(miss?', '+miss+' missed':'')+'">'+v.map(x=>x===1?'<i class="yes">'+ICON.yes+'</i>':x===-1?'<i class="no">'+ICON.no+'</i>':'<i></i>').join('')+'<span class="fig">'+count(i)+' of 4</span></div>'
+}
+function points(){return Q.filter((_,i)=>s['q'+i]===1).length*10+badges()*25}
+function paint(h){
+// Redrawing replaces the control that was pressed, so put keyboard focus back where it belongs.
+let el=document.activeElement,f=el&&el.getAttribute('onclick'),zone=el&&el.closest('.seg')?'.seg':el&&el.closest('#tabs')?'#tabs':''
+$('tabs').innerHTML=names.map((n,i)=>'<button type="button" onclick="show('+i+')"'+(page===i?' aria-current="page"':'')+'>'+n+'</button>').join('')
+$('app').innerHTML=h;persist()
+try{history.replaceState(null,'','#'+slugs[page])}catch{}
+let back=zone&&[...document.querySelectorAll(zone+' button')].find(b=>b.getAttribute('onclick')===f)
+if(zone!=='.seg'||!back)window.scrollTo(0,0)
+if(back)back.focus({preventScroll:true})
+else if(drawn){let t=$('app').querySelector('h1');if(t){t.tabIndex=-1;t.focus({preventScroll:true})}}
+drawn=true
+}
 function show(n){clearInterval(timer);timer=0;page=n;[home,drills,lab,mock,review][n]()}
-const art='<svg viewBox="0 0 320 270" aria-hidden="true"><g fill="none" stroke="#80baff" opacity=".4">'+[48,85,122,159].map(r=>'<circle cx="165" cy="135" r="'+r+'"/>').join('')+'</g><path d="M10 245 Q80 240 120 172 T245 91" stroke="#a7f8e0" stroke-width="3" stroke-dasharray="6 7" fill="none"/><g transform="translate(203 100) rotate(48)"><path d="M0 -75 Q9 -69 9 -40 L10 -13 L67 23 V33 L9 15 L7 52 L24 66 V72 L0 66 L-24 72 V66 L-7 52 L-9 15 L-67 33 V23 L-10 -13 L-9 -40 Q-9 -69 0 -75" fill="#c7f8db"/></g></svg>'
-function home(){let total=Q.filter((_,i)=>s['q'+i]===1).length
-paint('<section class=hero>'+art+'<div><small>SENIOR PRODUCT MANAGER / GO-TO-MARKET</small><h1>From first pitch<br>to repeat sales.</h1><p>Practise finding buyers, winning a pilot and defending your launch under pressure.</p>'+btn(s.route===2?'Review progress →':s.route===1?'Start six drills →':total===24?'Start a buyer call →':total?'Continue training →':'Start training →',s.route===2?'show(4)':s.route===1?'start(-2)':total===24?'show(2)':'start(-1)')+'</div></section><section><div class=row><b>Choose a practice plan</b><span class=tag>Self-paced</span></div><p></p><div class=row>'+[["120 min","Full course"],["30 min","Express"],["10 min","Final review"]].map(([a,b],i)=>btn(b+' · '+a,'s.route='+i+';home()',i===(s.route||0)?'pri':'')).join('')+'</div></section><div class=grid>'+[
-[[1,'30 min','Six skill levels','Aim for 75 seconds per decision. Flag any follow-ups that need a second pass.'],[2,'25 min','Two buyer calls and channel costs','Spend 8 minutes per buyer. Use 9 minutes to compare channel economics.'],[3,'15 min','Your launch stories','Rehearse your adoption and rollout stories.'],[3,'45 min','Interview simulation','Run the full timed sequence. Try the Maps case for extra practice.'],[4,'5 min','Debrief','Retry missed questions and read your closing cues.']],
-[[1,'8 min','Six key decisions','One question per skill.'],[2,'7 min','One buyer call','Get a concrete next step.'],[3,'12 min','Maps sprint','Practise the MVP launch pitch.'],[4,'3 min','Closing cues','Review the decision you found hardest.']],
-[[4,'3 min','Opening cues','Review the six questions below the scorecards.'],[2,'4 min','Handle an objection','Practise discussing price and agreeing on a next step.'],[4,'3 min','Final recall','Say your launch story without notes.']]
-][s.route||0].map(([n,t,h,d],i)=>'<article><small>0'+(i+1)+' / '+t+'</small><h3>'+h+'</h3><p>'+d+'</p><div class=row>'+btn('Open →',n===3?'mode='+(t==='15 min'?1:t==='12 min'?2:0)+';phase=0;show(3)':n===1&&s.route===1?'start(-2)':'show('+n+')')+'</div></article>').join('')+'</div><section style="margin-top:14px"><b>'+total+'/24 drills correct · '+Object.keys(s).filter(k=>k.startsWith('pass')&&s[k]).length+' practice badges</b><progress max=24 value='+total+'></progress>Earn 10 XP per correct drill and 25 per completed call, model challenge or self-assessed simulation.</section>'+progressBox())}
-function drills(){paint('<h2>Decision drills</h2><p>Give your answer aloud before opening the choices. After you choose, tackle the follow-up. Use Review to revisit missed or flagged drills.</p><div class=grid>'+titles.map((t,i)=>'<article><small>Level 0'+(i+1)+' · '+count(i)+'/4</small><h3>'+t+'</h3><p>'+desc[i]+'</p><div class=row>'+btn('Start level','start('+i+')')+'</div></article>').join('')+'</div>')}
+
+const plans=[
+[[1,'30','Six skill levels','Aim for 75 seconds per decision. Flag any follow-ups that need a second pass.'],[2,'25','Two buyer calls and channel costs','Spend 8 minutes per buyer. Use 9 minutes to compare channel economics.'],[3,'15','Your launch stories','Rehearse your adoption and rollout stories.'],[3,'45','Interview simulation','Run the full timed sequence. Try the Maps case for extra practice.'],[4,'5','Debrief','Retry missed questions and read your closing cues.']],
+[[1,'8','Six key decisions','One question per skill.'],[2,'7','One buyer call','Get a concrete next step.'],[3,'12','Maps sprint','Practise the MVP launch pitch.'],[4,'3','Closing cues','Review the decision you found hardest.']],
+[[4,'3','Opening cues','Review the six questions on the cue sheet.'],[2,'4','Handle an objection','Practise discussing price and agreeing on a next step.'],[4,'3','Final recall','Say your launch story without notes.']]
+]
+// The sheet on the plan always shows the exact thing its button opens.
+function nextSheet(route,total){
+if(route===2)return ['Before you walk in','Your cue sheet','The first question to ask when the interviewer gives you a case.',opener,btn('Review progress','show(4)','pri')]
+if(route!==1&&total===24)return ['Next up','Sales lab','All 24 drills are correct. A fleet owner has picked up the phone.','“'+calls[0][0][1]+'”',btn('Start a buyer call','show(2)','pri')]
+let j=route===1?0:Q.findIndex((_,i)=>s['q'+i]!==1),q=Q[j]
+return [titles[Math.floor(j/4)],'Drill '+(j+1)+' of 24','<b>'+q[0]+'.</b> '+q[1],q[2],route===1?btn('Start six drills','start(-2)','pri'):btn(total?'Continue training':'Start training','start(-1)','pri')]
+}
+function home(){
+let route=s.route||0,total=Q.filter((_,i)=>s['q'+i]===1).length,b=badges(),[a,c,sit,ask,cta]=nextSheet(route,total)
+paint('<h1>From first pitch to repeat sales</h1><p class="lede">Go-to-market interview practice for senior product managers. Find buyers, win a pilot and defend your launch under pressure.</p><div class="two"><div><section class="sheet" aria-label="Next exercise"><div class="where"><span>'+a+'</span><span>'+c+'</span></div><p class="situation">'+sit+'</p><h2 class="ask">'+ask+'</h2><div class="actions">'+cta+'</div></section><section class="stack tally"><h2>'+total+' of 24 drills correct</h2><progress max="24" value="'+total+'" aria-label="Drills correct"></progress><p>'+b+' practice '+(b===1?'badge':'badges')+'. Earn 10 XP per correct drill and 25 per completed call, model challenge or self-assessed simulation.</p></section></div><section><h2>Choose a practice plan</h2><p class="quiet" style="margin-block:var(--space-2xs) var(--space-md)">Self-paced. Pick the time you have.</p>'
++seg('Practice plan',[['Full course',120],['Express',30],['Final review',10]].map(([t,m],i)=>[t,m,'s.route='+i+';home()',i===route]))
++'<ol class="times">'+plans[route].map(([n,t,h,d])=>'<li><span class="fig">'+t+' min</span><div><h3>'+h+'</h3><p>'+d+'</p></div>'+btn('Open',n===3?'mode='+(t==='15'?1:t==='12'?2:0)+';phase=0;show(3)':n===1&&route===1?'start(-2)':'show('+n+')','',h)+'</li>').join('')+'</ol></section></div>'
++'<div class="band">'+progressBox()+'</div>')
+}
+function drills(){
+paint('<h1>Decision drills</h1><p class="lede">Give your answer aloud before opening the choices. After you choose, tackle the follow-up. Use Review to revisit missed or flagged drills.</p><ol class="ledger">'
++titles.map((t,i)=>'<li><div><h2>'+t+'</h2><p>'+desc[i]+'</p></div>'+marks(i)+btn('Start level','start('+i+')','',t)+'</li>').join('')+'</ol>')
+}
 function start(i){clearInterval(timer);timer=0;page=1;queue=Q.map((_,j)=>j).filter(j=>i===-4?s['flag'+j]:i===-3?s['q'+j]===-1:i===-2?j%4===0:i===-1?s['q'+j]!==1:Math.floor(j/4)===i);idx=0;question()}
 function progressBox(){
-return `<section class=backup><div class=row><h3>Your progress</h3><small id=state></small></div>
+return `<section class="stack"><div class="split"><h2>Your progress</h2><span id="state" class="small quiet"></span></div>
 <p>Scores and notes stay in this browser on this site. To move to another device or switch between the offline file and the website, export a backup and import it there. The backup includes your notes. Keep it private.</p>
-<div class=row><div>${btn('Export progress','downloadProgress()','pri')} ${btn('Import progress',"$('upload').click()")}</div><input id=upload type=file accept=".json,application/json" hidden onchange="restore(this)"></div><div role=status id=notice></div></section>`
+<div class="actions">${btn('Export progress','downloadProgress()')}${btn('Import progress',"$('upload').click()")}<input id="upload" type="file" accept=".json,application/json" aria-label="Progress backup file" hidden onchange="restore(this)"></div><p role="status" id="notice" class="hint"></p></section>`
 }
 function pack(){return JSON.stringify({course:'gtm-flight',version:1,saved:new Date().toISOString(),progress:s},null,2)}
 function downloadProgress(){
@@ -567,63 +861,84 @@ let f=el.files[0];el.value='';if(!f)return
 try{
 let next=unpack(await f.text()),n=Q.filter((q,i)=>next['q'+i]===1).length
 if(!confirm('This backup has '+n+' correct drills. Replace your current scores and notes with this backup? Cancel to export your current progress first.'))return
-s=next;show(4);$('notice').textContent=local?'Backup imported and saved in this browser.':'Backup imported for this session only.'
+s=next;show(4);$('notice').textContent=local?'Backup imported and saved in this browser.':'Backup imported for this session only.';$('notice').scrollIntoView({block:'center'})
 }catch{$('notice').textContent='Could not import this file. Choose an unedited GTM progress JSON backup.'}
 }
 function question(){
-if(idx>=queue.length)return paint('<section><h2>Run complete</h2><p>'+queue.filter(i=>s['q'+i]===1).length+' of '+queue.length+' correct on the latest attempt.</p><div class=row>'+go('Review and retry',4)+go('Enter sales lab',2,'pri')+'</div></section>')
+if(idx>=queue.length)return paint('<h1>Run complete</h1><p class="lede">'+queue.filter(i=>s['q'+i]===1).length+' of '+queue.length+' correct on the latest attempt.</p><div class="actions" style="margin-top:var(--space-lg)">'+go('Enter sales lab',2,'pri')+go('Review and retry',4)+'</div>')
 let j=queue[idx],i=Math.floor(j/4),q=Q[j],a=[1,2,3]
 for(let k=2;k;k--){let r=Math.floor(Math.random()*(k+1));[a[k],a[r]]=[a[r],a[k]]}
-paint(`<section class=scene><div class=row><small>${titles[i]} · ${idx+1} / ${queue.length}</small>${go('All levels',1)}</div>
-<progress max=${queue.length} value=${idx}></progress><div class=brief><small>${q[0]}</small><p>${q[1]}</p></div>
-<h2>${q[2]}</h2><p class=muted>Take 45 seconds. Say what you would do and which fact matters most.</p>
-<details><summary>Jot down your reasoning</summary>${notes('idea'+j,'My decision and the evidence')}</details>
-<div id=openChoices>${btn('Show three options','revealChoices()','pri')}</div>
-<div id=options hidden>${a.map((x,k)=>'<button class=choice data-a='+x+' onclick="answer('+x+')"><b>'+'ABC'[k]+'</b>'+q[3][x-1][0]+'</button>').join('')}</div>
-<div id=feedback aria-live=polite></div><details class=tip><summary>Review the concept</summary><p>${lessons[i]}</p></details></section>`)
+paint(`<div class="runbar"><div class="split"><p><b>${titles[i]}</b> <span class="fig small quiet">${idx+1} of ${queue.length}</span></p>${go('All levels',1)}</div><progress max="${queue.length}" value="${idx}" aria-label="Drills finished in this run"></progress></div>
+<div class="two work"><section class="sheet pin" aria-label="The case"><p class="situation"><b>${q[0]}.</b> ${q[1]}</p><h1 class="ask">${q[2]}</h1></section>
+<div class="stack"><div id="openChoices" class="stack"><p>Take 45 seconds. Say what you would do and which fact matters most.</p>${btn('Show three options','revealChoices()','pri')}</div>
+<ol id="options" class="opts" hidden>${a.map((x,k)=>'<li data-a="'+x+'"><button type="button" class="opt" onclick="answer('+x+')"><span class="key">'+'ABC'[k]+'</span><span>'+q[3][x-1][0]+'</span></button></li>').join('')}</ol>
+<div class="folds">${fold('Jot down your reasoning',notes('idea'+j,'My decision and the evidence'))}${fold('Review the concept','<p>'+lessons[i]+'</p>')}</div>
+<div id="feedback"></div></div></div>`)
 }
-function revealChoices(){$('options').hidden=false;$('openChoices').hidden=true}
+function revealChoices(){$('options').hidden=false;$('openChoices').hidden=true;$('options').querySelector('button').focus({preventScroll:true})}
 function answer(x){
 let j=queue[idx],q=Q[j],opts=q[3]
 s['q'+j]=x===1?1:-1;if(s['first'+j]===undefined)s['first'+j]=x===1;persist()
-document.querySelectorAll('.choice').forEach(b=>{b.disabled=true;if(b.dataset.a==1)b.classList.add('good');else if(b.dataset.a==x)b.classList.add('bad')})
-$('feedback').innerHTML=`<div class="${x===1?'good':'bad'}"><b>${x===1?'Best choice for this case':'Where your choice falls short'}</b><p>${opts[x-1][1]}</p></div>
-${x===1?'':'<div class=good><b>'+opts[0][0]+'</b><p>'+opts[0][1]+'</p></div>'}
-<details><summary>${x===1?'Compare the alternatives':'Review the remaining option'}</summary>${opts.map((v,k)=>k&&k+1!==x?'<p><b>'+v[0]+'</b><br>'+v[1]+'</p>':'').join('')}</details>
-<div class=brief><small>Interviewer follow-up</small><h3>${q[4]}</h3>
-<details><summary>Write your response</summary>${notes('probe'+j,'What changes and why?')}</details><details><summary>Compare with a sample response</summary><p>${q[5]}</p></details>
-<label><input type=checkbox ${s['flag'+j]?'checked':''} onchange="s['flag${j}']=this.checked;persist()">Practise this again, even if I chose correctly</label></div>
-<div class=row>${btn('Continue →','idx++;question()','pri')}${go('Review progress',4)}</div>`
-$('feedback').scrollIntoView({block:'nearest'})
+document.querySelectorAll('#options li').forEach((li,k)=>{
+let a=+li.dataset.a,best=a===1,mine=a===x
+li.innerHTML='<div class="opt '+(best?'best':mine?'miss':'rest')+'">'+(best?ICON.yes:mine?ICON.no:'<span class="key">'+'ABC'[k]+'</span>')+'<div>'+(best?'<p class="verdict">Best choice for this case'+(mine?', and yours':'')+'</p>':mine?'<p class="verdict">Where your choice falls short</p>':'')+'<b>'+opts[a-1][0]+'</b><p>'+opts[a-1][1]+'</p></div></div>'
+if(mine)li.tabIndex=-1
+})
+$('feedback').innerHTML=`<section class="follow"><h2>The interviewer follows up</h2><p class="ask">${q[4]}</p>
+<div class="folds">${fold('Write your response',notes('probe'+j,'What changes and why?'))}${fold('Compare with a sample response','<p>'+q[5]+'</p>')}</div>
+<label class="tick" style="margin-block:var(--space-md)"><input type="checkbox" name="flag${j}" ${s['flag'+j]?'checked':''} onchange="s['flag${j}']=this.checked;persist()"><span>Practise this again, even if I chose correctly</span></label>
+<div class="actions">${btn('Continue','idx++;question()','pri')}${go('Review progress',4)}</div></section>`
+let li=document.querySelector('#options li[data-a="'+x+'"]');li.focus({preventScroll:true});li.scrollIntoView({block:'nearest'})
 }
-const calls=[[["Fleet owner","My drivers already know the city. You have a minute.","When did a driver last call dispatch for directions?","Would you be open to a free trial for drivers who joined this month?","Offering a trial assumes the drivers have a problem. Ask about a recent trip."],["Fleet owner","New drivers call us when they can’t find hotel entrances. Each call costs them about ten minutes.","If we showed drivers verified landmarks at hotel entrances, could we test whether they call less often on those trips?","Could we measure average trip time across all your routes during the trial?","Traffic can change average trip time. Focus on the hotel entrances where drivers ask for help."],["Fleet owner","I won’t pay if my team still has to guide drivers through every trip.","Could we run a two-week trial with ten drivers and track how often they need help? What results would justify paying for the service?","Could we track driver satisfaction for a fortnight and review the results?","Satisfaction doesn’t measure the help dispatchers have to provide. Agree on a time limit and success criteria."],["Fleet owner","If drivers call less often without taking more wrong turns, I’ll consider paying.","Could your dispatcher share the current call and wrong-turn rates on Monday? Can we meet two weeks later to decide whether to continue on a paid plan?","Could I send the drivers a survey in two weeks to see if they felt more confident?","Confirm who will provide the baseline and when the buyer will decide."]],[["Finance lead","Our spreadsheet is free. Why would I switch?","Could you walk me through the last time you closed the books? Which steps took the most time?","Would it help if I compared the licence costs of our tool and your spreadsheet?","Find out where the team loses time before claiming you can save it."],["Finance lead","Two analysts spent five hours each tracing exceptions. I can’t risk an incorrect match.","Could we run a read-only test on last month’s records and compare the time taken and the number of errors with your results?","Could we run a live pilot with one analyst and review mistakes at the end of the week?","Compare results with a completed financial period before changing live records."],["Finance lead","That sounds reasonable, but your monthly fee of ₹4,000 is twice my budget.","Is ₹2,000 a firm spending limit, or are you unsure the savings justify the fee? Would it help if I checked whether we could cover one business entity for ₹2,000?","Would a full year paid upfront work if I could bring the monthly price down to ₹2,000?","A blanket discount reduces margin before you know why the buyer objects."],["Finance lead","One entity might work. Our financial controller approves purchases.","Could we meet your controller on Tuesday to agree on accuracy and time targets, then decide on a paid plan after the test?","Can we run the pilot first and then send the results to your controller for approval?","The controller may require different evidence. Agree on the decision criteria before investing in the pilot."]]]
 let buyer=0,turn=0,errors=0
-function lab(){paint('<h2>Sales lab</h2><p>Read the buyer’s objection aloud, then give your reply before comparing the options. If your reply misses the buyer’s concern, try again.</p><div class=grid>'+['Sell navigation to a fleet','Sell payment matching to a finance team'].map((x,i)=>'<article><small>'+(s['passc'+i]?'✓ Call complete':'4 turns')+'</small><h3>'+x+'</h3>'+btn('Start call','buyer='+i+';turn=errors=0;call()','pri')+'</article>').join('')+'</div><br>'+model()) ;calc()}
-function call(){if(turn===4){s['passc'+buyer]=1;return paint('<section><h2>Decision meeting proposed</h2><p>Retries required — '+errors+'. You asked for a decision meeting. Confirm the date and who can approve payment.</p>'+go('Next exercise',2,'pri')+'</section>')}
-let a=calls[buyer][turn];paint('<section><p class=muted>'+(buyer?'You sell software that matches store payments to deposits. The finance lead oversees several businesses. Your goal is to agree on a safe trial and involve the person who approves spending.':'You sell navigation software to taxi fleets. The fleet owner pays and the drivers use it. Your goal is to agree on a test of whether drivers need less help.')+'</p><small>'+a[0]+' · '+(turn+1)+'/4</small><h2>“'+a[1]+'”</h2>'+notes('call'+buyer+turn,'Your spoken response or notes')+'<details><summary>Compare two replies</summary>'+(Math.random()<.5?[2,3]:[3,2]).map(x=>btn(a[x],'reply('+x+',this)','choice')).join('')+'<div id=ob></div></details></section>')}
-function reply(x,b){if(x===2){turn++;call()}else{errors++;b.disabled=true;b.classList.add('bad');$('ob').innerHTML='<div class=bad>'+calls[buyer][turn][4]+' Try again.</div>'}}
-function notes(k,p){return '<textarea aria-label="'+p+'" placeholder="'+p+'" oninput="s[\''+k+'\']=this.value;persist()">'+(s[k]||'').replaceAll('&','&amp;').replaceAll('<','&lt;')+'</textarea>'}
-function model(){return '<section><small>Economics challenge</small><h2>Can direct sales recover acquisition costs in four months?</h2><p>You sell reconciliation software to online stores. Each paying store counts as one account. Through an agency, each paying account costs ₹4,000 to acquire and contributes ₹1,000 per month after variable costs. That gives a four-month payback. Assume every store pays for all four months. With a direct sales budget of ₹60,000, a monthly fee of ₹2,000 per account and monthly variable costs of ₹800 per account, how many paying accounts must you acquire to recover your spend within four months? Use the calculator to explore different scenarios.</p><div class=grid>'+['Acquisition spend ₹','New paying accounts','Monthly fee ₹','Variable cost per month ₹'].map((x,i)=>'<label>'+x+'<input type=number min=0 id=f'+i+' value='+[60000,10,2000,800][i]+' oninput=calc()></label>').join('')+'</div><div id=result class=note></div><label>Minimum paying accounts using the original figures<input id=guess type=number></label>'+btn('Check answer','check()')+' <span id=msg></span></section>'}
-function calc(){let [a,b,c,d]=[0,1,2,3].map(i=>$('f'+i).valueAsNumber);$('result').textContent=![a,b,c,d].every(x=>x>=0)||!b||!Number.isInteger(b)?'Enter valid figures and at least one whole account.':'CAC ₹'+(a/b).toFixed(0)+' · Monthly contribution ₹'+(c-d)+' · '+(c>d?'Payback '+(a/b/(c-d)).toFixed(2)+' months':'No positive contribution')}
+const goals=['You sell navigation software to taxi fleets. The fleet owner pays and the drivers use it. Your goal is to agree on a test of whether drivers need less help.','You sell software that matches store payments to deposits. The finance lead oversees several businesses. Your goal is to agree on a safe trial and involve the person who approves spending.']
+function lab(){
+let next=s.passc0?1:0
+paint('<h1>Sales lab</h1><p class="lede">Read the buyer’s objection aloud, then give your reply before comparing the options. If your reply misses the buyer’s concern, try again.</p><div class="two even">'
++['Sell navigation to a fleet','Sell payment matching to a finance team'].map((x,i)=>'<section class="sheet"><div class="where"><span>'+calls[i][0][0]+'</span><span>'+(s['passc'+i]?'Call complete':'4 turns')+'</span></div><h2>'+x+'</h2><p class="situation" style="margin-top:var(--space-sm)">'+goals[i]+'</p><div class="actions">'+btn('Start call','buyer='+i+';turn=errors=0;call()',i===next?'pri':'',x)+'</div></section>').join('')+'</div>'+model());calc()
+}
+function call(){
+if(turn===4){s['passc'+buyer]=1;return paint('<h1>Decision meeting proposed</h1><p class="lede">You asked for a decision meeting. Confirm the date and who can approve payment.</p><p style="margin-top:var(--space-sm)">Retries required: '+errors+'</p><div class="actions" style="margin-top:var(--space-lg)">'+go('Next exercise',2,'pri')+'</div>')}
+let a=calls[buyer][turn]
+paint('<div class="runbar"><div class="split"><p><b>Call with the '+a[0].toLowerCase()+'</b> <span class="fig small quiet">'+(turn+1)+' of 4</span></p>'+go('Leave call',2)+'</div><progress max="4" value="'+turn+'" aria-label="Turns finished"></progress></div><div class="two work"><section class="sheet pin" aria-label="The buyer"><p class="situation">'+goals[buyer]+'</p><h1 class="ask now">“'+a[1]+'”</h1></section><div class="stack">'
++notes('call'+buyer+turn,'Your spoken response or notes')
++'<div class="folds">'+fold('Compare two replies','<div class="opts">'+(Math.random()<.5?[2,3]:[3,2]).map((x,k)=>'<button type="button" class="opt" onclick="reply('+x+',this)"><span class="key">'+'AB'[k]+'</span><span>'+a[x]+'</span></button>').join('')+'</div><div id="ob" aria-live="polite"></div>')
++(turn?fold('The call so far','<ol class="thread">'+calls[buyer].slice(0,turn).map(t=>'<li><span class="who">'+t[0]+'</span><p>'+t[1]+'</p></li><li class="you"><span class="who">You</span><p>'+t[2]+'</p></li>').join('')+'</ol>'):'')+'</div></div></div>')
+}
+function reply(x,b){if(x===2){turn++;call()}else{errors++;b.disabled=true;$('ob').innerHTML='<p class="miss-note">'+calls[buyer][turn][4]+' Try again.</p>'}}
+function notes(k,p){return '<label class="field">'+p+'<textarea name="'+k+'" oninput="s[\''+k+'\']=this.value;persist()">'+(s[k]||'').replaceAll('&','&amp;').replaceAll('<','&lt;')+'</textarea></label>'}
+function model(){
+return '<div class="two even band"><section class="stack"><h2>Can direct sales recover acquisition costs in four months?</h2><p>You sell reconciliation software to online stores. Each paying store counts as one account. Through an agency, each paying account costs ₹4,000 to acquire and contributes ₹1,000 per month after variable costs. That gives a four-month payback. Assume every store pays for all four months.</p><p>With a direct sales budget of ₹60,000, a monthly fee of ₹2,000 per account and monthly variable costs of ₹800 per account, how many paying accounts must you acquire to recover your spend within four months?</p><div class="answer"><label class="field">Minimum paying accounts using the original figures<input id="guess" name="guess" type="number" inputmode="numeric" min="0"></label>'+btn('Check answer','check()')+'</div><p id="msg" class="hint" role="status"></p></section><section class="stack"><h3>Use the calculator to explore different scenarios</h3><div class="inputs">'
++['Acquisition spend ₹','New paying accounts','Monthly fee ₹','Variable cost per month ₹'].map((x,i)=>'<label class="field">'+x+'<input type="number" inputmode="numeric" min="0" id="f'+i+'" name="f'+i+'" value="'+[60000,10,2000,800][i]+'" oninput="calc()"></label>').join('')+'</div><div id="result" aria-live="polite"></div></section></div>'
+}
+const inr=n=>(n<0?'-':'')+'₹'+Math.abs(Math.round(n)).toLocaleString('en-IN')
+function calc(){
+let [a,b,c,d]=[0,1,2,3].map(i=>$('f'+i).valueAsNumber)
+$('result').innerHTML=![a,b,c,d].every(x=>x>=0)||!b||!Number.isInteger(b)?'<p class="miss-note">Enter valid figures and at least one whole account.</p>':'<dl class="sums">'+[['CAC',inr(a/b)],['Monthly contribution',inr(c-d)],['Payback',c>d?(a/b/(c-d)).toFixed(2)+' mo':'None']].map(([t,v])=>'<div><dt>'+t+'</dt><dd class="fig">'+v+'</dd></div>').join('')+'</dl>'+(c>d?'':'<p class="miss-note">No positive contribution, so the spend is never recovered.</p>')
+}
 function check(){let ok=$('guess').valueAsNumber===13;if(ok)s.passmodel=1;persist();$('msg').textContent=ok?'Correct. ₹60,000 ÷ (4 × ₹1,200) = 12.5, so you need at least 13 paying accounts. Check retention before scaling.':'Divide spend by four months of contribution per account. Round up.'}
-const stories=[
-[8,'Tell me about a product you helped more people adopt.','Why did usage change? What did you personally decide? How much of the change was voluntary?','Define adoption and the eligible group|Describe the prior workflow and how people discovered the product|Identify your decision and an alternative|Separate usage, quality and business impact','Choose a real example. Start with the task and the barrier. Define the numerator, denominator and time period. Explain one decision you made, one alternative you ruled out and the evidence behind it. If a default changed, explain how you distinguished automatic enrolment from voluntary use. State what you could not establish.'],
-[7,'Tell me about a launch that involved significant risk.','Suppose leadership wants to expand faster. What would change your recommendation?','Describe the user’s situation|Explain what was uncertain or disputed|Identify a safeguard and who owned the decision|Explain what you learned and what remained uncertain','Use a real launch. Explain who might be harmed and how you limited the first release. Distinguish the people who could try the product from those who did. Give a concrete reason to stop or expand. Separate what you measured from what you would measure today.']]
-const maps=[12,'Imagine it’s 2006. Smartphones exist, but Google Maps does not. How would you launch a minimum viable navigation app?','How would you recruit ten people to try the app before covering the whole city? What if experienced taxi drivers see no need for the app?','Clarify the goal, budget, GPS access and road data|Choose a group that often travels to unfamiliar destinations|Explain how you would recruit ten users|Describe the minimum route guidance and a fallback|Define repeat use and a test of willingness to pay','I’d first confirm our budget and whether phones have GPS and we have usable road data. My goal is to help new taxi drivers find unfamiliar hotel entrances without calling dispatch. If experienced drivers already know the routes, I’d review dispatch calls and ride along with new hires to check whether they need help. I’d ask two depots in the same area for ten introductions each. If half agree, we have ten volunteers. If entrances explain most delays, I’d verify entrances at 20 frequently visited hotels and test route previews, spoken directions and a way to call dispatch if drivers get lost. Without road data, I’d test manually prepared route cards first. I’d compare calls and wrong turns per trip on similar routes and measure how many drivers voluntarily use the app on their next eligible trip. If calls fall without more wrong turns, I’d show the fleet owner the time saved and ask for a paid extension.']
-const full=[
-[3,'Why are you interested in this growth role?','Introduce yourself in 60 seconds, then explain which skill you want to develop.','Connect your experience to adoption|Give one measurable result|Name a commercial skill you want to develop','Use one project where a decision you owned changed adoption. Explain the original problem, what you chose and how you measured the result. Connect the next commercial skill you want to develop to the work this role requires. Use an outcome you can substantiate.'],
-stories[0],
-[10,'How would you launch a paid reconciliation assistant for online merchants?','You have no prospect list. Your tool flags differences between online orders and bank deposits. How would you get ten stores to start a trial, test whether they will pay and decide what to leave out?','Identify a recurring problem and a group you can reach|Name the user, buyer and current workaround|Show the recruitment numbers and who owns outreach|Define an outcome, a price test and what to defer','I’d target finance teams whose analysts manually match settlement files against internal records every week. I’d ask bookkeeping partners for introductions and personally contact 50 qualified teams. If 40% agree to a conversation and half of those join the pilot, that gives us ten pilots. I’d check those assumptions weekly. I’d start with a read-only report that flags exceptions for one settlement file format. The goal is to reduce analyst time without increasing incorrect matches. I’d defer automatic ledger updates. Before the trial, I’d agree on targets and a price with the finance head, then track how many teams sign a paid extension.'],
-[7,'How would you pitch a trial of your payment matching tool to a sceptical head of finance?','“My accountant already does this. Why should I pay you?”','Ask about the last close|Quantify the time and risk involved|Propose a measurable test|Agree on a date for the next step','How many hours did your accountant spend investigating discrepancies the last time you closed the books? What happens if a match is wrong? If that work is costly, could we test the tool on a completed month with your controller? We’d compare hours spent and incorrect matches without changing your records. Could we agree on targets this Tuesday and meet the following Friday to decide whether the savings justify a paid pilot?'],
-[6,'How would you sell the payment matching tool and test the monthly price?','Direct acquisition costs ₹6,000 per paying account. Each account pays ₹2,000 a month and costs ₹800 a month to serve. The partner channel costs ₹3,200 per paying account upfront plus 20% of monthly revenue. How does customer retention affect your choice?','Calculate both payback periods|Include the recurring commission|Explain how retention affects the choice|Test the price with buyers','Direct sales leave ₹1,200 per account each month, so payback takes five months. The partner earns ₹400 per account each month, leaving ₹800 and a four-month payback. After seven paid months, both channels have generated ₹2,400 per account after acquisition costs. For otherwise comparable accounts, I’d favour direct sales if I expect more than seven paid months. For shorter relationships, I’d test the partner channel and check that customers stay long enough to recover costs. I’d compare retention across channels, check whether the partner reaches new merchants and ask buyers to renew at ₹2,000 a month.'],
-[6,'Sales wants a general release, but two pilot merchants report incorrect matches. Would you proceed?','Who will speak to the merchants, and when will you review the decision?','Limit further exposure|Assign specific actions to owners|Define when to resume|Explain the commercial trade-off','I’d hold the wider release and pause affected reports. Support would contact both merchants today and check who else might be affected. Engineering would reproduce the errors and test the fix. I’d own the rollout decision and review progress with Sales tomorrow. Before expanding, I’d require an independent check that the corrected reports match verified records, including the failed cases. I’d weigh the revenue delayed by the pause against the cost of incorrect records and lost merchant trust.'],
-[5,'What would you recommend for the payment matching tool after the pilot errors?','Summarise your recommendation in 45 seconds, then ask two questions about the role.','State your recommendation|Name evidence that would change your mind|Ask two questions about the role','I’d start with finance teams that spend hours resolving settlement discrepancies each week. I’d hold the wider release until we verify the fix, then expand only if teams can repeatedly reconcile records accurately on their own and agree to pay. If they need our staff every time, I’d investigate where they get stuck before recruiting more teams. What is the biggest obstacle to keeping merchants active today? How do product managers here recruit their first pilot customers?']]
-const sets=[full,stories,[maps]],labels=['45 min · Full mock','15 min · Stories','12 min · Maps']
-function mock(){let a=sets[mode],v=a[phase],k='m'+mode+'p'+phase;remain=v[0]*60;paint('<div class=row>'+labels.map((x,i)=>btn(x,'mode='+i+';phase=0;show(3)',i===mode?'pri':'')).join('')+'</div><br><section><div class=row><small>Round '+(phase+1)+' of '+a.length+'</small><span id=clock></span>'+btn('Start timer','tick()','pri').replace('<button','<button id=toggle')+'</div><progress max='+a.length+' value='+(phase+1)+'></progress><h2>'+v[1]+'</h2><p>'+v[2]+'</p><p class=muted>Answer aloud. Each round has its own timer. Changing rounds resets the timer. Score yourself after speaking.</p>'+notes(k,'Your answer or key decisions')+'<details><summary>Reveal benchmark and self-score</summary><p>'+v[4]+'</p>'+v[3].split('|').map((x,i)=>'<label><input type=checkbox '+(s[k+'r'+i]?'checked':'')+' onchange="s[\''+k+'r'+i+'\']=this.checked;grade()">'+x+'</label>').join('')+'<div id=grade class=note></div></details><div class=row>'+ (phase?btn('← Previous','phase--;show(3)'):'')+(phase<a.length-1?btn('Next round →','phase++;show(3)','pri'):go('Debrief →',4,'pri'))+'</div></section>');display();grade()}
-function grade(){let [x,y]=score(mode);s['passm'+mode]=x===y;$('grade').textContent=x+' / '+y+' criteria across this simulation. Tick only the points you covered before reading the sample response.';persist()}
+const sets=[full,stories,[maps]],labels=[['Full mock',45],['Stories',15],['Maps',12]]
+function mock(){
+let a=sets[mode],v=a[phase],k='m'+mode+'p'+phase;remain=v[0]*60
+paint('<div class="split"><h1>Mock interview</h1>'+seg('Mock interview',labels.map(([t,m],i)=>[t,m,'mode='+i+';phase=0;show(3)',i===mode]))+'</div><div class="two mock"><div class="stack"><section class="sheet" aria-label="The question"><h2 class="ask" style="margin-top:0">'+v[1]+'</h2><p class="situation" style="margin-top:var(--space-md)">'+v[2]+'</p></section>'
++'<p style="margin-top:var(--space-xl)">Answer aloud. Each round has its own timer. Changing rounds resets the timer. Score yourself after speaking.</p>'+notes(k,'Your answer or key decisions')
++'<div class="folds">'+fold('Reveal benchmark and self-score','<p>'+v[4]+'</p><div>'+v[3].split('|').map((x,i)=>'<label class="tick"><input type="checkbox" name="'+k+'r'+i+'" '+(s[k+'r'+i]?'checked':'')+' onchange="s[\''+k+'r'+i+'\']=this.checked;grade()"><span>'+x+'</span></label>').join('')+'</div><p id="grade"></p>')+'</div><div class="actions">'
++(phase?btn('Previous round','phase--;show(3)'):'')+(phase<a.length-1?btn('Next round','phase++;show(3)'):go('Debrief',4))+'</div></div><aside><section class="timer stack" aria-label="Timer"><div class="clock fig" id="clock" role="timer"></div>'+btn('Start timer','tick()','pri').replace('<button','<button id="toggle"')+'</section><section style="margin-top:var(--space-xl)"><h2>Round '+(phase+1)+' of '+a.length+'</h2><ol class="rounds" style="margin-top:var(--space-md)">'
++a.map((r,i)=>'<li'+(i===phase?' aria-current="step"':'')+'><span>Round '+(i+1)+'</span><span class="fig">'+r[0]+' min</span></li>').join('')+'</ol></section></aside></div>');display();grade()
+}
+function grade(){let [x,y]=score(mode);s['passm'+mode]=x===y;$('grade').textContent=x+' of '+y+' criteria across this simulation. Tick only the points you covered before reading the sample response.';persist()}
 function score(m){let x=0,y=0;sets[m].forEach((v,p)=>v[3].split('|').forEach((_,i)=>{y++;if(s['m'+m+'p'+p+'r'+i])x++}));return [x,y]}
-function display(){$('clock').textContent=remain?Math.floor(remain/60)+':'+String(remain%60).padStart(2,'0'):'Time • wrap up'}
+function display(){$('clock').textContent=remain?Math.floor(remain/60)+':'+String(remain%60).padStart(2,'0'):'Time up';$('clock').classList.toggle('over',!remain)}
 function tick(){if(timer){clearInterval(timer);timer=0;$('toggle').textContent='Resume';return}if(!remain)remain=sets[mode][phase][0]*60;until=Date.now()+remain*1000;$('toggle').textContent='Pause';timer=setInterval(()=>{remain=Math.max(0,Math.ceil((until-Date.now())/1000));display();if(!remain){clearInterval(timer);timer=0;$('toggle').textContent='Restart'}},250)}
-function review(){let flags=Q.filter((_,i)=>s['flag'+i]).length,missed=Q.filter((_,i)=>s['q'+i]===-1).length;paint('<h2>Flight log</h2>'+progressBox()+(flags?'<section>'+btn('Retry flagged drills ('+flags+')','start(-4)','pri')+'<p>Clear the practice checkbox after answering a drill to remove it from this list.</p></section>':'')+'<section><div class=row><b>First try · '+Q.filter((_,i)=>s['first'+i]).length+' correct of '+Q.filter((_,i)=>s['first'+i]!==undefined).length+' attempted</b>'+(missed?btn('Retry missed drills ('+missed+')','start(-3)','pri'):go('More drills',1))+'</div>'+titles.map((t,i)=>'<p></p><div class=row>'+t+' · '+count(i)+'/4 '+btn('Replay','start('+i+')')+'</div><progress max=4 value='+count(i)+'></progress>').join('')+'</section><section><h3>Self-assessed coverage</h3>'+labels.map((l,i)=>'<p>'+l+' · '+score(i).join('/')+'</p>').join('')+'<p>Unchecked criteria are your next rehearsal targets. Reopen the matching mock to see your notes.</p>'+go('Practise again',3)+'</section><section><h2>Last five minutes</h2><p><b>Open</b> — “What decision should the MVP help us make, and what assets do we already have?”</p><ol>'+['Who had this problem last week? How did they handle it?','Who uses the product, who approves the purchase and who could block it? What would make them switch?','Am I recruiting ten users, ten trial businesses or ten paying accounts? Where can I reach them? How many people do I need to contact?','What price will I actually quote? What does it cost to serve one paying account?','When does the user first see a benefit? Who returns without my help?','What would stop the launch? Who decides and when?'].map(t=>'<li>'+t+'</li>').join('')+'</ol><p><b>If you freeze</b> — “Let me walk through the last time someone had this problem.”</p><p><b>Close</b> — “I’d start with ___ through ___ because ___. I’d expand if ___ and pause if ___.”</p>'+notes('last','One mistake to avoid and one decision to defend')+'</section>')}
-show(0)
-</script></html>
+function review(){
+let flags=Q.filter((_,i)=>s['flag'+i]).length,missed=Q.filter((_,i)=>s['q'+i]===-1).length
+paint('<h1>Review</h1><p class="lede">First try: '+Q.filter((_,i)=>s['first'+i]).length+' correct of '+Q.filter((_,i)=>s['first'+i]!==undefined).length+' attempted.</p><div class="actions" style="margin-top:var(--space-lg)">'
++(missed?btn('Retry missed drills ('+missed+')','start(-3)','pri'):go('More drills',1,'pri'))+(flags?btn('Retry flagged drills ('+flags+')','start(-4)'):'')+'</div>'+(flags?'<p class="small quiet" style="margin-top:var(--space-sm)">Clear the practice checkbox after answering a drill to remove it from this list.</p>':'')
++'<div class="two"><div><section><h2>Scorecard</h2><ol class="ledger" style="margin-top:var(--space-md)">'+titles.map((t,i)=>'<li><h3>'+t+'</h3>'+marks(i)+btn('Replay','start('+i+')','',t)+'</li>').join('')+'</ol></section>'
++'<section style="margin-top:var(--space-2xl)"><h2>Self-assessed coverage</h2><dl class="cover">'+labels.map(([l],i)=>'<div><dt>'+l+'</dt><dd class="fig">'+score(i).join(' of ')+'</dd></div>').join('')+'</dl><p class="quiet" style="margin-block:var(--space-md)">Unchecked criteria are your next rehearsal targets. Reopen the matching mock to see your notes.</p>'+go('Practise again',3)+'</section></div>'
++'<section class="sheet"><h2>Last five minutes</h2><dl class="lines"><dt>Open</dt><dd>'+opener+'</dd></dl><ol class="cues" style="margin-top:var(--space-lg)">'+['Who had this problem last week? How did they handle it?','Who uses the product, who approves the purchase and who could block it? What would make them switch?','Am I recruiting ten users, ten trial businesses or ten paying accounts? Where can I reach them? How many people do I need to contact?','What price will I actually quote? What does it cost to serve one paying account?','When does the user first see a benefit? Who returns without my help?','What would stop the launch? Who decides and when?'].map(t=>'<li><span>'+t+'</span></li>').join('')+'</ol><dl class="lines"><dt>If you freeze</dt><dd>“Let me walk through the last time someone had this problem.”</dd><dt>Close</dt><dd>“I’d start with ___ through ___ because ___. I’d expand if ___ and pause if ___.”</dd></dl><div style="margin-top:var(--space-lg)">'+notes('last','One mistake to avoid and one decision to defend')+'</div></section></div><div class="band">'+progressBox()+'</div>')
+}
+show(Math.max(0,slugs.indexOf(location.hash.slice(1))))
+</script>
+</body>
+</html>
