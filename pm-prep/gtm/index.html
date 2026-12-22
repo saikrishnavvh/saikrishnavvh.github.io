@@ -11,7 +11,7 @@
 <style>
 /* Hallmark · shape: app screen · genre: modern-minimal · theme: Coral (deal 1/3, seed interview-practice-tool-senior-5dc1·3e34ded5·2026-12-22·r0) · redesign: full
  * nav: wordmark, five text tabs, XP; tabs drop to their own row on a phone · signature: the case sheet, your next drill open on the first screen · states: untried, correct, missed, flagged, run complete, storage blocked, import failed
- * axes: light/grotesk-sans/warm · posture: restrained · contrast: pass · v2.0.0 */
+ * axes: light/grotesk-sans/warm · posture: full palette, one hue per skill · contrast: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S5 R5 V4 · weakest: P, a drill list could be any quiz; the case now sits beside your reasoning the way an interviewer's prompt does */
 /* Hallmark · dismissed F4 · the third recipe is the chosen stop in the segmented plan control, cotton on a groove, not a filled primary button */
 :root {
@@ -23,8 +23,15 @@
   --color-paper: oklch(97% 0.006 55); --color-paper-2: oklch(94.5% 0.007 55); --color-paper-3: oklch(91.5% 0.009 55);
   --color-ink: oklch(21% 0.012 38); --color-ink-2: oklch(29% 0.013 40); --color-muted: oklch(47% 0.013 45);
   --color-rule: oklch(87% 0.009 55); --color-rule-2: oklch(81% 0.011 55);
-  --color-accent: oklch(74% 0.125 30); --color-accent-ink: oklch(21% 0.012 38); --color-accent-2: oklch(50% 0.16 29); --color-focus: oklch(54% 0.17 30);
+  --color-accent: oklch(74% 0.125 30); --color-accent-ink: oklch(21% 0.012 38); --color-accent-2: oklch(50% 0.16 29); --color-focus: oklch(21% 0.012 38);
   --color-cotton: oklch(98.8% 0.0045 80); --color-board: oklch(22% 0.011 40); --color-board-type: oklch(96.5% 0.006 70);
+  --skill-1: oklch(44% 0.15 255); --skill-1-tint: oklch(91.5% 0.054 255); --skill-1-edge: oklch(80% 0.093 255);
+  --skill-2: oklch(44% 0.15 350); --skill-2-tint: oklch(91.5% 0.054 350); --skill-2-edge: oklch(80% 0.093 350);
+  --skill-3: oklch(44% 0.09 205); --skill-3-tint: oklch(91.5% 0.032 205); --skill-3-edge: oklch(80% 0.056 205);
+  --skill-4: oklch(45% 0.095 75); --skill-4-tint: oklch(93% 0.075 90); --skill-4-edge: oklch(80% 0.09 88);
+  --skill-5: oklch(44% 0.11 150); --skill-5-tint: oklch(91.5% 0.04 150); --skill-5-edge: oklch(80% 0.068 150);
+  --skill-6: oklch(44% 0.16 298); --skill-6-tint: oklch(91.5% 0.058 298); --skill-6-edge: oklch(80% 0.099 298);
+  --color-right: oklch(43% 0.11 150); --color-right-tint: oklch(94.5% 0.04 150); --color-wrong-tint: oklch(94.5% 0.028 27);
   --shade: 32% 0.03 50; --lit: 100% 0.005 80;
   --font-display: "General Sans", ui-sans-serif, system-ui, sans-serif; --font-body: var(--font-display);
   --font-outlier: "Geist Mono", ui-monospace, monospace;
@@ -34,6 +41,13 @@
   --press-groove: inset 1px 1.5px 2px oklch(var(--shade) / 0.16), inset -1px -1px 0 oklch(var(--lit) / 0.9), 0 0 0 0.5px oklch(var(--shade) / 0.2);
   --tracking-display: -0.025em; --display-weight: 600;
 }
+/* One hue per skill, set by class and read by everything inside. Green is correct, red is missed, never a skill. */
+.t1 { --tone: var(--skill-1); --tint: var(--skill-1-tint); --edge: var(--skill-1-edge); }
+.t2 { --tone: var(--skill-2); --tint: var(--skill-2-tint); --edge: var(--skill-2-edge); }
+.t3 { --tone: var(--skill-3); --tint: var(--skill-3-tint); --edge: var(--skill-3-edge); }
+.t4 { --tone: var(--skill-4); --tint: var(--skill-4-tint); --edge: var(--skill-4-edge); }
+.t5 { --tone: var(--skill-5); --tint: var(--skill-5-tint); --edge: var(--skill-5-edge); }
+.t6 { --tone: var(--skill-6); --tint: var(--skill-6-tint); --edge: var(--skill-6-edge); }
 *, *::before, *::after { box-sizing: border-box; }
 html, body { overflow-x: clip; }
 html { scrollbar-color: var(--color-muted) var(--color-paper); -webkit-text-size-adjust: 100%; }
@@ -68,7 +82,7 @@ svg { display: block; flex: none; }
 .tabs button { position: relative; min-height: 40px; padding: 0 var(--space-sm); border: 0; border-radius: var(--radius-input); background: transparent; color: var(--color-muted); font-size: var(--text-sm); font-weight: 500; white-space: nowrap; cursor: pointer; transition: color var(--dur-micro) linear, background-color var(--dur-micro) linear; }
 .tabs button:hover { color: var(--color-ink); }
 .tabs button:active { background: var(--color-paper-3); }
-.tabs button[aria-current] { color: var(--color-ink); background: var(--color-paper-3); }
+.tabs button[aria-current] { color: var(--tone); background: var(--tint); }
 .xp { min-width: 4.5rem; text-align: right; font-size: var(--text-sm); white-space: nowrap; }
 main { padding-block: var(--space-xl) var(--space-2xl); }
 .foot { padding-block: var(--space-lg) var(--space-xl); border-top: 1px solid var(--color-rule); color: var(--color-muted); font-size: var(--text-sm); }
@@ -81,15 +95,15 @@ main { padding-block: var(--space-xl) var(--space-2xl); }
 .btn:active { transform: translateY(1px); }
 .btn:focus-visible { border-radius: var(--radius-stock); }
 .btn:disabled { opacity: 0.55; cursor: not-allowed; background: var(--color-paper-3); transform: none; }
-.btn.pri { background: var(--color-board); color: var(--color-board-type); box-shadow: var(--cast-stock); }
-.btn.pri:hover { background: var(--color-ink-2); }
+.btn.pri { background: var(--tone); color: var(--color-board-type); box-shadow: var(--cast-stock); }
+.btn.pri:hover { background: color-mix(in oklab, var(--tone) 86%, var(--color-ink)); }
 
 .seg { display: inline-flex; gap: var(--space-2xs); padding: var(--space-2xs); border-radius: 12px; background: var(--color-paper-2); box-shadow: var(--press-groove); }
 .seg button { min-height: 40px; padding: 0 var(--space-md); border: 0; border-radius: var(--radius-stock); background: transparent; color: var(--color-muted); font-size: var(--text-sm); font-weight: 500; line-height: 1.25; cursor: pointer; white-space: nowrap; }
 .seg button .fig { margin-left: var(--space-2xs); font-size: var(--text-xs); font-weight: 400; }
 .seg button:hover { color: var(--color-ink); }
 .seg button:active { background: var(--color-paper-3); }
-.seg button[aria-pressed="true"] { background: var(--color-cotton); color: var(--color-ink); box-shadow: var(--edge-stock), var(--cast-stock); }
+.seg button[aria-pressed="true"] { background: var(--color-cotton); color: var(--tone); box-shadow: var(--edge-stock), var(--cast-stock); }
 
 .field { display: block; font-size: var(--text-sm); font-weight: 500; }
 .field textarea, .field input { display: block; width: 100%; margin-top: var(--space-2xs); border: 1px solid var(--color-muted); border-radius: var(--radius-input); background: var(--color-cotton); font-size: var(--text-md); font-weight: 400; outline: 2px solid transparent; outline-offset: -3px; }
@@ -99,7 +113,7 @@ main { padding-block: var(--space-xl) var(--space-2xl); }
 .field textarea:focus-visible, .field input:focus-visible { outline-color: var(--color-focus); border-radius: var(--radius-input); background: var(--color-cotton); }
 
 .tick { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: var(--space-sm); padding-block: var(--space-xs); cursor: pointer; }
-.tick input { width: 20px; height: 20px; margin: var(--space-3xs) 0 0; accent-color: var(--color-board); cursor: pointer; }
+.tick input { width: 20px; height: 20px; margin: var(--space-3xs) 0 0; accent-color: var(--tone); cursor: pointer; }
 
 details { border-top: 1px solid var(--color-rule); }
 details:last-child { border-bottom: 1px solid var(--color-rule); }
@@ -113,8 +127,8 @@ details[open] > summary svg { transform: rotate(180deg); }
 .folds > details + details { border-top: 1px solid var(--color-rule); }
 
 /* the case sheet */
-.sheet { padding: var(--space-xl); border-radius: var(--radius-stock); background: linear-gradient(100deg, var(--color-cotton), color-mix(in oklab, var(--color-cotton) 60%, var(--color-paper))); box-shadow: var(--edge-stock), var(--cast-sheet); }
-.sheet .where { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2xs) var(--space-md); padding-bottom: var(--space-md); margin-bottom: var(--space-lg); border-bottom: 1px solid var(--color-rule); font-size: var(--text-sm); color: var(--color-muted); }
+.sheet { padding: var(--space-xl); border-radius: var(--radius-stock); background: var(--tint); box-shadow: var(--edge-stock), var(--cast-sheet); }
+.sheet .where { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2xs) var(--space-md); padding-bottom: var(--space-md); margin-bottom: var(--space-lg); border-bottom: 1px solid var(--edge); font-size: var(--text-sm); font-weight: 500; color: var(--tone); }
 .sheet .situation { line-height: 1.6; }
 .sheet .ask { margin-top: var(--space-lg); font-size: var(--text-2xl); line-height: 1.2; font-weight: 600; letter-spacing: var(--tracking-display); text-wrap: balance; max-width: 28ch; }
 .sheet .actions { margin-top: var(--space-xl); }
@@ -129,25 +143,26 @@ details[open] > summary svg { transform: rotate(180deg); }
 /* plan */
 .tally { margin-top: var(--space-2xl); }
 .times { margin-top: var(--space-md); }
-.times li { display: grid; grid-template-columns: 4rem minmax(0, 1fr) auto; gap: var(--space-md); align-items: start; padding-block: var(--space-md); border-bottom: 1px solid var(--color-rule); }
-.times .fig { padding-top: var(--space-3xs); font-size: var(--text-sm); }
+.times li { display: grid; grid-template-columns: 4.25rem minmax(0, 1fr) auto; gap: var(--space-md); align-items: start; padding-block: var(--space-md); border-bottom: 1px solid var(--color-rule); }
+.times .fig { justify-self: start; padding: var(--space-2xs) var(--space-xs); border-radius: var(--radius-mark); background: var(--tint); color: var(--tone); font-size: var(--text-xs); white-space: nowrap; }
 .times p { margin-top: var(--space-3xs); font-size: var(--text-sm); color: var(--color-muted); }
 
 /* skill ledger */
 .ledger { margin-top: var(--space-lg); border-top: 1px solid var(--color-ink); }
 .ledger li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: var(--space-xs) var(--space-xl); align-items: center; padding-block: var(--space-md); border-bottom: 1px solid var(--color-rule); }
 .ledger h2, .ledger h3 { font-size: var(--text-lg); letter-spacing: -0.015em; }
+.ledger h2, .ledger h3 { color: var(--tone); }
 .ledger p { margin-top: var(--space-2xs); color: var(--color-muted); }
 .marks { display: flex; align-items: center; gap: var(--space-2xs); }
-.marks i { display: grid; place-items: center; width: 24px; height: 24px; border: 1px solid var(--color-rule-2); border-radius: var(--radius-mark); }
-.marks .yes { border-color: var(--color-board); background: var(--color-board); color: var(--color-board-type); }
-.marks .no { border-color: var(--color-accent-2); color: var(--color-accent-2); }
+.marks i { display: grid; place-items: center; width: 24px; height: 24px; border: 1px solid var(--edge); border-radius: var(--radius-mark); background: var(--tint); }
+.marks .yes { border-color: var(--tone); background: var(--tone); color: var(--color-board-type); }
+.marks .no { border-color: var(--color-accent-2); background: var(--color-cotton); color: var(--color-accent-2); }
 .marks .fig { min-width: 3.5rem; margin-left: var(--space-xs); font-size: var(--text-sm); color: var(--color-muted); white-space: nowrap; }
 
 progress { display: block; width: 100%; height: 6px; border: 0; border-radius: 3px; overflow: hidden; appearance: none; -webkit-appearance: none; background: var(--color-paper-3); }
 progress::-webkit-progress-bar { background: var(--color-paper-3); }
-progress::-webkit-progress-value { background: var(--color-board); }
-progress::-moz-progress-bar { background: var(--color-board); }
+progress::-webkit-progress-value { background: var(--tone); }
+progress::-moz-progress-bar { background: var(--tone); }
 .runbar { display: grid; gap: var(--space-sm); }
 .runbar .split { flex-wrap: nowrap; }
 .runbar .fig { margin-left: var(--space-xs); white-space: nowrap; }
@@ -160,17 +175,18 @@ button.opt:hover { background: var(--color-paper-2); }
 button.opt:active { transform: translateY(1px); }
 button.opt:focus-visible { border-radius: var(--radius-stock); }
 button.opt:disabled { opacity: 0.6; cursor: not-allowed; background: var(--color-paper-3); box-shadow: none; }
-.opt .key { font-weight: 600; }
+.opt .key { font-weight: 600; color: var(--tone); }
 .opt svg { margin-top: var(--space-2xs); }
 .opt p { margin-top: var(--space-xs); color: var(--color-ink-2); }
 .opt b { font-weight: 600; }
 .opt .verdict { margin: 0 0 var(--space-2xs); font-size: var(--text-sm); font-weight: 600; color: var(--color-ink); }
-.opt.best { box-shadow: inset 0 0 0 1.5px var(--color-board), var(--cast-stock); }
-.opt.miss { box-shadow: inset 0 0 0 1.5px var(--color-accent-2), var(--cast-stock); }
+.opt.best { background: var(--color-right-tint); box-shadow: inset 0 0 0 1.5px var(--color-right), var(--cast-stock); }
+.opt.best > svg, .opt.best .verdict { color: var(--color-right); }
+.opt.miss { background: var(--color-wrong-tint); box-shadow: inset 0 0 0 1.5px var(--color-accent-2), var(--cast-stock); }
 .opt.miss > svg, .opt.miss .verdict { color: var(--color-accent-2); }
 .opt.rest { background: transparent; box-shadow: inset 0 0 0 1px var(--color-rule-2); }
 .follow { margin-top: var(--space-xl); padding-top: var(--space-lg); border-top: 1px solid var(--color-ink); }
-.follow .ask { margin-block: var(--space-xs) var(--space-lg); font-size: var(--text-lg); line-height: 1.4; }
+.follow .ask { max-width: none; margin-block: var(--space-md) var(--space-lg); padding: var(--space-md) var(--space-lg); border-radius: var(--radius-stock); background: var(--tint); font-size: var(--text-lg); line-height: 1.4; }
 .miss-note { margin-top: var(--space-md); color: var(--color-accent-2); font-weight: 500; }
 
 /* buyer call */
@@ -184,22 +200,22 @@ button.opt:disabled { opacity: 0.6; cursor: not-allowed; background: var(--color
 .inputs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-md); align-items: end; }
 .sums { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: var(--space-md); padding-block: var(--space-md); border-block: 1px solid var(--color-ink); }
 .sums dt { font-size: var(--text-sm); color: var(--color-muted); }
-.sums dd { font-size: var(--text-xl); line-height: 1.3; }
+.sums dd { color: var(--tone); font-size: var(--text-xl); line-height: 1.3; }
 .answer { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-sm); align-items: end; }
 .hint { min-height: 1lh; }
 
 /* mock */
-.clock { font-size: var(--text-clock); line-height: 1; letter-spacing: -0.04em; }
+.clock { color: var(--tone); font-size: var(--text-clock); line-height: 1; letter-spacing: -0.04em; }
 .clock.over { color: var(--color-accent-2); }
 .rounds { margin-top: var(--space-lg); border-top: 1px solid var(--color-rule); }
 .rounds li { display: flex; justify-content: space-between; padding-block: var(--space-xs); border-bottom: 1px solid var(--color-rule); font-size: var(--text-sm); color: var(--color-muted); }
-.rounds [aria-current] { color: var(--color-ink); font-weight: 600; }
+.rounds [aria-current] { color: var(--tone); font-weight: 600; }
 
 /* cue sheet */
 .cues { counter-reset: c; display: grid; gap: var(--space-sm); }
 .cues li { counter-increment: c; display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); }
-.cues li::before { content: counter(c); font-family: var(--font-outlier); font-size: var(--text-sm); line-height: 1.75; color: var(--color-muted); }
-.lines dt { margin-top: var(--space-lg); font-weight: 600; }
+.cues li::before { font-weight: 600; content: counter(c); font-family: var(--font-outlier); font-size: var(--text-sm); line-height: 1.75; color: var(--tone); }
+.lines dt { margin-top: var(--space-lg); font-weight: 600; color: var(--tone); }
 .lines dd { margin-top: var(--space-2xs); }
 .cover { margin-top: var(--space-md); }
 .cover div { display: flex; justify-content: space-between; gap: var(--space-md); padding-block: var(--space-sm); border-bottom: 1px solid var(--color-rule); }
@@ -226,14 +242,14 @@ button.opt:disabled { opacity: 0.6; cursor: not-allowed; background: var(--color
   .timer { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); }
   .timer > * + * { margin-top: 0; }
   .clock { --text-clock: 3rem; }
-  .times li { grid-template-columns: 3.5rem minmax(0, 1fr) auto; gap: var(--space-sm); }
+  .times li { grid-template-columns: 4.25rem minmax(0, 1fr) auto; gap: var(--space-sm); }
 }
 @media (max-width: 24rem) { :root { --gutter: 16px; } .sums dd { font-size: var(--text-lg); } }
 @media (pointer: coarse) { .btn, .seg button, .tabs button, .field input { min-height: 48px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.01ms !important; } .btn:active, button.opt:active { transform: none; } }
 </style>
 </head>
-<body>
+<body class="t1">
 <header class="wrap"><div class="bar"><div class="mark">GTM Flight School</div><nav id="tabs" class="tabs" aria-label="Sections"></nav><span class="xp fig" id="xp"></span></div></header>
 <main id="main" class="wrap"><div id="app"></div></main>
 <footer class="wrap"><div class="foot"><p>Independent interview practice. Cases, numbers and thresholds are illustrative and fictional. Scores track practice, never hiring odds. <span id="save"></span></p></div></footer>
@@ -792,7 +808,9 @@ let v=[0,1,2,3].map(j=>s['q'+(4*i+j)]),miss=v.filter(x=>x===-1).length
 return '<div class="marks" role="img" aria-label="'+count(i)+' of 4 correct'+(miss?', '+miss+' missed':'')+'">'+v.map(x=>x===1?'<i class="yes">'+ICON.yes+'</i>':x===-1?'<i class="no">'+ICON.no+'</i>':'<i></i>').join('')+'<span class="fig">'+count(i)+' of 4</span></div>'
 }
 function points(){return Q.filter((_,i)=>s['q'+i]===1).length*10+badges()*25}
-function paint(h){
+// Each view takes the hue of the skill it trains.
+function paint(h,tone=[1,1,2,6,4][page]){
+document.body.className='t'+tone
 // Redrawing replaces the control that was pressed, so put keyboard focus back where it belongs.
 let el=document.activeElement,f=el&&el.getAttribute('onclick'),zone=el&&el.closest('.seg')?'.seg':el&&el.closest('#tabs')?'#tabs':''
 $('tabs').innerHTML=names.map((n,i)=>'<button type="button" onclick="show('+i+')"'+(page===i?' aria-current="page"':'')+'>'+n+'</button>').join('')
@@ -813,21 +831,21 @@ const plans=[
 ]
 // The sheet on the plan always shows the exact thing its button opens.
 function nextSheet(route,total){
-if(route===2)return ['Before you walk in','Your cue sheet','The first question to ask when the interviewer gives you a case.',opener,btn('Review progress','show(4)','pri')]
-if(route!==1&&total===24)return ['Next up','Sales lab','All 24 drills are correct. A fleet owner has picked up the phone.','“'+calls[0][0][1]+'”',btn('Start a buyer call','show(2)','pri')]
+if(route===2)return [4,'Before you walk in','Your cue sheet','The first question to ask when the interviewer gives you a case.',opener,btn('Review progress','show(4)','pri')]
+if(route!==1&&total===24)return [2,'Next up','Sales lab','All 24 drills are correct. A fleet owner has picked up the phone.','“'+calls[0][0][1]+'”',btn('Start a buyer call','show(2)','pri')]
 let j=route===1?0:Q.findIndex((_,i)=>s['q'+i]!==1),q=Q[j]
-return [titles[Math.floor(j/4)],'Drill '+(j+1)+' of 24','<b>'+q[0]+'.</b> '+q[1],q[2],route===1?btn('Start six drills','start(-2)','pri'):btn(total?'Continue training':'Start training','start(-1)','pri')]
+return [Math.floor(j/4)+1,titles[Math.floor(j/4)],'Drill '+(j+1)+' of 24','<b>'+q[0]+'.</b> '+q[1],q[2],route===1?btn('Start six drills','start(-2)','pri'):btn(total?'Continue training':'Start training','start(-1)','pri')]
 }
 function home(){
-let route=s.route||0,total=Q.filter((_,i)=>s['q'+i]===1).length,b=badges(),[a,c,sit,ask,cta]=nextSheet(route,total)
+let route=s.route||0,total=Q.filter((_,i)=>s['q'+i]===1).length,b=badges(),[tone,a,c,sit,ask,cta]=nextSheet(route,total)
 paint('<h1>From first pitch to repeat sales</h1><p class="lede">Go-to-market interview practice for senior product managers. Find buyers, win a pilot and defend your launch under pressure.</p><div class="two"><div><section class="sheet" aria-label="Next exercise"><div class="where"><span>'+a+'</span><span>'+c+'</span></div><p class="situation">'+sit+'</p><h2 class="ask">'+ask+'</h2><div class="actions">'+cta+'</div></section><section class="stack tally"><h2>'+total+' of 24 drills correct</h2><progress max="24" value="'+total+'" aria-label="Drills correct"></progress><p>'+b+' practice '+(b===1?'badge':'badges')+'. Earn 10 XP per correct drill and 25 per completed call, model challenge or self-assessed simulation.</p></section></div><section><h2>Choose a practice plan</h2><p class="quiet" style="margin-block:var(--space-2xs) var(--space-md)">Self-paced. Pick the time you have.</p>'
 +seg('Practice plan',[['Full course',120],['Express',30],['Final review',10]].map(([t,m],i)=>[t,m,'s.route='+i+';home()',i===route]))
-+'<ol class="times">'+plans[route].map(([n,t,h,d])=>'<li><span class="fig">'+t+' min</span><div><h3>'+h+'</h3><p>'+d+'</p></div>'+btn('Open',n===3?'mode='+(t==='15'?1:t==='12'?2:0)+';phase=0;show(3)':n===1&&route===1?'start(-2)':'show('+n+')','',h)+'</li>').join('')+'</ol></section></div>'
-+'<div class="band">'+progressBox()+'</div>')
++'<ol class="times">'+plans[route].map(([n,t,h,d])=>'<li class="t'+[1,1,2,6,4][n]+'"><span class="fig">'+t+' min</span><div><h3>'+h+'</h3><p>'+d+'</p></div>'+btn('Open',n===3?'mode='+(t==='15'?1:t==='12'?2:0)+';phase=0;show(3)':n===1&&route===1?'start(-2)':'show('+n+')','',h)+'</li>').join('')+'</ol></section></div>'
++'<div class="band">'+progressBox()+'</div>',tone)
 }
 function drills(){
 paint('<h1>Decision drills</h1><p class="lede">Give your answer aloud before opening the choices. After you choose, tackle the follow-up. Use Review to revisit missed or flagged drills.</p><ol class="ledger">'
-+titles.map((t,i)=>'<li><div><h2>'+t+'</h2><p>'+desc[i]+'</p></div>'+marks(i)+btn('Start level','start('+i+')','',t)+'</li>').join('')+'</ol>')
++titles.map((t,i)=>'<li class="t'+(i+1)+'"><div><h2>'+t+'</h2><p>'+desc[i]+'</p></div>'+marks(i)+btn('Start level','start('+i+')','',t)+'</li>').join('')+'</ol>')
 }
 function start(i){clearInterval(timer);timer=0;page=1;queue=Q.map((_,j)=>j).filter(j=>i===-4?s['flag'+j]:i===-3?s['q'+j]===-1:i===-2?j%4===0:i===-1?s['q'+j]!==1:Math.floor(j/4)===i);idx=0;question()}
 function progressBox(){
@@ -873,7 +891,7 @@ paint(`<div class="runbar"><div class="split"><p><b>${titles[i]}</b> <span class
 <div class="stack"><div id="openChoices" class="stack"><p>Take 45 seconds. Say what you would do and which fact matters most.</p>${btn('Show three options','revealChoices()','pri')}</div>
 <ol id="options" class="opts" hidden>${a.map((x,k)=>'<li data-a="'+x+'"><button type="button" class="opt" onclick="answer('+x+')"><span class="key">'+'ABC'[k]+'</span><span>'+q[3][x-1][0]+'</span></button></li>').join('')}</ol>
 <div class="folds">${fold('Jot down your reasoning',notes('idea'+j,'My decision and the evidence'))}${fold('Review the concept','<p>'+lessons[i]+'</p>')}</div>
-<div id="feedback"></div></div></div>`)
+<div id="feedback"></div></div></div>`,i+1)
 }
 function revealChoices(){$('options').hidden=false;$('openChoices').hidden=true;$('options').querySelector('button').focus({preventScroll:true})}
 function answer(x){
@@ -895,7 +913,7 @@ const goals=['You sell navigation software to taxi fleets. The fleet owner pays 
 function lab(){
 let next=s.passc0?1:0
 paint('<h1>Sales lab</h1><p class="lede">Read the buyer’s objection aloud, then give your reply before comparing the options. If your reply misses the buyer’s concern, try again.</p><div class="two even">'
-+['Sell navigation to a fleet','Sell payment matching to a finance team'].map((x,i)=>'<section class="sheet"><div class="where"><span>'+calls[i][0][0]+'</span><span>'+(s['passc'+i]?'Call complete':'4 turns')+'</span></div><h2>'+x+'</h2><p class="situation" style="margin-top:var(--space-sm)">'+goals[i]+'</p><div class="actions">'+btn('Start call','buyer='+i+';turn=errors=0;call()',i===next?'pri':'',x)+'</div></section>').join('')+'</div>'+model());calc()
++['Sell navigation to a fleet','Sell payment matching to a finance team'].map((x,i)=>'<section class="sheet t'+(i+2)+'"><div class="where"><span>'+calls[i][0][0]+'</span><span>'+(s['passc'+i]?'Call complete':'4 turns')+'</span></div><h2>'+x+'</h2><p class="situation" style="margin-top:var(--space-sm)">'+goals[i]+'</p><div class="actions">'+btn('Start call','buyer='+i+';turn=errors=0;call()',i===next?'pri':'',x)+'</div></section>').join('')+'</div>'+model());calc()
 }
 function call(){
 if(turn===4){s['passc'+buyer]=1;return paint('<h1>Decision meeting proposed</h1><p class="lede">You asked for a decision meeting. Confirm the date and who can approve payment.</p><p style="margin-top:var(--space-sm)">Retries required: '+errors+'</p><div class="actions" style="margin-top:var(--space-lg)">'+go('Next exercise',2,'pri')+'</div>')}
@@ -903,12 +921,12 @@ let a=calls[buyer][turn]
 paint('<div class="runbar"><div class="split"><p><b>Call with the '+a[0].toLowerCase()+'</b> <span class="fig small quiet">'+(turn+1)+' of 4</span></p>'+go('Leave call',2)+'</div><progress max="4" value="'+turn+'" aria-label="Turns finished"></progress></div><div class="two work"><section class="sheet pin" aria-label="The buyer"><p class="situation">'+goals[buyer]+'</p><h1 class="ask now">“'+a[1]+'”</h1></section><div class="stack">'
 +notes('call'+buyer+turn,'Your spoken response or notes')
 +'<div class="folds">'+fold('Compare two replies','<div class="opts">'+(Math.random()<.5?[2,3]:[3,2]).map((x,k)=>'<button type="button" class="opt" onclick="reply('+x+',this)"><span class="key">'+'AB'[k]+'</span><span>'+a[x]+'</span></button>').join('')+'</div><div id="ob" aria-live="polite"></div>')
-+(turn?fold('The call so far','<ol class="thread">'+calls[buyer].slice(0,turn).map(t=>'<li><span class="who">'+t[0]+'</span><p>'+t[1]+'</p></li><li class="you"><span class="who">You</span><p>'+t[2]+'</p></li>').join('')+'</ol>'):'')+'</div></div></div>')
++(turn?fold('The call so far','<ol class="thread">'+calls[buyer].slice(0,turn).map(t=>'<li><span class="who">'+t[0]+'</span><p>'+t[1]+'</p></li><li class="you"><span class="who">You</span><p>'+t[2]+'</p></li>').join('')+'</ol>'):'')+'</div></div></div>',buyer+2)
 }
 function reply(x,b){if(x===2){turn++;call()}else{errors++;b.disabled=true;$('ob').innerHTML='<p class="miss-note">'+calls[buyer][turn][4]+' Try again.</p>'}}
 function notes(k,p){return '<label class="field">'+p+'<textarea name="'+k+'" oninput="s[\''+k+'\']=this.value;persist()">'+(s[k]||'').replaceAll('&','&amp;').replaceAll('<','&lt;')+'</textarea></label>'}
 function model(){
-return '<div class="two even band"><section class="stack"><h2>Can direct sales recover acquisition costs in four months?</h2><p>You sell reconciliation software to online stores. Each paying store counts as one account. Through an agency, each paying account costs ₹4,000 to acquire and contributes ₹1,000 per month after variable costs. That gives a four-month payback. Assume every store pays for all four months.</p><p>With a direct sales budget of ₹60,000, a monthly fee of ₹2,000 per account and monthly variable costs of ₹800 per account, how many paying accounts must you acquire to recover your spend within four months?</p><div class="answer"><label class="field">Minimum paying accounts using the original figures<input id="guess" name="guess" type="number" inputmode="numeric" min="0"></label>'+btn('Check answer','check()')+'</div><p id="msg" class="hint" role="status"></p></section><section class="stack"><h3>Use the calculator to explore different scenarios</h3><div class="inputs">'
+return '<div class="two even band t5"><section class="stack"><h2>Can direct sales recover acquisition costs in four months?</h2><p>You sell reconciliation software to online stores. Each paying store counts as one account. Through an agency, each paying account costs ₹4,000 to acquire and contributes ₹1,000 per month after variable costs. That gives a four-month payback. Assume every store pays for all four months.</p><p>With a direct sales budget of ₹60,000, a monthly fee of ₹2,000 per account and monthly variable costs of ₹800 per account, how many paying accounts must you acquire to recover your spend within four months?</p><div class="answer"><label class="field">Minimum paying accounts using the original figures<input id="guess" name="guess" type="number" inputmode="numeric" min="0"></label>'+btn('Check answer','check()')+'</div><p id="msg" class="hint" role="status"></p></section><section class="stack"><h3>Use the calculator to explore different scenarios</h3><div class="inputs">'
 +['Acquisition spend ₹','New paying accounts','Monthly fee ₹','Variable cost per month ₹'].map((x,i)=>'<label class="field">'+x+'<input type="number" inputmode="numeric" min="0" id="f'+i+'" name="f'+i+'" value="'+[60000,10,2000,800][i]+'" oninput="calc()"></label>').join('')+'</div><div id="result" aria-live="polite"></div></section></div>'
 }
 const inr=n=>(n<0?'-':'')+'₹'+Math.abs(Math.round(n)).toLocaleString('en-IN')
@@ -934,7 +952,7 @@ function review(){
 let flags=Q.filter((_,i)=>s['flag'+i]).length,missed=Q.filter((_,i)=>s['q'+i]===-1).length
 paint('<h1>Review</h1><p class="lede">First try: '+Q.filter((_,i)=>s['first'+i]).length+' correct of '+Q.filter((_,i)=>s['first'+i]!==undefined).length+' attempted.</p><div class="actions" style="margin-top:var(--space-lg)">'
 +(missed?btn('Retry missed drills ('+missed+')','start(-3)','pri'):go('More drills',1,'pri'))+(flags?btn('Retry flagged drills ('+flags+')','start(-4)'):'')+'</div>'+(flags?'<p class="small quiet" style="margin-top:var(--space-sm)">Clear the practice checkbox after answering a drill to remove it from this list.</p>':'')
-+'<div class="two"><div><section><h2>Scorecard</h2><ol class="ledger" style="margin-top:var(--space-md)">'+titles.map((t,i)=>'<li><h3>'+t+'</h3>'+marks(i)+btn('Replay','start('+i+')','',t)+'</li>').join('')+'</ol></section>'
++'<div class="two"><div><section><h2>Scorecard</h2><ol class="ledger" style="margin-top:var(--space-md)">'+titles.map((t,i)=>'<li class="t'+(i+1)+'"><h3>'+t+'</h3>'+marks(i)+btn('Replay','start('+i+')','',t)+'</li>').join('')+'</ol></section>'
 +'<section style="margin-top:var(--space-2xl)"><h2>Self-assessed coverage</h2><dl class="cover">'+labels.map(([l],i)=>'<div><dt>'+l+'</dt><dd class="fig">'+score(i).join(' of ')+'</dd></div>').join('')+'</dl><p class="quiet" style="margin-block:var(--space-md)">Unchecked criteria are your next rehearsal targets. Reopen the matching mock to see your notes.</p>'+go('Practise again',3)+'</section></div>'
 +'<section class="sheet"><h2>Last five minutes</h2><dl class="lines"><dt>Open</dt><dd>'+opener+'</dd></dl><ol class="cues" style="margin-top:var(--space-lg)">'+['Who had this problem last week? How did they handle it?','Who uses the product, who approves the purchase and who could block it? What would make them switch?','Am I recruiting ten users, ten trial businesses or ten paying accounts? Where can I reach them? How many people do I need to contact?','What price will I actually quote? What does it cost to serve one paying account?','When does the user first see a benefit? Who returns without my help?','What would stop the launch? Who decides and when?'].map(t=>'<li><span>'+t+'</span></li>').join('')+'</ol><dl class="lines"><dt>If you freeze</dt><dd>“Let me walk through the last time someone had this problem.”</dd><dt>Close</dt><dd>“I’d start with ___ through ___ because ___. I’d expand if ___ and pause if ___.”</dd></dl><div style="margin-top:var(--space-lg)">'+notes('last','One mistake to avoid and one decision to defend')+'</div></section></div><div class="band">'+progressBox()+'</div>')
 }
