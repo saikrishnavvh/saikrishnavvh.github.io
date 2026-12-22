@@ -1,0 +1,629 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>GTM Flight School • SPM</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f9;color:#172549;font:16px/1.53 system-ui,sans-serif}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header,main{max-width:1050px;margin:auto;padding:22px}header{font-weight:800}button,input,textarea,select{font:inherit;color:inherit}button,select{border:1px solid #d8dfed;border-radius:11px;background:white;padding:10px 15px;font-weight:650;cursor:pointer}button:hover{border-color:#345eee;color:#294ed8;transform:translateY(-1px)}button:disabled{cursor:default;transform:none}nav button{border:none;background:none;font-size:14px;padding:9px}strong,b{font-weight:720}small,.tag{font-size:12px;letter-spacing:1.3px;text-transform:uppercase;font-weight:750;color:#4560aa}h1,h2,h3,p{margin:0 0 14px}h1{font-size:clamp(33px,5vw,52px);line-height:1.09;letter-spacing:-2px}h2{letter-spacing:-.7px;line-height:1.25}section,article,details{background:white;border:1px solid #dfe4ef;border-radius:18px;padding:23px;margin-bottom:14px}.hero{background:linear-gradient(115deg,#101d46,#193ea7);color:white;position:relative;overflow:hidden;padding:34px;border:none}.hero>div{position:relative;max-width:66%}.hero small{color:#a1edff;display:block;margin-bottom:15px}.hero svg{position:absolute;right:0;top:0;height:100%;width:36%}.hero button{background:#baf5c8;border:none;color:#12284d}.pri,nav .active,.pri:hover{background:#244edd;color:white;border-color:#244edd}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.grid article{margin:0;display:flex;flex-direction:column}article p,.muted,footer{color:#576681}article .row{margin-top:auto}progress{width:100%;accent-color:#2e61ed;height:10px}main{padding-top:4px}.tag{background:#e9efff;border-radius:8px;padding:6px 9px}.good,.note,.bad{padding:16px;border-radius:12px;margin:12px 0;background:#dcf7e8;color:#135640}.bad{background:#ffeddf;color:#8a3d14}.note{background:#eef3ff;color:#273d79}.choice{display:block;width:100%;text-align:left;margin:10px 0;padding:16px;font-weight:540}.choice b{margin-right:14px}textarea,input[type=number]{display:block;width:100%;padding:12px;border:1px solid #cad4e7;border-radius:10px;margin:8px 0 14px}textarea{min-height:110px;resize:vertical}input[type=checkbox]{accent-color:#2453dc;width:19px;height:19px;vertical-align:middle;margin-right:9px}label{display:block;padding:6px 0}summary{font-weight:bold;cursor:pointer}details p{margin:14px 0 0}footer{font-size:13px;margin:30px 0}#clock{font:700 26px monospace}a{color:#2249ca}button:focus-visible{outline:3px solid orange} @media(max-width:690px){.grid{grid-template-columns:1fr}.hero svg{opacity:.15;width:70%}.hero>div{max-width:none}.hero,section,article,details{padding:18px}header,main{padding:14px}nav{gap:1px}nav button{font-size:13px;padding:7px}header{gap:6px}}
+.scene{max-width:840px;margin:auto}.brief{background:#f2f6ff;border-left:4px solid #4568d4;border-radius:4px 12px 12px 4px;padding:18px 20px;margin:18px 0}.brief p,.good p,.bad p,.brief h3{margin:7px 0 0}.brief details{margin:12px 0}.scene details{padding:13px 16px;border-radius:12px}.tip{margin:18px 0 0}.backup{margin-top:16px}.backup h3{margin:0}.backup p{margin-top:9px}#notice:not(:empty){margin-top:12px;font-weight:600}.scene h2{font-size:clamp(21px,3vw,26px)}.scene p{line-height:1.6}.scene progress{margin-top:12px}#feedback{scroll-margin-top:15px}.choice:disabled{opacity:1;transform:none}.choice:disabled:hover{color:inherit;border-color:inherit}textarea{font-size:16px}.brief summary{font-weight:600}details{overflow-wrap:anywhere}.row>*{max-width:100%}#xp{white-space:nowrap}
+</style>
+<header><div><span style="color:#2452db;font-size:24px">✈</span> GTM Flight School</div><nav id="tabs"></nav><span class=tag id=xp></span></header><main><div id=app></div><footer>Independent interview practice. Cases, numbers and thresholds are illustrative and fictional. Scores track practice, never hiring odds. <span id=save></span></footer></main>
+<script>
+const $=id=>document.getElementById(id),key='flight.school.v1';let s={},local=true;try{s=JSON.parse(localStorage.getItem(key)||'{}')}catch{local=false}
+function persist(){try{localStorage.setItem(key,JSON.stringify(s));local=true}catch{local=false}$('save').textContent=local?'Progress and notes saved in this browser.':'Session only • keep this tab open.';$('xp').textContent=points()+' XP';if($('state'))$('state').textContent=local?'Saved on this browser':'Session only · export before leaving'}
+const names=['Flight plan','Drills','Sales lab','Mock','Review'],titles=['Recruit your first ten users','Win the buyer','Choose a sales channel','Price for value','Check the economics','Decide when to launch'],desc=['Find a recurring problem and recruit people who face it.','Estimate the cost of the problem, explain the benefit and propose a pilot.','Compare in-product offers, agency referrals and direct sales.','Test willingness to pay and negotiate without giving away margin.','Calculate acquisition cost, contribution and payback.','Decide whether to launch or pause under pressure.']
+const Q=[
+ [
+  "Taxi navigation",
+  "You have one week to test a navigation app. A depot manager can introduce you to any ten drivers. You want to see whether they choose to use the app again when they need directions.",
+  "Which ten drivers would give you the clearest early signal?",
+  [
+   [
+    "New hires scheduled for several trips to unfamiliar hotels this week",
+    "They face the problem repeatedly. I’d check dispatch logs first, then measure reuse on the next unfamiliar trip among drivers who had one."
+   ],
+   [
+    "The ten highest-mileage drivers on a fixed airport shuttle route",
+    "Mileage gives you time on the road, but repeated trips on a familiar route may create little need for directions."
+   ],
+   [
+    "Ten visiting drivers who each have one unfamiliar pickup before leaving town",
+    "Their first trip can reveal navigation problems. They leave before you can observe a second choice."
+   ]
+  ],
+  "The manager says experienced drivers make most calls. Would you switch?",
+  "I’d check calls per unfamiliar trip and listen to a sample. If experienced drivers repeatedly need entrance directions, I’d recruit them regardless of tenure."
+ ],
+ [
+  "Taxi navigation",
+  "You think new taxi drivers will use an app to find hotel entrances because they often call dispatch for help. You review 50 recorded calls before building the app.",
+  "Which finding most directly challenges your explanation for the calls?",
+  [
+   [
+    "Most callers were already at the right entrance and needed a guest’s room number.",
+    "Directions would leave the main task unsolved. I’d investigate what drivers need to complete a pickup before building route guidance."
+   ],
+   [
+    "Most callers had tried a consumer navigation app earlier in the trip.",
+    "An existing app could still lead to the wrong gate. I’d check where its guidance ended."
+   ],
+   [
+    "A few hotels accounted for most of the calls about entrances.",
+    "That narrows the coverage needed for a first test. It could make a small pilot cheaper."
+   ]
+  ],
+  "Only three hotels cause problems. Do you still need an app?",
+  "I’d first send drivers a verified entrance photo and landmark. If that solves the problem, I’d test whether the fleet needs anything beyond those directions."
+ ],
+ [
+  "Payment gateway",
+  "Online stores must verify their business, invite a developer and run a test payment before going live. You suspect store owners lose time handing setup to outside agencies.",
+  "Which group would you study first to isolate that handover?",
+  [
+   [
+    "Verified stores with an agency and a launch date, including both fast and slow handovers",
+    "I’d compare the time from verification to invitation, acceptance and first test. Including fast handovers gives me a useful comparison."
+   ],
+   [
+    "Verified stores that completed a test payment but received no live payment within a week",
+    "These stores crossed the handover already. A delayed first sale could reflect demand or launch timing."
+   ],
+   [
+    "Stores that registered last month and have yet to receive a payment, regardless of verification",
+    "That group includes stores still waiting for verification. It mixes several reasons for delay."
+   ]
+  ],
+  "Invites are accepted in an hour, but the first test takes a week. What changes?",
+  "I’d observe an agency attempting a test and inspect errors and work queues. Faster invitation reminders are unlikely to shorten that week."
+ ],
+ [
+  "Pilot recruitment",
+  "You want ten online stores to try a tool that matches payments to bank deposits. You have one week and no ad budget. Bookkeepers can introduce you to 40 stores that reconcile manually. In earlier trials, half of introductions led to calls and half of calls led to a start.",
+  "Which plan gives you a credible path to ten starts and lets you observe setup?",
+  [
+   [
+    "Request all 40 introductions, run discovery calls and book observed setup sessions.",
+    "At the earlier rates, 40 introductions produce 20 calls and ten starts on average. I’d track each stage daily and line up a reserve list."
+   ],
+   [
+    "Request 20 introductions and spend the remaining time on longer discovery calls.",
+    "At the same rates that gives five starts. Longer calls would need to double the conversion from calls to starts."
+   ],
+   [
+    "Invite ten stores recommended by bookkeepers and reserve an hour for each.",
+    "The recommendations may improve conversion, but this plan depends on every store starting."
+   ]
+  ],
+  "Only a quarter of introductions lead to calls. What would you do today?",
+  "At the same close rate I now expect five starts. I’d ask the bookkeepers to join the introduction, check reasons for declines and seek 40 more introductions if the rate holds."
+ ],
+ [
+  "Finance discovery",
+  "You sell software that matches online orders to bank deposits. A finance lead says, “Our team spends too long reconciling payments.” You have five minutes left and don’t yet know where the time goes.",
+  "Which question gives you the best basis for deciding what to build?",
+  [
+   [
+    "“Could you walk me through the last deposit that didn’t match, including who got involved and how long it took?”",
+    "A specific incident reveals the steps, people and effort involved. I’d then ask how often similar cases occur."
+   ],
+   [
+    "“How much time would you expect an automatic matching tool to save each month?”",
+    "That asks the buyer to estimate the impact of a solution before you understand the work."
+   ],
+   [
+    "“Who approves software purchases, and when does your budget cycle start?”",
+    "Buying authority matters later. It won’t tell you which part of reconciliation consumes time."
+   ]
+  ],
+  "The last incident took six hours. Is that enough to prioritise it?",
+  "I’d ask how many such incidents occurred last month and whether the last one was typical. One outlier can distort the business case."
+ ],
+ [
+  "Finance pilot",
+  "An analyst wants fewer manual checks. The chief financial officer (CFO) will approve a pilot only if it shows the team can close the books sooner without introducing errors.",
+  "Which pilot result would you lead with in the CFO meeting?",
+  [
+   [
+    "The team finished a day earlier on comparable records, with the same number of verified errors.",
+    "This addresses both conditions. I’d show how we verified the records, how many we tested and whether the result holds on a second close."
+   ],
+   [
+    "Analysts reviewed 40% fewer transactions manually and rated the tool highly.",
+    "Fewer reviews can save effort, but the final close might still be delayed by another step. Accuracy also remains untested."
+   ],
+   [
+    "The tool matched 95% of transactions automatically and processed twice as many per minute.",
+    "Fast matching says little about incorrect matches or the time it takes the whole team to finish."
+   ]
+  ],
+  "There were zero errors in 20 records. Would you approve expansion?",
+  "I’d test a larger, representative set that includes partial refunds and split settlements. Twenty easy matches offer little evidence about rare failures."
+ ],
+ [
+  "Converting a trial",
+  "A finance manager likes your demo. She can run a trial, but the controller approves purchases. The controller wants evidence that the tool saves time without adding errors.",
+  "What commitment would most improve the chances of a purchase decision?",
+  [
+   [
+    "Schedule a test on last month’s records and a review with the controller against agreed time and accuracy targets.",
+    "We know who can decide, what evidence they require and when they’ll see it. I’d also confirm the price range before investing in the trial."
+   ],
+   [
+    "Give the analysts a month of access and ask the manager to report weekly usage.",
+    "Usage reveals interest. The controller still lacks a comparison of time and errors."
+   ],
+   [
+    "Ask the manager to collect written endorsements from every analyst after the demo.",
+    "Endorsements can help build internal support, but they do not test the controller’s purchase conditions."
+   ]
+  ],
+  "The controller is unavailable for a month. Would you still start?",
+  "I’d ask for written criteria, a named delegate and a review date. Without those, I’d limit the effort to a small sample."
+ ],
+ [
+  "Handling objections",
+  "You sell navigation software to taxi fleets. A fleet owner says, “Our drivers know the city.” You suspect they still struggle to locate some entrances, but you have no data from this fleet.",
+  "How would you respond before proposing a pilot?",
+  [
+   [
+    "“On the last shift, which trips led to calls for directions, if any? Could we look at those together?”",
+    "This tests whether a costly problem exists and leaves room for the owner to say it doesn’t."
+   ],
+   [
+    "“Could we offer free access to your newest drivers and measure how often they open the app?”",
+    "A free trial can attract curiosity. You still need to establish which trips need help and what improvement matters."
+   ],
+   [
+    "“Would your dispatchers be open to a demo of our hotel entrance feature?”",
+    "A demo could help after you establish the problem. It assumes hotel entrances matter to this fleet."
+   ]
+  ],
+  "The dispatcher reports just one call in 500 trips. What next?",
+  "I’d check whether drivers use another workaround or absorb costly delays. If the issue is rare and inexpensive, I’d move to another fleet."
+ ],
+ [
+  "In-product distribution",
+  "Your payment dashboard can flag unmatched transactions after a merchant exports a settlement report. You want to know whether offering this feature at export makes more merchants use it twice within 30 days.",
+  "Which experiment would best measure the effect of the offer?",
+  [
+   [
+    "Randomly show the offer to half of eligible merchant accounts. Keep the feature available to both groups and compare repeat use.",
+    "I’d divide accounts using the feature twice by all eligible accounts in each group. Randomising by account keeps colleagues in the same group."
+   ],
+   [
+    "Compare merchants who click the offer with merchants who see it and ignore it.",
+    "People who click may already have a greater need. That difference can explain higher repeat use."
+   ],
+   [
+    "Show everyone the offer and compare repeat use with the previous month.",
+    "Month-end workload or a seasonal peak could explain the change. A simultaneous comparison reduces that risk."
+   ]
+  ],
+  "Clicks double but repeat use is flat. Would you expand?",
+  "I’d check whether merchants reach a useful result after clicking and how often they export reports. A 30-day window may miss a second monthly close."
+ ],
+ [
+  "Enterprise sales",
+  "A large retailer wants your payment gateway. Developers completed a test payment, but security needs a data review and procurement needs commercial terms. The contract can cover the cost of a sales engineer.",
+  "What would you do to move the deal forward?",
+  [
+   [
+    "Agree on a review plan with the retailer, assigning a technical lead to security and a sales lead to procurement.",
+    "The remaining work is approval. I’d get each reviewer’s evidence requirements and a date for a decision."
+   ],
+   [
+    "Extend the developer trial by a month and give engineers access to more payment methods.",
+    "Additional functionality helps only if the technical trial is holding up the purchase."
+   ],
+   [
+    "Offer a discount for signing before the quarter ends and send the revised proposal to procurement.",
+    "The lower price doesn’t address the security review, and the buyer hasn’t identified price as the obstacle."
+   ]
+  ],
+  "Security wants a feature that will take a quarter to build. What do you say?",
+  "I’d clarify the risk they need to address and look for an acceptable existing control. If none works, I’d assess demand from other accounts before promising delivery."
+ ],
+ [
+  "Agency partnerships",
+  "Five web agencies build stores for most merchants you want to reach. Your sales team already contacts some of those merchants. You want to know whether agency referrals bring in additional stores that keep processing payments.",
+  "How would you design a small pilot?",
+  [
+   [
+    "Randomly offer agency help to eligible stores within two agencies and compare day-30 activity with stores receiving usual outreach.",
+    "I’d keep direct outreach consistent and compare the share of all assigned stores still processing payments. Then I’d deduct partner fees from the additional contribution."
+   ],
+   [
+    "Pay two agencies for every referred store that is still processing payments on day 30.",
+    "This rewards sustained activity, but some of these stores might have joined through direct sales anyway."
+   ],
+   [
+    "Give one agency exclusive access and compare its referred stores with the previous quarter’s direct sales leads.",
+    "The groups may differ in readiness, timing and size. The source of any difference would be unclear."
+   ]
+  ],
+  "An agency refuses to split its clients into groups. How else could you test?",
+  "I’d phase the launch across comparable agencies and compare changes over the same weeks. With only five agencies I’d treat the estimate as provisional."
+ ],
+ [
+  "Channel performance",
+  "You spend ₹30,000 on each of two channels for your accounting software. After 90 days, 10 of A’s 100 sign-ups and 15 of B’s 50 sign-ups are paying businesses. Each paying business contributes the same amount per month.",
+  "Which channel had the lower acquisition cost per business still paying on day 90?",
+  [
+   [
+    "B, at ₹2,000 per retained business",
+    "₹30,000 divided by 15 gives ₹2,000 for B. A costs ₹3,000 per retained business. I’d test whether B can maintain that performance at higher spend."
+   ],
+   [
+    "A, at ₹300 per retained business",
+    "₹300 is the cost per sign-up for A. Only ten of those 100 businesses are still paying."
+   ],
+   [
+    "B, at ₹600 per retained business",
+    "₹600 is the cost per sign-up for B. To calculate cost per retained business, divide the spend by the 15 remaining businesses."
+   ]
+  ],
+  "What if each retained business from A generates twice as much monthly contribution?",
+  "A would generate 20 units of monthly contribution versus B’s 15 for the same initial spend. I’d compare how long each group stays before reallocating budget."
+ ],
+ [
+  "Invoice pricing",
+  "You sell software that processes supplier invoices. Each invoice saves the finance team five minutes. Businesses want to pay less in quiet months and set a firm upper limit on what they pay for the software in busy months.",
+  "Which pricing model meets both requirements?",
+  [
+   [
+    "A fee per invoice with a maximum monthly charge",
+    "At ₹2 per invoice with a ₹5,000 monthly cap, a business pays ₹1,000 for 500 invoices and ₹5,000 for 3,000. I’d check margins at the highest expected volume."
+   ],
+   [
+    "A fixed monthly fee for unlimited invoices",
+    "A flat fee is predictable, but a business pays just as much in a quiet month."
+   ],
+   [
+    "A lower fee per invoice above a volume threshold, with no monthly cap",
+    "Volume discounts reduce the rate. The total bill can still rise without limit."
+   ]
+  ],
+  "Each invoice costs you ₹0.50 to process. What happens at 12,000 invoices under the example plan?",
+  "The business pays ₹5,000 and processing costs ₹6,000. I’d lose ₹1,000 before fixed costs. I’d test a separate high-volume plan with a clearly agreed limit."
+ ],
+ [
+  "Willingness to pay",
+  "You want to charge online stores ₹2,000 a month for a reconciliation tool after a free trial. You need evidence that finance heads will approve this exact price.",
+  "Which result gives you the strongest evidence?",
+  [
+   [
+    "Five finance heads approve the full fee and their stores pay the first ₹2,000 invoice.",
+    "A real payment tests both perceived value and approval authority. I’d still measure how many renew and how representative the five stores are."
+   ],
+   [
+    "Twenty finance heads select ₹2,000 as acceptable in a pricing survey.",
+    "A survey can narrow the range to test. Respondents haven’t had to spend from a budget."
+   ],
+   [
+    "Ten stores prepay for a year at an introductory rate of ₹1,000 a month.",
+    "This establishes willingness to pay at half the proposed price under different terms."
+   ]
+  ],
+  "All five paying stores had a dedicated onboarding specialist. What could that mean?",
+  "They may be buying a service bundle. I’d include the specialist’s cost and test the same price with the support level we can sustain."
+ ],
+ [
+  "Negotiating a contract",
+  "A retailer wants your reconciliation software for three subsidiaries. You quoted ₹10,000 a month. The buyer asks for 30% off without saying why. You can adjust scope or payment terms.",
+  "What would you say before revising the quote?",
+  [
+   [
+    "“Is ₹7,000 a firm spending limit, or are you unsure the savings across all three subsidiaries justify ₹10,000?”",
+    "I’d first learn which constraint matters. A spending limit may call for narrower scope. Doubts about value call for evidence from a trial."
+   ],
+   [
+    "“Would a ₹7,000 monthly rate work if you paid for the full year today?”",
+    "Annual prepayment could be valuable, but you’ve conceded 30% before finding out whether timing or price matters."
+   ],
+   [
+    "“Could we start with two subsidiaries at ₹7,000 and add the third at renewal?”",
+    "A smaller scope might work if the budget is fixed. You still don’t know whether all three subsidiaries must launch together."
+   ]
+  ],
+  "The buyer has a hard ₹7,000 cap and requires all three. Monthly service costs are ₹7,500. What now?",
+  "I’d look for a lower-cost service model the buyer accepts. If none is viable, I’d decline those terms because they lose ₹500 each month before fixed costs."
+ ],
+ [
+  "Value of time saved",
+  "Your tool frees up 40 analyst hours per month at an estimated labour cost of ₹500 per hour. The retailer has salaried staff. Payroll, overtime and headcount have stayed the same.",
+  "What can you credibly tell the finance head?",
+  [
+   [
+    "The team has freed up time valued at ₹20,000 per month. The financial return depends on how it uses those hours.",
+    "40 × ₹500 gives ₹20,000 of staff capacity. I’d ask whether that time removes a backlog, prevents overtime or avoids an extra hire."
+   ],
+   [
+    "The retailer can record ₹20,000 less in payroll expenses next month.",
+    "The team’s workload fell, but the payroll bill stayed the same."
+   ],
+   [
+    "A ₹10,000 fee guarantees the retailer a net cash saving of ₹10,000 each month.",
+    "That calculation assumes every hour saved becomes cash and ignores the cost of adopting the tool."
+   ]
+  ],
+  "Half of those hours replace paid overtime at ₹750 per hour. What can you now claim?",
+  "If the business actually stops paying for 20 overtime hours, gross cash savings are ₹15,000 a month. I’d subtract software and rollout costs to estimate the net benefit."
+ ],
+ [
+  "Acquisition cost",
+  "A campaign for your invoicing software costs ₹36,000 in ads and ₹24,000 in sales time. It attracts 120 interested businesses. Of those, 30 start a trial and 12 pay. There are no other acquisition costs.",
+  "What is the fully loaded customer acquisition cost (CAC) per new paying business?",
+  [
+   [
+    "₹5,000",
+    "I’d include ads and sales time, then divide ₹60,000 by the 12 businesses that paid."
+   ],
+   [
+    "₹3,000",
+    "That divides ad spend by paying businesses but leaves out ₹24,000 in sales time."
+   ],
+   [
+    "₹2,000",
+    "That divides total spend by 30 trial starts. Only 12 went on to pay."
+   ]
+  ],
+  "Three of the 12 leave in the first month. Does CAC change?",
+  "The original CAC stays ₹5,000. Cost per business still paying after month one is a separate measure, ₹60,000 divided by nine, or about ₹6,667."
+ ],
+ [
+  "Payback period",
+  "You spend ₹6,000 to acquire a store that pays ₹2,000 a month for your software. Serving it costs ₹800 a month. Assume it stays active and the monthly figures are constant.",
+  "How many months of contribution will recover the acquisition cost?",
+  [
+   [
+    "5 months",
+    "The store contributes ₹2,000 − ₹800 = ₹1,200 each month. ₹6,000 divided by ₹1,200 gives five months."
+   ],
+   [
+    "3 months",
+    "Three months of revenue equals ₹6,000, but you’d also have spent ₹2,400 serving the store."
+   ],
+   [
+    "7.5 months",
+    "That divides the acquisition cost by the cost to serve. Use the amount left after serving the store."
+   ]
+  ],
+  "What if half the stores leave after month three and the rest stay for a year?",
+  "Per original store, the first three months recover ₹3,600. The remaining half contribute an average ₹600 per month per original store, so the group recovers the remaining ₹2,400 at the end of month seven."
+ ],
+ [
+  "Merchant activation",
+  "Of 1,000 new stores, 300 get setup help and 700 set up on their own. Activation means receiving a first live payment within 30 days. Among assisted stores, activation rises from 40% to 60%. The other group’s rate and both group sizes stay unchanged.",
+  "By how many percentage points does overall activation rise?",
+  [
+   [
+    "6 percentage points",
+    "Assisted activations rise from 120 to 180. Those 60 extra activations across 1,000 stores lift the overall rate by six percentage points."
+   ],
+   [
+    "20 percentage points",
+    "That is the improvement within the assisted group, which accounts for only 30% of all stores."
+   ],
+   [
+    "14 percentage points",
+    "This applies the improvement to the 700 self-service stores. Their rate stayed unchanged."
+   ]
+  ],
+  "Leadership wants a 15-point overall lift from the original baseline. Can assisted stores alone deliver it?",
+  "Yes, mathematically. We need 150 extra activations across 300 assisted stores, so their rate must rise from 40% to 90%. That is another 30 points beyond the latest result. I’d test feasibility before committing."
+ ],
+ [
+  "Payments economics",
+  "An online store processes ₹10 lakh a month through your gateway. Your company earns 1% of payment volume and incurs variable costs equal to 0.7% of that same volume.",
+  "How much does this store contribute each month before fixed costs?",
+  [
+   [
+    "₹3,000",
+    "Revenue is ₹10,000 and variable costs are ₹7,000. That leaves ₹3,000 per month."
+   ],
+   [
+    "₹10,000",
+    "That is the gateway’s fee revenue before subtracting variable costs."
+   ],
+   [
+    "₹7,000",
+    "That is the cost of processing payments each month."
+   ]
+  ],
+  "The store wants a fee of 0.9%. How much volume would preserve monthly contribution?",
+  "The remaining margin is 0.2% of volume. To earn ₹3,000 we’d need ₹15 lakh a month, a 50% increase. I’d ask what supports that volume forecast."
+ ],
+ [
+  "Settlement discrepancies",
+  "Your new dashboard shows how much each merchant should receive. Two merchants say the figures differ from their bank deposits. The dashboard only displays data. You don’t yet know if the deposits are wrong. Sales wants a wider launch tomorrow.",
+  "What is your immediate decision as the launch owner?",
+  [
+   [
+    "Hold expansion, flag unreliable reports and have Operations compare actual deposits with expected payouts.",
+    "I’d ask Support to contact both merchants today and Engineering to trace the mismatch. We need to distinguish an incorrect display from a missing payment before deciding how to recover."
+   ],
+   [
+    "Keep the launch date and give Support a script explaining common settlement delays.",
+    "A timing difference is possible, but no one has verified it. More merchants could act on misleading figures."
+   ],
+   [
+    "Stop every merchant payout until the dashboard team fixes its calculations.",
+    "Stopping all payouts could disrupt unrelated merchants. The cause and reach of the discrepancy are still unknown."
+   ]
+  ],
+  "Deposits are correct. Only reports spanning midnight are wrong. What would you release?",
+  "I’d disable the affected date ranges, verify other reports independently and tell affected merchants how to get corrected figures. I’d reopen those ranges after testing across midnight."
+ ],
+ [
+  "Custom feature request",
+  "A retailer will sign a contract worth ₹8 lakh in contribution over the next year if you build a custom export. Building it costs ₹2 lakh. The delay to your shared product would forfeit ₹7 lakh of contribution in the same year. Other retailers have shown interest but made no commitment.",
+  "On the available evidence, what would you recommend?",
+  [
+   [
+    "Keep the shared release on time and negotiate a smaller export or a higher price.",
+    "The custom work leaves ₹6 lakh after build costs, less than the ₹7 lakh we would forgo. I’d look for a way to avoid that delay."
+   ],
+   [
+    "Accept the contract because its ₹8 lakh contribution exceeds the ₹7 lakh delay cost.",
+    "That comparison leaves out the ₹2 lakh spent on the custom build."
+   ],
+   [
+    "Accept the request because the export may become a reusable feature for other retailers.",
+    "Reuse could change the decision, but we haven’t estimated its value or likelihood."
+   ]
+  ],
+  "A second retailer guarantees ₹3 lakh of incremental contribution for the same export. What changes?",
+  "If there is no extra cost or delay, the net advantage becomes ₹8 lakh + ₹3 lakh − ₹2 lakh − ₹7 lakh = ₹2 lakh. I’d confirm both commitments and reconsider."
+ ],
+ [
+  "Readiness for launch",
+  "In a reconciliation pilot, 18 of 20 stores finish their weekly checks. Your field team uploads files and resolves errors for them. At launch, stores will have a help centre and normal support, with no field visits.",
+  "What evidence would best show whether the product is ready for that launch?",
+  [
+   [
+    "Ask similar stores to complete two weekly checks with standard support. Track accuracy, repeat completion and support time.",
+    "A fresh group lets us see what stores can do without field staff. I’d set minimum accuracy and maximum support cost before expanding."
+   ],
+   [
+    "Extend the same hands-on pilot for four weeks and compare completion week by week.",
+    "More weeks tell us whether the assisted service works repeatedly. We still haven’t tested the planned support model."
+   ],
+   [
+    "Survey the current 20 stores on whether they feel able to finish next week’s check alone.",
+    "Confidence is useful for identifying worries, but actual completion is stronger evidence of independence."
+   ]
+  ],
+  "Most stores finish the first check, but only half return. What would you investigate?",
+  "I’d verify that a second file was due, then compare the first result, errors and alternative workflows for stores that returned and those that didn’t."
+ ],
+ [
+  "Rollout decision",
+  "In two comparable groups of 100 trial stores, a new onboarding flow raises paying stores from 20 to 30. Each paying store contributes ₹1,000 a month before support. Monthly support cost per paying store rises from ₹200 to ₹500. Other costs are unchanged.",
+  "Based on the first month alone, what would you tell leadership?",
+  [
+   [
+    "Contribution fell by ₹1,000 per 100 trials. Investigate support demand before expanding.",
+    "The old flow generated 20 × ₹800 = ₹16,000. The new flow generated 30 × ₹500 = ₹15,000. I’d ask Support to separate one-off setup questions from recurring issues."
+   ],
+   [
+    "Contribution rose by ₹10,000 per 100 trials. Expand while conversion is strong.",
+    "The ten additional stores contribute ₹10,000 before support. Total support spending increased by ₹11,000."
+   ],
+   [
+    "Contribution fell by ₹300 per 100 trials. The impact is small enough to ignore.",
+    "₹300 is the extra cost per paying store. Both the number of paying stores and cost per store changed."
+   ]
+  ],
+  "Extra support is only needed in month one. All stores stay through month two. Would you reconsider?",
+  "Yes. If both groups cost ₹200 per store to support in month two, the new flow earns ₹24,000 versus ₹16,000. Over both months it leads by ₹7,000. I’d verify that support costs really fall in the next group."
+ ]
+]
+const lessons=[
+'Start with the last time someone had the problem. What did they do, how often does it happen and what did it cost them? Define the first ten precisely. Ten drivers trying an app could all work for a single paying fleet.',
+'Ask someone to show you how they did the work last time. Find out who uses the software, who approves spending and what evidence that person needs. End the meeting by agreeing on a test and a date to review it.',
+'Compare how many additional businesses each channel brings in, how long they stay and what it costs to reach them. If two channels reach the same stores, check how many would have signed up anyway.',
+'A useful price reflects what the buyer gains and what it costs you to deliver. Compare the bill in a slow month and a busy one. Test the price with an actual purchase and check whether the business renews.',
+'Customer acquisition cost (CAC) is total acquisition spending divided by new paying businesses. Monthly contribution is monthly revenue less variable costs. For a stable account, divide CAC by monthly contribution to estimate months to payback.',
+'Explain who could be affected and how serious the harm could be. Decide what can continue, who will investigate and when to review the evidence. Describe the cost of delaying the release as well as the cost of getting it wrong.'
+]
+let page=0,queue=[],idx=0,mode=0,timer=0,until=0,remain=0,phase=0
+const btn=(t,f,c='')=>'<button class="'+c+'" onclick="'+f+'">'+t+'</button>',go=(t,n,c)=>btn(t,'show('+n+')',c),count=i=>Q.slice(i*4,i*4+4).filter((_,j)=>s['q'+(4*i+j)]===1).length
+function points(){return Q.filter((_,i)=>s['q'+i]===1).length*10+Object.keys(s).filter(k=>k.startsWith('pass')&&s[k]).length*25}
+function paint(h){$('tabs').innerHTML=names.map((n,i)=>go(n,i,page===i?'active':'')).join('');$('app').innerHTML=h;persist();window.scrollTo(0,0)}
+function show(n){clearInterval(timer);timer=0;page=n;[home,drills,lab,mock,review][n]()}
+const art='<svg viewBox="0 0 320 270" aria-hidden="true"><g fill="none" stroke="#80baff" opacity=".4">'+[48,85,122,159].map(r=>'<circle cx="165" cy="135" r="'+r+'"/>').join('')+'</g><path d="M10 245 Q80 240 120 172 T245 91" stroke="#a7f8e0" stroke-width="3" stroke-dasharray="6 7" fill="none"/><g transform="translate(203 100) rotate(48)"><path d="M0 -75 Q9 -69 9 -40 L10 -13 L67 23 V33 L9 15 L7 52 L24 66 V72 L0 66 L-24 72 V66 L-7 52 L-9 15 L-67 33 V23 L-10 -13 L-9 -40 Q-9 -69 0 -75" fill="#c7f8db"/></g></svg>'
+function home(){let total=Q.filter((_,i)=>s['q'+i]===1).length
+paint('<section class=hero>'+art+'<div><small>SENIOR PRODUCT MANAGER / GO-TO-MARKET</small><h1>From first pitch<br>to repeat sales.</h1><p>Practise finding buyers, winning a pilot and defending your launch under pressure.</p>'+btn(s.route===2?'Review progress →':s.route===1?'Start six drills →':total===24?'Start a buyer call →':total?'Continue training →':'Start training →',s.route===2?'show(4)':s.route===1?'start(-2)':total===24?'show(2)':'start(-1)')+'</div></section><section><div class=row><b>Choose a practice plan</b><span class=tag>Self-paced</span></div><p></p><div class=row>'+[["120 min","Full course"],["30 min","Express"],["10 min","Final review"]].map(([a,b],i)=>btn(b+' · '+a,'s.route='+i+';home()',i===(s.route||0)?'pri':'')).join('')+'</div></section><div class=grid>'+[
+[[1,'30 min','Six skill levels','Aim for 75 seconds per decision. Flag any follow-ups that need a second pass.'],[2,'25 min','Two buyer calls and channel costs','Spend 8 minutes per buyer. Use 9 minutes to compare channel economics.'],[3,'15 min','Your launch stories','Rehearse your adoption and rollout stories.'],[3,'45 min','Interview simulation','Run the full timed sequence. Try the Maps case for extra practice.'],[4,'5 min','Debrief','Retry missed questions and read your closing cues.']],
+[[1,'8 min','Six key decisions','One question per skill.'],[2,'7 min','One buyer call','Get a concrete next step.'],[3,'12 min','Maps sprint','Practise the MVP launch pitch.'],[4,'3 min','Closing cues','Review the decision you found hardest.']],
+[[4,'3 min','Opening cues','Review the six questions below the scorecards.'],[2,'4 min','Handle an objection','Practise discussing price and agreeing on a next step.'],[4,'3 min','Final recall','Say your launch story without notes.']]
+][s.route||0].map(([n,t,h,d],i)=>'<article><small>0'+(i+1)+' / '+t+'</small><h3>'+h+'</h3><p>'+d+'</p><div class=row>'+btn('Open →',n===3?'mode='+(t==='15 min'?1:t==='12 min'?2:0)+';phase=0;show(3)':n===1&&s.route===1?'start(-2)':'show('+n+')')+'</div></article>').join('')+'</div><section style="margin-top:14px"><b>'+total+'/24 drills correct · '+Object.keys(s).filter(k=>k.startsWith('pass')&&s[k]).length+' practice badges</b><progress max=24 value='+total+'></progress>Earn 10 XP per correct drill and 25 per completed call, model challenge or self-assessed simulation.</section>'+progressBox())}
+function drills(){paint('<h2>Decision drills</h2><p>Give your answer aloud before opening the choices. After you choose, tackle the follow-up. Use Review to revisit missed or flagged drills.</p><div class=grid>'+titles.map((t,i)=>'<article><small>Level 0'+(i+1)+' · '+count(i)+'/4</small><h3>'+t+'</h3><p>'+desc[i]+'</p><div class=row>'+btn('Start level','start('+i+')')+'</div></article>').join('')+'</div>')}
+function start(i){clearInterval(timer);timer=0;page=1;queue=Q.map((_,j)=>j).filter(j=>i===-4?s['flag'+j]:i===-3?s['q'+j]===-1:i===-2?j%4===0:i===-1?s['q'+j]!==1:Math.floor(j/4)===i);idx=0;question()}
+function progressBox(){
+return `<section class=backup><div class=row><h3>Your progress</h3><small id=state></small></div>
+<p>Scores and notes stay in this browser on this site. To move to another device or switch between the offline file and the website, export a backup and import it there. The backup includes your notes. Keep it private.</p>
+<div class=row><div>${btn('Export progress','downloadProgress()','pri')} ${btn('Import progress',"$('upload').click()")}</div><input id=upload type=file accept=".json,application/json" hidden onchange="restore(this)"></div><div role=status id=notice></div></section>`
+}
+function pack(){return JSON.stringify({course:'gtm-flight',version:1,saved:new Date().toISOString(),progress:s},null,2)}
+function downloadProgress(){
+let link=document.createElement('a'),url=URL.createObjectURL(new Blob([pack()],{type:'application/json'}))
+link.href=url;link.download='gtm-progress-'+Date.now()+'.json';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),5000)
+$('notice').textContent='Backup requested. Look for gtm-progress in Downloads.'
+}
+function unpack(raw){
+let o=JSON.parse(raw)
+if(!o||o.course!=='gtm-flight'||o.version!==1||!o.progress||o.progress.constructor!==Object)throw Error()
+let clean={}
+for(let [k,v] of Object.entries(o.progress)){
+if(!(
+(/^q([0-9]|1[0-9]|2[0-3])$/.test(k)&&[1,-1].includes(v))||
+(/^(first\d{1,2}|flag\d{1,2}|m[0-2]p[0-6]r\d|passm[0-2])$/.test(k)&&typeof v==='boolean')||
+(/^(passmodel|passc[01])$/.test(k)&&v===1)||
+(k==='route'&&[0,1,2].includes(v))||
+(/^(last|call[01][0-3]|m[0-2]p[0-6]|idea\d{1,2}|probe\d{1,2})$/.test(k)&&typeof v==='string')
+))throw Error()
+clean[k]=v}
+return clean
+}
+async function restore(el){
+let f=el.files[0];el.value='';if(!f)return
+try{
+let next=unpack(await f.text()),n=Q.filter((q,i)=>next['q'+i]===1).length
+if(!confirm('This backup has '+n+' correct drills. Replace your current scores and notes with this backup? Cancel to export your current progress first.'))return
+s=next;show(4);$('notice').textContent=local?'Backup imported and saved in this browser.':'Backup imported for this session only.'
+}catch{$('notice').textContent='Could not import this file. Choose an unedited GTM progress JSON backup.'}
+}
+function question(){
+if(idx>=queue.length)return paint('<section><h2>Run complete</h2><p>'+queue.filter(i=>s['q'+i]===1).length+' of '+queue.length+' correct on the latest attempt.</p><div class=row>'+go('Review and retry',4)+go('Enter sales lab',2,'pri')+'</div></section>')
+let j=queue[idx],i=Math.floor(j/4),q=Q[j],a=[1,2,3]
+for(let k=2;k;k--){let r=Math.floor(Math.random()*(k+1));[a[k],a[r]]=[a[r],a[k]]}
+paint(`<section class=scene><div class=row><small>${titles[i]} · ${idx+1} / ${queue.length}</small>${go('All levels',1)}</div>
+<progress max=${queue.length} value=${idx}></progress><div class=brief><small>${q[0]}</small><p>${q[1]}</p></div>
+<h2>${q[2]}</h2><p class=muted>Take 45 seconds. Say what you would do and which fact matters most.</p>
+<details><summary>Jot down your reasoning</summary>${notes('idea'+j,'My decision and the evidence')}</details>
+<div id=openChoices>${btn('Show three options','revealChoices()','pri')}</div>
+<div id=options hidden>${a.map((x,k)=>'<button class=choice data-a='+x+' onclick="answer('+x+')"><b>'+'ABC'[k]+'</b>'+q[3][x-1][0]+'</button>').join('')}</div>
+<div id=feedback aria-live=polite></div><details class=tip><summary>Review the concept</summary><p>${lessons[i]}</p></details></section>`)
+}
+function revealChoices(){$('options').hidden=false;$('openChoices').hidden=true}
+function answer(x){
+let j=queue[idx],q=Q[j],opts=q[3]
+s['q'+j]=x===1?1:-1;if(s['first'+j]===undefined)s['first'+j]=x===1;persist()
+document.querySelectorAll('.choice').forEach(b=>{b.disabled=true;if(b.dataset.a==1)b.classList.add('good');else if(b.dataset.a==x)b.classList.add('bad')})
+$('feedback').innerHTML=`<div class="${x===1?'good':'bad'}"><b>${x===1?'Best choice for this case':'Where your choice falls short'}</b><p>${opts[x-1][1]}</p></div>
+${x===1?'':'<div class=good><b>'+opts[0][0]+'</b><p>'+opts[0][1]+'</p></div>'}
+<details><summary>${x===1?'Compare the alternatives':'Review the remaining option'}</summary>${opts.map((v,k)=>k&&k+1!==x?'<p><b>'+v[0]+'</b><br>'+v[1]+'</p>':'').join('')}</details>
+<div class=brief><small>Interviewer follow-up</small><h3>${q[4]}</h3>
+<details><summary>Write your response</summary>${notes('probe'+j,'What changes and why?')}</details><details><summary>Compare with a sample response</summary><p>${q[5]}</p></details>
+<label><input type=checkbox ${s['flag'+j]?'checked':''} onchange="s['flag${j}']=this.checked;persist()">Practise this again, even if I chose correctly</label></div>
+<div class=row>${btn('Continue →','idx++;question()','pri')}${go('Review progress',4)}</div>`
+$('feedback').scrollIntoView({block:'nearest'})
+}
+const calls=[[["Fleet owner","My drivers already know the city. You have a minute.","When did a driver last call dispatch for directions?","Would you be open to a free trial for drivers who joined this month?","Offering a trial assumes the drivers have a problem. Ask about a recent trip."],["Fleet owner","New drivers call us when they can’t find hotel entrances. Each call costs them about ten minutes.","If we showed drivers verified landmarks at hotel entrances, could we test whether they call less often on those trips?","Could we measure average trip time across all your routes during the trial?","Traffic can change average trip time. Focus on the hotel entrances where drivers ask for help."],["Fleet owner","I won’t pay if my team still has to guide drivers through every trip.","Could we run a two-week trial with ten drivers and track how often they need help? What results would justify paying for the service?","Could we track driver satisfaction for a fortnight and review the results?","Satisfaction doesn’t measure the help dispatchers have to provide. Agree on a time limit and success criteria."],["Fleet owner","If drivers call less often without taking more wrong turns, I’ll consider paying.","Could your dispatcher share the current call and wrong-turn rates on Monday? Can we meet two weeks later to decide whether to continue on a paid plan?","Could I send the drivers a survey in two weeks to see if they felt more confident?","Confirm who will provide the baseline and when the buyer will decide."]],[["Finance lead","Our spreadsheet is free. Why would I switch?","Could you walk me through the last time you closed the books? Which steps took the most time?","Would it help if I compared the licence costs of our tool and your spreadsheet?","Find out where the team loses time before claiming you can save it."],["Finance lead","Two analysts spent five hours each tracing exceptions. I can’t risk an incorrect match.","Could we run a read-only test on last month’s records and compare the time taken and the number of errors with your results?","Could we run a live pilot with one analyst and review mistakes at the end of the week?","Compare results with a completed financial period before changing live records."],["Finance lead","That sounds reasonable, but your monthly fee of ₹4,000 is twice my budget.","Is ₹2,000 a firm spending limit, or are you unsure the savings justify the fee? Would it help if I checked whether we could cover one business entity for ₹2,000?","Would a full year paid upfront work if I could bring the monthly price down to ₹2,000?","A blanket discount reduces margin before you know why the buyer objects."],["Finance lead","One entity might work. Our financial controller approves purchases.","Could we meet your controller on Tuesday to agree on accuracy and time targets, then decide on a paid plan after the test?","Can we run the pilot first and then send the results to your controller for approval?","The controller may require different evidence. Agree on the decision criteria before investing in the pilot."]]]
+let buyer=0,turn=0,errors=0
+function lab(){paint('<h2>Sales lab</h2><p>Read the buyer’s objection aloud, then give your reply before comparing the options. If your reply misses the buyer’s concern, try again.</p><div class=grid>'+['Sell navigation to a fleet','Sell payment matching to a finance team'].map((x,i)=>'<article><small>'+(s['passc'+i]?'✓ Call complete':'4 turns')+'</small><h3>'+x+'</h3>'+btn('Start call','buyer='+i+';turn=errors=0;call()','pri')+'</article>').join('')+'</div><br>'+model()) ;calc()}
+function call(){if(turn===4){s['passc'+buyer]=1;return paint('<section><h2>Decision meeting proposed</h2><p>Retries required — '+errors+'. You asked for a decision meeting. Confirm the date and who can approve payment.</p>'+go('Next exercise',2,'pri')+'</section>')}
+let a=calls[buyer][turn];paint('<section><p class=muted>'+(buyer?'You sell software that matches store payments to deposits. The finance lead oversees several businesses. Your goal is to agree on a safe trial and involve the person who approves spending.':'You sell navigation software to taxi fleets. The fleet owner pays and the drivers use it. Your goal is to agree on a test of whether drivers need less help.')+'</p><small>'+a[0]+' · '+(turn+1)+'/4</small><h2>“'+a[1]+'”</h2>'+notes('call'+buyer+turn,'Your spoken response or notes')+'<details><summary>Compare two replies</summary>'+(Math.random()<.5?[2,3]:[3,2]).map(x=>btn(a[x],'reply('+x+',this)','choice')).join('')+'<div id=ob></div></details></section>')}
+function reply(x,b){if(x===2){turn++;call()}else{errors++;b.disabled=true;b.classList.add('bad');$('ob').innerHTML='<div class=bad>'+calls[buyer][turn][4]+' Try again.</div>'}}
+function notes(k,p){return '<textarea aria-label="'+p+'" placeholder="'+p+'" oninput="s[\''+k+'\']=this.value;persist()">'+(s[k]||'').replaceAll('&','&amp;').replaceAll('<','&lt;')+'</textarea>'}
+function model(){return '<section><small>Economics challenge</small><h2>Can direct sales recover acquisition costs in four months?</h2><p>You sell reconciliation software to online stores. Each paying store counts as one account. Through an agency, each paying account costs ₹4,000 to acquire and contributes ₹1,000 per month after variable costs. That gives a four-month payback. Assume every store pays for all four months. With a direct sales budget of ₹60,000, a monthly fee of ₹2,000 per account and monthly variable costs of ₹800 per account, how many paying accounts must you acquire to recover your spend within four months? Use the calculator to explore different scenarios.</p><div class=grid>'+['Acquisition spend ₹','New paying accounts','Monthly fee ₹','Variable cost per month ₹'].map((x,i)=>'<label>'+x+'<input type=number min=0 id=f'+i+' value='+[60000,10,2000,800][i]+' oninput=calc()></label>').join('')+'</div><div id=result class=note></div><label>Minimum paying accounts using the original figures<input id=guess type=number></label>'+btn('Check answer','check()')+' <span id=msg></span></section>'}
+function calc(){let [a,b,c,d]=[0,1,2,3].map(i=>$('f'+i).valueAsNumber);$('result').textContent=![a,b,c,d].every(x=>x>=0)||!b||!Number.isInteger(b)?'Enter valid figures and at least one whole account.':'CAC ₹'+(a/b).toFixed(0)+' · Monthly contribution ₹'+(c-d)+' · '+(c>d?'Payback '+(a/b/(c-d)).toFixed(2)+' months':'No positive contribution')}
+function check(){let ok=$('guess').valueAsNumber===13;if(ok)s.passmodel=1;persist();$('msg').textContent=ok?'Correct. ₹60,000 ÷ (4 × ₹1,200) = 12.5, so you need at least 13 paying accounts. Check retention before scaling.':'Divide spend by four months of contribution per account. Round up.'}
+const stories=[
+[8,'Tell me about a product you helped more people adopt.','Why did usage change? What did you personally decide? How much of the change was voluntary?','Define adoption and the eligible group|Describe the prior workflow and how people discovered the product|Identify your decision and an alternative|Separate usage, quality and business impact','Choose a real example. Start with the task and the barrier. Define the numerator, denominator and time period. Explain one decision you made, one alternative you ruled out and the evidence behind it. If a default changed, explain how you distinguished automatic enrolment from voluntary use. State what you could not establish.'],
+[7,'Tell me about a launch that involved significant risk.','Suppose leadership wants to expand faster. What would change your recommendation?','Describe the user’s situation|Explain what was uncertain or disputed|Identify a safeguard and who owned the decision|Explain what you learned and what remained uncertain','Use a real launch. Explain who might be harmed and how you limited the first release. Distinguish the people who could try the product from those who did. Give a concrete reason to stop or expand. Separate what you measured from what you would measure today.']]
+const maps=[12,'Imagine it’s 2006. Smartphones exist, but Google Maps does not. How would you launch a minimum viable navigation app?','How would you recruit ten people to try the app before covering the whole city? What if experienced taxi drivers see no need for the app?','Clarify the goal, budget, GPS access and road data|Choose a group that often travels to unfamiliar destinations|Explain how you would recruit ten users|Describe the minimum route guidance and a fallback|Define repeat use and a test of willingness to pay','I’d first confirm our budget and whether phones have GPS and we have usable road data. My goal is to help new taxi drivers find unfamiliar hotel entrances without calling dispatch. If experienced drivers already know the routes, I’d review dispatch calls and ride along with new hires to check whether they need help. I’d ask two depots in the same area for ten introductions each. If half agree, we have ten volunteers. If entrances explain most delays, I’d verify entrances at 20 frequently visited hotels and test route previews, spoken directions and a way to call dispatch if drivers get lost. Without road data, I’d test manually prepared route cards first. I’d compare calls and wrong turns per trip on similar routes and measure how many drivers voluntarily use the app on their next eligible trip. If calls fall without more wrong turns, I’d show the fleet owner the time saved and ask for a paid extension.']
+const full=[
+[3,'Why are you interested in this growth role?','Introduce yourself in 60 seconds, then explain which skill you want to develop.','Connect your experience to adoption|Give one measurable result|Name a commercial skill you want to develop','Use one project where a decision you owned changed adoption. Explain the original problem, what you chose and how you measured the result. Connect the next commercial skill you want to develop to the work this role requires. Use an outcome you can substantiate.'],
+stories[0],
+[10,'How would you launch a paid reconciliation assistant for online merchants?','You have no prospect list. Your tool flags differences between online orders and bank deposits. How would you get ten stores to start a trial, test whether they will pay and decide what to leave out?','Identify a recurring problem and a group you can reach|Name the user, buyer and current workaround|Show the recruitment numbers and who owns outreach|Define an outcome, a price test and what to defer','I’d target finance teams whose analysts manually match settlement files against internal records every week. I’d ask bookkeeping partners for introductions and personally contact 50 qualified teams. If 40% agree to a conversation and half of those join the pilot, that gives us ten pilots. I’d check those assumptions weekly. I’d start with a read-only report that flags exceptions for one settlement file format. The goal is to reduce analyst time without increasing incorrect matches. I’d defer automatic ledger updates. Before the trial, I’d agree on targets and a price with the finance head, then track how many teams sign a paid extension.'],
+[7,'How would you pitch a trial of your payment matching tool to a sceptical head of finance?','“My accountant already does this. Why should I pay you?”','Ask about the last close|Quantify the time and risk involved|Propose a measurable test|Agree on a date for the next step','How many hours did your accountant spend investigating discrepancies the last time you closed the books? What happens if a match is wrong? If that work is costly, could we test the tool on a completed month with your controller? We’d compare hours spent and incorrect matches without changing your records. Could we agree on targets this Tuesday and meet the following Friday to decide whether the savings justify a paid pilot?'],
+[6,'How would you sell the payment matching tool and test the monthly price?','Direct acquisition costs ₹6,000 per paying account. Each account pays ₹2,000 a month and costs ₹800 a month to serve. The partner channel costs ₹3,200 per paying account upfront plus 20% of monthly revenue. How does customer retention affect your choice?','Calculate both payback periods|Include the recurring commission|Explain how retention affects the choice|Test the price with buyers','Direct sales leave ₹1,200 per account each month, so payback takes five months. The partner earns ₹400 per account each month, leaving ₹800 and a four-month payback. After seven paid months, both channels have generated ₹2,400 per account after acquisition costs. For otherwise comparable accounts, I’d favour direct sales if I expect more than seven paid months. For shorter relationships, I’d test the partner channel and check that customers stay long enough to recover costs. I’d compare retention across channels, check whether the partner reaches new merchants and ask buyers to renew at ₹2,000 a month.'],
+[6,'Sales wants a general release, but two pilot merchants report incorrect matches. Would you proceed?','Who will speak to the merchants, and when will you review the decision?','Limit further exposure|Assign specific actions to owners|Define when to resume|Explain the commercial trade-off','I’d hold the wider release and pause affected reports. Support would contact both merchants today and check who else might be affected. Engineering would reproduce the errors and test the fix. I’d own the rollout decision and review progress with Sales tomorrow. Before expanding, I’d require an independent check that the corrected reports match verified records, including the failed cases. I’d weigh the revenue delayed by the pause against the cost of incorrect records and lost merchant trust.'],
+[5,'What would you recommend for the payment matching tool after the pilot errors?','Summarise your recommendation in 45 seconds, then ask two questions about the role.','State your recommendation|Name evidence that would change your mind|Ask two questions about the role','I’d start with finance teams that spend hours resolving settlement discrepancies each week. I’d hold the wider release until we verify the fix, then expand only if teams can repeatedly reconcile records accurately on their own and agree to pay. If they need our staff every time, I’d investigate where they get stuck before recruiting more teams. What is the biggest obstacle to keeping merchants active today? How do product managers here recruit their first pilot customers?']]
+const sets=[full,stories,[maps]],labels=['45 min · Full mock','15 min · Stories','12 min · Maps']
+function mock(){let a=sets[mode],v=a[phase],k='m'+mode+'p'+phase;remain=v[0]*60;paint('<div class=row>'+labels.map((x,i)=>btn(x,'mode='+i+';phase=0;show(3)',i===mode?'pri':'')).join('')+'</div><br><section><div class=row><small>Round '+(phase+1)+' of '+a.length+'</small><span id=clock></span>'+btn('Start timer','tick()','pri').replace('<button','<button id=toggle')+'</div><progress max='+a.length+' value='+(phase+1)+'></progress><h2>'+v[1]+'</h2><p>'+v[2]+'</p><p class=muted>Answer aloud. Each round has its own timer. Changing rounds resets the timer. Score yourself after speaking.</p>'+notes(k,'Your answer or key decisions')+'<details><summary>Reveal benchmark and self-score</summary><p>'+v[4]+'</p>'+v[3].split('|').map((x,i)=>'<label><input type=checkbox '+(s[k+'r'+i]?'checked':'')+' onchange="s[\''+k+'r'+i+'\']=this.checked;grade()">'+x+'</label>').join('')+'<div id=grade class=note></div></details><div class=row>'+ (phase?btn('← Previous','phase--;show(3)'):'')+(phase<a.length-1?btn('Next round →','phase++;show(3)','pri'):go('Debrief →',4,'pri'))+'</div></section>');display();grade()}
+function grade(){let [x,y]=score(mode);s['passm'+mode]=x===y;$('grade').textContent=x+' / '+y+' criteria across this simulation. Tick only the points you covered before reading the sample response.';persist()}
+function score(m){let x=0,y=0;sets[m].forEach((v,p)=>v[3].split('|').forEach((_,i)=>{y++;if(s['m'+m+'p'+p+'r'+i])x++}));return [x,y]}
+function display(){$('clock').textContent=remain?Math.floor(remain/60)+':'+String(remain%60).padStart(2,'0'):'Time • wrap up'}
+function tick(){if(timer){clearInterval(timer);timer=0;$('toggle').textContent='Resume';return}if(!remain)remain=sets[mode][phase][0]*60;until=Date.now()+remain*1000;$('toggle').textContent='Pause';timer=setInterval(()=>{remain=Math.max(0,Math.ceil((until-Date.now())/1000));display();if(!remain){clearInterval(timer);timer=0;$('toggle').textContent='Restart'}},250)}
+function review(){let flags=Q.filter((_,i)=>s['flag'+i]).length,missed=Q.filter((_,i)=>s['q'+i]===-1).length;paint('<h2>Flight log</h2>'+progressBox()+(flags?'<section>'+btn('Retry flagged drills ('+flags+')','start(-4)','pri')+'<p>Clear the practice checkbox after answering a drill to remove it from this list.</p></section>':'')+'<section><div class=row><b>First try · '+Q.filter((_,i)=>s['first'+i]).length+' correct of '+Q.filter((_,i)=>s['first'+i]!==undefined).length+' attempted</b>'+(missed?btn('Retry missed drills ('+missed+')','start(-3)','pri'):go('More drills',1))+'</div>'+titles.map((t,i)=>'<p></p><div class=row>'+t+' · '+count(i)+'/4 '+btn('Replay','start('+i+')')+'</div><progress max=4 value='+count(i)+'></progress>').join('')+'</section><section><h3>Self-assessed coverage</h3>'+labels.map((l,i)=>'<p>'+l+' · '+score(i).join('/')+'</p>').join('')+'<p>Unchecked criteria are your next rehearsal targets. Reopen the matching mock to see your notes.</p>'+go('Practise again',3)+'</section><section><h2>Last five minutes</h2><p><b>Open</b> — “What decision should the MVP help us make, and what assets do we already have?”</p><ol>'+['Who had this problem last week? How did they handle it?','Who uses the product, who approves the purchase and who could block it? What would make them switch?','Am I recruiting ten users, ten trial businesses or ten paying accounts? Where can I reach them? How many people do I need to contact?','What price will I actually quote? What does it cost to serve one paying account?','When does the user first see a benefit? Who returns without my help?','What would stop the launch? Who decides and when?'].map(t=>'<li>'+t+'</li>').join('')+'</ol><p><b>If you freeze</b> — “Let me walk through the last time someone had this problem.”</p><p><b>Close</b> — “I’d start with ___ through ___ because ___. I’d expand if ___ and pause if ___.”</p>'+notes('last','One mistake to avoid and one decision to defend')+'</section>')}
+show(0)
+</script></html>
