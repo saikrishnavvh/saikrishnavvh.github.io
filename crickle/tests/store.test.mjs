@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createStore } from '../js/store.js';
+import { puzzleDate } from '../js/game.js';
 
 function memoryStorage(initial = {}) {
   const map = new Map(Object.entries(initial));
@@ -157,6 +158,36 @@ test('listGames skips corrupt entries and orders by number, not text', () => {
     }),
   }));
   assert.deepEqual(store.listGames('test').map(g => g.n), [10, 2]);
+});
+
+test('puzzle keys past 1e6 are dropped, so puzzleDate never sees them', () => {
+  const store = createStore(memoryStorage({
+    crickle_games_test: JSON.stringify({
+      1000000: board(1000000, ['a'], false),
+      1000001: board(1000001, ['b'], false),
+      99999999999999999999: board(1, ['c'], false),
+      3: board(3, ['d'], false),
+    }),
+  }));
+  const games = store.listGames('test');
+  assert.deepEqual(games.map(g => g.n), [1000000, 3]);
+  for (const game of games) assert.doesNotThrow(() => puzzleDate(game.n, '2026-12-26'));
+});
+
+test('isCurrent says whether a board on screen still matches the stored one', () => {
+  const store = createStore(memoryStorage());
+  const mine = board(4, ['a'], false);
+  store.saveBoard('test', mine);
+  assert.equal(store.isCurrent('test', board(4, ['a'], false)), true);
+  // Another tab added a guess.
+  store.saveBoard('test', board(4, ['a', 'b'], false));
+  assert.equal(store.isCurrent('test', mine), false);
+  // Another tab showed a hint.
+  store.saveBoard('test', board(4, ['a'], false, { hints: 1 }));
+  assert.equal(store.isCurrent('test', mine), false);
+  // An empty board matches nothing saved.
+  assert.equal(store.isCurrent('test', board(5, [], false)), true);
+  assert.equal(store.isCurrent('test', board(5, ['x'], false)), false);
 });
 
 test('saveBoard writes back only integer keys, each cleaned', () => {

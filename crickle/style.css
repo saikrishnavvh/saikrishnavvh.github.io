@@ -189,6 +189,7 @@ button { font: inherit; color: inherit; }
   font-size: 12px;
   font-weight: 600;
   line-height: 1.4;
+  white-space: nowrap;
 }
 
 .pill {
@@ -262,7 +263,7 @@ button { font: inherit; color: inherit; }
    on screen above the new card, with the on-screen keyboard open. */
 .search {
   position: sticky;
-  top: 0;
+  top: env(safe-area-inset-top, 0);
   z-index: 4;
   margin: -6px 0 8px;
   padding: 6px 0;
@@ -591,10 +592,15 @@ h3.dist-title { margin-top: 22px; }
 }
 .history button:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
 .history .h-n, .history .h-res, .history .h-hints { display: inline-flex; align-items: baseline; gap: 8px; }
-.history .h-n::before, .history .h-res::before, .history .h-hints::before { content: "·" / ""; color: var(--ink-soft); }
+.history .h-n::before, .history .h-res::before, .history .h-hints::before {
+  content: "·";
+  content: "·" / "";
+  color: var(--ink-soft);
+}
 .history .h-date { color: var(--ink-soft); }
 .history .h-n { font-weight: 600; }
 .history .h-res.won { color: var(--hit); font-weight: 600; }
+.history .h-res.unfinished { color: var(--ink-soft); }
 .history .tag { margin-left: auto; }
 
 /* Archive calendar */
@@ -632,7 +638,9 @@ h3.dist-title { margin-top: 22px; }
   background: repeating-linear-gradient(135deg, var(--near) 0 5px, var(--near-stripe) 5px 8px);
 }
 .day.playing .dom, .day.playing .st, .day.playing .mon { text-shadow: 0 0 3px var(--near), 0 0 1px var(--near); }
-.day.today { outline: 2.5px solid var(--ink); outline-offset: 1px; }
+/* Today is marked with a ring drawn as a box-shadow, so the focus outline
+   stays free to show on it. */
+.day.today { box-shadow: 0 0 0 1px var(--ground), 0 0 0 3.5px var(--ink); }
 .day .mark {
   position: absolute;
   top: 3px; right: 3px;

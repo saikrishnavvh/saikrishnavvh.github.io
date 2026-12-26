@@ -1,9 +1,11 @@
 // Pure game logic for Crickle: no DOM, no storage.
 
 export const MAX_GUESSES = 6;
+// Days before today that can still be played from the archive.
+export const ARCHIVE_SPAN = 30;
 
-const IST_OFFSET_MS = 330 * 60 * 1000;
-const DAY_MS = 24 * 60 * 60 * 1000;
+export const IST_OFFSET_MS = 330 * 60 * 1000;
+export const DAY_MS = 24 * 60 * 60 * 1000;
 
 export function istDateString(now) {
   return new Date(now.getTime() + IST_OFFSET_MS).toISOString().slice(0, 10);
@@ -24,8 +26,32 @@ export function puzzleDate(n, launch) {
   return new Date((utcDay(launch) + n - 1) * DAY_MS).toISOString().slice(0, 10);
 }
 
+// How long until the next puzzle, at midnight IST. now is in milliseconds.
+export function msToNextPuzzle(now = Date.now()) {
+  return DAY_MS - ((now + IST_OFFSET_MS) % DAY_MS);
+}
+
+// "2026-12-26" -> "26 Dec 2026", read as a calendar date with no time zone
+// shift. opts are toLocaleDateString options and replace the default.
+export function formatDate(iso, opts = { day: 'numeric', month: 'short', year: 'numeric' }) {
+  return new Date(utcDay(iso) * DAY_MS).toLocaleDateString('en-GB', { ...opts, timeZone: 'UTC' });
+}
+
+// Monday is 0, Sunday is 6. Day 0 of the epoch, 1 Jan 1970, was a Thursday.
+export function weekday(iso) {
+  return (utcDay(iso) + 3) % 7;
+}
+
+// Puzzle n seen on day todayN: today's is the daily game; the `span` days
+// before it are archive days that can still be played; older ones, and any
+// number out of range, are read-only.
+export function puzzleWindow(todayN, n, span = ARCHIVE_SPAN) {
+  if (n === todayN) return { open: true, mode: 'daily' };
+  return { open: n >= 1 && n < todayN && n >= todayN - span, mode: 'archive' };
+}
+
 // The puzzles of the `span` days before today, from launch on, oldest first.
-export function archiveDays(todayN, launch, span = 30) {
+export function archiveDays(todayN, launch, span = ARCHIVE_SPAN) {
   const days = [];
   for (let n = Math.max(1, todayN - span); n < todayN; n++) {
     days.push({ n, date: puzzleDate(n, launch) });

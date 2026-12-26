@@ -21,11 +21,13 @@ test('hintsUnlocked opens one hint per wrong guess from the second', () => {
   assert.deepEqual([0, 1, 2, 3, 4, 5, 6].map(hintsUnlocked), [0, 0, 1, 2, 3, 3, 3]);
 });
 
-test('hint 1 gives the role and debut decade', () => {
+test('hint 1 gives the role and the decade of his debut in this format', () => {
   assert.equal(hints(player('x', 1, 1, { r: 'Bowler', d: 1998 }))[0],
-    'A Bowler who debuted in the 1990s');
-  assert.equal(hints(player('x', 1, 1, { r: 'All-rounder', d: 2000 }))[0],
-    'An All-rounder who debuted in the 2000s');
+    'A Bowler who made his Test debut in the 1990s');
+  assert.equal(hints(player('x', 1, 1, { r: 'All-rounder', d: 1995 }))[0],
+    'An All-rounder who made his Test debut in the 1990s');
+  assert.equal(hints(player('x', 1, 1, { r: 'Batter', d: 2008 }), 'ipl', 'IPL')[0],
+    'A Batter who made his IPL debut in the 2000s');
 });
 
 test('hint 2 takes the better-ranked side', () => {
@@ -77,13 +79,18 @@ test('hint 3 gives initials', () => {
   assert.equal(hints(player('x', 1, 1, { n: 'AB de Villiers' }))[2], 'A. D. V.');
 });
 
+test('hint 3 splits on hyphens as well as spaces', () => {
+  assert.equal(hints(player('x', 1, 1, { n: 'Inzamam-ul-Haq' }))[2], 'I. U. H.');
+  assert.equal(hints(player('x', 1, 1, { n: 'Mohammad Abbas-Khan' }))[2], 'M. A. K.');
+});
+
 test('smoke: every real answer gets three sentences', () => {
   for (const fmt of ['test', 'odi', 't20i', 'ipl']) {
     const data = JSON.parse(readFileSync(new URL(`../data/${fmt}.json`, import.meta.url), 'utf8'));
     const byId = new Map(data.players.map(p => [p.id, p]));
     for (const id of data.answers) {
       const [one, two, three] = hintTexts(byId.get(id), data.players, fmt, fmt.toUpperCase());
-      assert.match(one, /^An? [A-Z][\w-]+ who debuted in the (18|19|20)\d0s$/);
+      assert.match(one, /^An? [A-Z][\w-]+ who made his \S+ debut in the (18|19|20)\d0s$/);
       assert.match(two, /^(Scored|Took) (under [\d,]+|[\d,]+\+) \S+ (runs|wickets)$/);
       assert.match(three, /^\p{Lu}\.( \p{Lu}\.)*$/u);
     }

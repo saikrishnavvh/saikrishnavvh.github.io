@@ -1,19 +1,9 @@
 // DOM for the archive calendar and the play history. No storage of its own:
 // app.js passes the games in and gets the picked puzzle number back.
 
-import { MAX_GUESSES, puzzleDate } from './game.js';
+import { MAX_GUESSES, puzzleDate, puzzleWindow, formatDate, weekday } from './game.js';
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-
-function parts(iso) {
-  const [y, m, d] = iso.split('-').map(Number);
-  return new Date(Date.UTC(y, m - 1, d));
-}
-
-// Monday is 0, Sunday is 6.
-const weekday = iso => (parts(iso).getUTCDay() + 6) % 7;
-
-const fmt = (iso, opts) => parts(iso).toLocaleDateString('en-GB', { timeZone: 'UTC', ...opts });
 
 // What a saved game says about its day, in a short form for a cell and a
 // spoken form for a screen reader.
@@ -38,8 +28,8 @@ export function renderCalendar(el, days, todayN, gamesByN, onPick, todayDate) {
     const isToday = n === todayN;
     const dom = Number(date.slice(8));
     // The month name goes on the first cell and on each 1st.
-    const month = i === 0 || dom === 1 ? `<span class="mon">${fmt(date, { month: 'short' })}</span>` : '';
-    const spoken = `${fmt(date, { weekday: 'long', day: 'numeric', month: 'long' })}, puzzle ${n}, ${state.words}${isToday ? ', today' : ''}`;
+    const month = i === 0 || dom === 1 ? `<span class="mon">${formatDate(date, { month: 'short' })}</span>` : '';
+    const spoken = `${formatDate(date, { weekday: 'long', day: 'numeric', month: 'long' })}, puzzle ${n}, ${state.words}${isToday ? ', today' : ''}`;
     return `<button type="button" class="day ${state.key}${isToday ? ' today' : ''}" data-n="${n}"
       aria-label="${spoken}"${isToday ? ' aria-current="date"' : ''}>
       ${state.key === 'won' ? '<span class="mark" aria-hidden="true"></span>' : ''}
@@ -67,25 +57,32 @@ export function renderCalendar(el, days, todayN, gamesByN, onPick, todayDate) {
   });
 }
 
-const RESULT_WORDS = { won: game => `Won in ${game.guesses.length}`, lost: () => 'Lost', playing: () => 'In progress' };
+// The result a history line shows. An unfinished game older than the
+// archive window can't be played any more, so it is Unfinished, not In progress.
+export function historyResult(game, todayN) {
+  const { key } = stateOf(game);
+  if (key === 'won') return { key, words: `Won in ${game.guesses.length}` };
+  if (key === 'lost') return { key, words: 'Lost' };
+  if (!puzzleWindow(todayN, game.n).open) return { key: 'unfinished', words: 'Unfinished' };
+  return { key, words: 'In progress' };
+}
 
 // games: saved boards, newest first. Each line: date · #n · result · 💡k · Archive.
-export function renderHistory(el, games, launch, onPick) {
+export function renderHistory(el, games, launch, todayN, onPick) {
   if (games.length === 0) {
     el.innerHTML = '<p class="stats-note">Games you play on this tab show here.</p>';
     return;
   }
   el.innerHTML = `<ul class="history">${games.map(game => {
-    const state = stateOf(game);
-    const result = RESULT_WORDS[state.key](game);
-    const date = fmt(puzzleDate(game.n, launch), { day: 'numeric', month: 'short', year: 'numeric' });
+    const result = historyResult(game, todayN);
+    const date = formatDate(puzzleDate(game.n, launch));
     const hints = game.hints > 0
       ? `<span class="h-hints"><span aria-hidden="true">💡${game.hints}</span><span class="visually-hidden">, ${game.hints} ${game.hints === 1 ? 'hint' : 'hints'}</span></span>`
       : '';
     return `<li><button type="button" data-n="${game.n}">
       <span class="h-date">${date}</span>
       <span class="h-n">#${game.n}</span>
-      <span class="h-res ${state.key}">${result}</span>
+      <span class="h-res ${result.key}">${result.words}</span>
       ${hints}
       ${game.archive ? '<span class="tag">Archive</span>' : ''}
     </button></li>`;

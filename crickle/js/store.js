@@ -22,7 +22,10 @@ function parse(text) {
   }
 }
 
-const isPuzzleKey = key => /^[1-9]\d*$/.test(key);
+// Puzzle numbers are capped at 1e6 (about 2,700 years of days), so a key
+// tampered with in storage can't reach puzzleDate as an invalid date.
+const MAX_PUZZLE = 1e6;
+const isPuzzleKey = key => /^[1-9]\d*$/.test(key) && Number(key) <= MAX_PUZZLE;
 
 const isObject = value => typeof value === 'object' && value !== null && !Array.isArray(value);
 
@@ -88,6 +91,15 @@ export function createStore(storage = browserStorage()) {
     return cleanBoard(n, Object.hasOwn(games, n) ? games[n] : null);
   }
 
+  // False when the stored board has moved on from the one on screen, as when
+  // the same puzzle is played in another browser tab.
+  function isCurrent(fmt, board) {
+    const stored = loadBoard(fmt, board.n);
+    return stored.hints === board.hints
+      && stored.guesses.length === board.guesses.length
+      && stored.guesses.every((id, i) => id === board.guesses[i]);
+  }
+
   // Only puzzle-number keys, each cleaned, so junk never gets written back.
   function cleanGames(fmt) {
     const games = readGames(fmt);
@@ -148,5 +160,5 @@ export function createStore(storage = browserStorage()) {
     return clean;
   }
 
-  return { loadBoard, saveBoard, listGames, finishGame, loadStats };
+  return { loadBoard, isCurrent, saveBoard, listGames, finishGame, loadStats };
 }
