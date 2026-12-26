@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   MAX_GUESSES, istDateString, puzzleNumber, answerFor, compareText, compareBowling,
-  compareNumber, evaluateGuess, searchPlayers, shareText, restoreGuesses,
+  compareNumber, evaluateGuess, searchPlayers, shareText, restoreGuesses, puzzleDate,
+  archiveDays,
 } from '../js/game.js';
 
 const player = (id, n, extra = {}) => ({
@@ -181,6 +182,40 @@ test('shareText for a win and a loss', () => {
   assert.equal(shareText('Test', 14, [row, row, row, row], true),
     ['Crickle Test #14 4/6', line, line, line, line].join('\n'));
   assert.equal(shareText('IPL', 2, [row], false), `Crickle IPL #2 X/6\n${line}`);
+});
+
+test('puzzleDate is the inverse of puzzleNumber', () => {
+  assert.equal(puzzleDate(1, '2026-12-26'), '2026-12-26');
+  assert.equal(puzzleDate(7, '2026-12-26'), '2027-01-01');
+});
+
+test('archive days clipped at launch', () => {
+  const launch = '2026-12-26';
+  assert.deepEqual(archiveDays(1, launch), []);
+  assert.deepEqual(archiveDays(5, launch), [
+    { n: 1, date: '2026-12-26' }, { n: 2, date: '2026-12-27' },
+    { n: 3, date: '2026-12-28' }, { n: 4, date: '2026-12-29' },
+  ]);
+  const full = archiveDays(40, launch);
+  assert.equal(full.length, 30);
+  assert.equal(full[0].n, 10);
+  assert.equal(full[29].n, 39);
+  assert.deepEqual(archiveDays(40, launch, 2).map(day => day.n), [38, 39]);
+});
+
+test('shareText marks archive games and hints used', () => {
+  const tile = { status: 'hit', dir: null, gap: 0 };
+  const row = {
+    country: 'hit', role: 'hit', bats: 'hit', bowl: 'hit',
+    runs: tile, wk: tile, ba: tile, bo: tile, d: tile,
+  };
+  const first = (n, count, won, opts) =>
+    shareText('Test', n, Array(count).fill(row), won, opts).split('\n')[0];
+  assert.equal(first(9, 4, true, { archive: true }), 'Crickle Test #9 Archive 4/6');
+  assert.equal(first(14, 4, true, { hints: 2 }), 'Crickle Test #14 4/6 💡2');
+  assert.equal(first(9, 4, true, { archive: true, hints: 1 }), 'Crickle Test #9 Archive 4/6 💡1');
+  assert.equal(first(9, 6, false, { hints: 3 }), 'Crickle Test #9 X/6 💡3');
+  assert.equal(first(9, 4, true, { archive: false, hints: 0 }), 'Crickle Test #9 4/6');
 });
 
 test('smoke: real test.json answers all resolve', () => {

@@ -19,6 +19,20 @@ export function puzzleNumber(now, launch) {
   return utcDay(istDateString(now)) - utcDay(launch) + 1;
 }
 
+// The IST date of puzzle n, as "YYYY-MM-DD".
+export function puzzleDate(n, launch) {
+  return new Date((utcDay(launch) + n - 1) * DAY_MS).toISOString().slice(0, 10);
+}
+
+// The puzzles of the `span` days before today, from launch on, oldest first.
+export function archiveDays(todayN, launch, span = 30) {
+  const days = [];
+  for (let n = Math.max(1, todayN - span); n < todayN; n++) {
+    days.push({ n, date: puzzleDate(n, launch) });
+  }
+  return days;
+}
+
 export function answerFor(data, n) {
   const len = data.answers.length;
   // Double modulo so that days before launch (n <= 0) still get an answer.
@@ -107,7 +121,8 @@ const ARROWS = { up: '⬆️', down: '⬇️' };
 const TEXT_TILES = ['country', 'role', 'bats', 'bowl'];
 const NUMBER_TILES = ['runs', 'wk', 'ba', 'bo', 'd'];
 
-export function shareText(label, n, results, won) {
+// opts.archive marks a past day's game; opts.hints counts the hints used.
+export function shareText(label, n, results, won, opts = {}) {
   const rows = results.map(result => [
     ...TEXT_TILES.map(key => SQUARES[result[key]]),
     ...NUMBER_TILES.map(key => {
@@ -116,7 +131,10 @@ export function shareText(label, n, results, won) {
     }),
   ].join(''));
   const score = won ? results.length : 'X';
-  return [`Crickle ${label} #${n} ${score}/${MAX_GUESSES}`, ...rows].join('\n');
+  const archive = opts.archive ? ' Archive' : '';
+  const hints = opts.hints > 0 ? ` 💡${opts.hints}` : '';
+  const title = `Crickle ${label} #${n}${archive} ${score}/${MAX_GUESSES}${hints}`;
+  return [title, ...rows].join('\n');
 }
 
 export function restoreGuesses(ids, players) {
