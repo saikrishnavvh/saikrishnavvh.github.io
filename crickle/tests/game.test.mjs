@@ -126,6 +126,27 @@ test('search matches the full name, ignores blank queries and caps results', () 
   assert.equal(searchPlayers(many, 'smith', none, 3).length, 3);
 });
 
+test('search matches whole aliases', () => {
+  const none = new Set();
+  assert.deepEqual(searchPlayers(players, 'v kohli', none), [kohli]);
+  assert.deepEqual(searchPlayers(players, 'Muralidaran', none), [murali]);
+  const gilchrist = player('5', 'Adam Gilchrist', { al: ['AC Gilchrist'] });
+  assert.deepEqual(searchPlayers([gilchrist], 'ac gil', none), [gilchrist]);
+  assert.deepEqual(searchPlayers([gilchrist], 'c gilch', none), [gilchrist]);
+});
+
+test('search ranks string prefix, then word prefix, then mid-string, before the cap', () => {
+  const none = new Set();
+  const mid = player('m', 'Aakash Ohlan');
+  const word = player('w', 'Sam Lander');
+  const start = player('s', 'Lance Gibbs');
+  const alias = player('a', 'Rohan Perera', { al: ['Lantra Perera'] });
+  const mid2 = player('m2', 'Alan Border');
+  const list = [mid2, mid, word, start, alias];
+  assert.deepEqual(ids(searchPlayers(list, 'lan', none)), ['s', 'a', 'w', 'm2', 'm']);
+  assert.deepEqual(ids(searchPlayers(list, 'lan', none, 2)), ['s', 'a']);
+});
+
 test('unknown saved id dropped', () => {
   assert.deepEqual(restoreGuesses(['253802', 'gone'], players), [kohli]);
   assert.deepEqual(restoreGuesses(['49289', '253802'], players), [herath, kohli]);

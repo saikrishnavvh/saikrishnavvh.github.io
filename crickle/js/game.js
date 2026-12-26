@@ -76,18 +76,26 @@ function normalise(text) {
     .trim().replace(/\s+/g, ' ');
 }
 
+// Lower is better: 0 a name or alias starts with q, 1 a word in one does,
+// 2 q appears elsewhere in one. null means no match.
+function matchRank(player, q) {
+  const names = [player.n, ...player.al].map(normalise);
+  if (names.some(name => name.startsWith(q))) return 0;
+  if (names.some(name => name.split(' ').some(word => word.startsWith(q)))) return 1;
+  return names.some(name => name.includes(q)) ? 2 : null;
+}
+
 export function searchPlayers(players, query, exclude, limit = 8) {
   const q = normalise(query);
   if (!q) return [];
   const found = [];
   for (const player of players) {
-    if (found.length >= limit) break;
     if (exclude.has(player.id)) continue;
-    const name = normalise(player.n);
-    const tokens = [name, ...player.al.map(normalise)].flatMap(s => s.split(' '));
-    if (name.includes(q) || tokens.some(t => t.startsWith(q))) found.push(player);
+    const rank = matchRank(player, q);
+    if (rank !== null) found.push({ player, rank });
   }
-  return found;
+  // The sort is stable, so data order breaks ties within a rank.
+  return found.sort((x, y) => x.rank - y.rank).slice(0, limit).map(f => f.player);
 }
 
 const SQUARES = { hit: '🟩', near: '🟨', miss: '⬜' };
