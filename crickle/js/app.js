@@ -456,8 +456,13 @@ function fitTiles() {
   }
 }
 
+// Block widths follow the page width only, so a height-only resize (the
+// address bar folding away, the keyboard opening) needs no refit.
 let fitFrame = 0;
+let fitWidth = window.innerWidth;
 window.addEventListener('resize', () => {
+  if (window.innerWidth === fitWidth) return;
+  fitWidth = window.innerWidth;
   cancelAnimationFrame(fitFrame);
   fitFrame = requestAnimationFrame(fitTiles);
 });
@@ -468,17 +473,6 @@ function noteSearchHeight() {
   $('play').style.setProperty('--search-h', `${$('search').offsetHeight}px`);
 }
 if ('ResizeObserver' in window) new ResizeObserver(noteSearchHeight).observe($('search'));
-
-// Long single words shrink so they fit the name cell. Sizes follow the
-// pieces left after breakable() splits a word, except that a 9-letter word
-// keeps the smaller size: most then fit whole, and the soft hyphen is only a
-// fallback ("Chandi-mal", never "Chandima-l").
-function fitClass(name) {
-  const longest = Math.max(...breakable(name).split(/[\s\u00AD-]+/).map(w => w.length));
-  if (longest >= 10) return ' longer';
-  const hasNine = name.split(/[\s-]+/).some(word => word.length === 9);
-  return longest >= 8 || hasNine ? ' long' : '';
-}
 
 // A soft hyphen mid-word lets "Wickramasinghe" break as "Wickrama-singhe"
 // in a narrow name cell. Browsers don't hyphenate most surnames on their own.
@@ -511,7 +505,7 @@ function breakable(name) {
 function cardHTML(p, r, index, fresh) {
   const [country, role, bats, bowl, runs, wk, ba, bo, debut] = COLUMNS;
   return `<li class="row card${fresh ? ' fresh' : ''}">
-    <div class="tile name${fitClass(p.n)}" style="--i:0;--ip:0"><span class="visually-hidden">Guess ${index + 1}: ${esc(p.n)}.</span><span class="value" aria-hidden="true">${esc(breakable(p.n))}</span></div>
+    <div class="tile name" style="--i:0;--ip:0"><span class="visually-hidden">Guess ${index + 1}: ${esc(p.n)}.</span><span class="value" aria-hidden="true">${esc(breakable(p.n))}</span></div>
     ${textTile(country, p.c, r.country, 1)}
     ${textTile(role, p.r, r.role, 2)}
     ${textTile(bats, p.h, r.bats, 3)}
@@ -734,8 +728,11 @@ function showFreshCard(calm) {
   const visibleTop = vv ? vv.offsetTop : 0;
   const visibleBottom = visibleTop + (vv ? vv.height : window.innerHeight);
   const box = card.getBoundingClientRect();
-  // The search box and the column header both stick at the top.
-  const covered = $('search').offsetHeight + $('board-head').offsetHeight;
+  // The search box sticks below the top safe-area inset (its CSS top), and
+  // the column header sticks under it.
+  const search = $('search');
+  const insetTop = parseFloat(getComputedStyle(search).top) || 0;
+  const covered = insetTop + search.offsetHeight + $('board-head').offsetHeight;
   const below = box.bottom + 8 - visibleBottom;
   const room = box.top - (visibleTop + covered + 8);
   const delta = Math.min(Math.max(below, 0), room);

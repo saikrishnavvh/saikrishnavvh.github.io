@@ -448,7 +448,6 @@ button { font: inherit; color: inherit; }
     background: var(--plate);
     color: var(--plate-ink);
   }
-  .row .tile.name.long .value, .row .tile.name.longer .value { font-size: 15px; }
   .tile.empty { min-height: 30px; }
   .slot .tile.name {
     min-height: 30px;
