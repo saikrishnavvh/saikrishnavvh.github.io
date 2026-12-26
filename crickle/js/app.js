@@ -2,7 +2,7 @@
 
 import {
   MAX_GUESSES, ARCHIVE_SPAN, puzzleNumber, puzzleDate, archiveDays, puzzleWindow, msToNextPuzzle,
-  formatDate, answerFor, evaluateGuess, searchPlayers, shareText, restoreGuesses,
+  formatDate, answerFor, evaluateGuess, searchPlayers, onlyGuessed, shareText, restoreGuesses,
 } from './game.js';
 import { hintsUnlocked, hintTexts } from './hints.js';
 import { renderCalendar, renderHistory } from './archive.js';
@@ -631,7 +631,9 @@ function closeSuggestions() {
 function renderSuggestions() {
   if (!input.value.trim()) return closeSuggestions();
   if (matches.length === 0) {
-    list.innerHTML = '<li class="empty" role="option" aria-disabled="true">No player by that name in this pool</li>';
+    const why = onlyGuessed(view.data.players, input.value, new Set(view.board.guesses))
+      ? 'Already guessed' : 'No player by that name in this pool';
+    list.innerHTML = `<li class="empty" role="option" aria-disabled="true">${why}</li>`;
   } else {
     list.innerHTML = matches.map((p, i) => `<li role="option" id="opt-${i}" data-i="${i}"
       aria-selected="${i === activeIndex}"><span class="who">${esc(p.n)}</span>

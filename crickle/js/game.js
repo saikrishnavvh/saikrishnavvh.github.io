@@ -142,6 +142,14 @@ export function searchPlayers(players, query, exclude, limit = 8) {
   return found.sort((x, y) => x.rank - y.rank).slice(0, limit).map(f => f.player);
 }
 
+// True when the query names players but every one of them is already
+// guessed, so the search can say "Already guessed" rather than that no
+// player matches.
+export function onlyGuessed(players, query, guessed) {
+  const all = searchPlayers(players, query, new Set(), Infinity);
+  return all.length > 0 && all.every(p => guessed.has(p.id));
+}
+
 const SQUARES = { hit: '🟩', near: '🟨', miss: '⬜' };
 const ARROWS = { up: '⬆️', down: '⬇️' };
 const TEXT_TILES = ['country', 'role', 'bats', 'bowl'];

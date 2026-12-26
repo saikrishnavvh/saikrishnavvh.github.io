@@ -113,18 +113,23 @@ const FLIP = 0.3;   // one block turning over
 const STEP = 0.035; // between blocks; a row of ten lands in about 0.62s
 
 // A new guess row: blocks turn over left to right, numbers count up as
-// they turn, then each arrow nudges the way it points. Returns the
-// timeline, so the result can be queued after it, or null.
+// they turn, then each arrow nudges the way it points. Debut only turns
+// over: a year counting up from 0 reads as noise. The timeline gets a
+// 'landed' label where the last block lands, for the result to time
+// itself against. Returns the timeline, or null.
 export function revealRow(row) {
   if (!on() || !row) return null;
   const tl = tracked();
-  ordered(row).forEach((tile, i) => {
+  const tiles = ordered(row);
+  tl.addLabel('landed', (tiles.length - 1) * STEP + FLIP);
+  tiles.forEach((tile, i) => {
     const at = i * STEP;
     tl.fromTo(tile,
       { rotationX: -90, transformPerspective: 400, transformOrigin: '50% 50%' },
       { rotationX: 0, duration: FLIP, ease: 'back.out(1.3)', clearProps: 'transform' },
       at);
-    const value = tile.classList.contains('num') && tile.querySelector('.value[aria-hidden="true"]');
+    const counts = tile.classList.contains('num') && !tile.classList.contains('c-debut');
+    const value = counts && tile.querySelector('.value[aria-hidden="true"]');
     if (value) countUp(tl, value, at, FLIP);
     const gap = tile.querySelector('.gap[aria-hidden="true"]');
     if (gap) {
@@ -135,25 +140,25 @@ export function revealRow(row) {
   return tl;
 }
 
-// A win, queued after the row's reveal: a small hop runs across the
-// winning row, then the answer card rises in with a little overshoot.
+// A win. The answer card rises in with a little overshoot while the row
+// turns over, landing with its last block, so a phone scrolled to the top
+// never waits on an empty card. Then a small hop runs across the row.
 export function celebrate(row, card, after) {
   if (!on() || !after) return;
-  after.addLabel('landed');
-  after.to(ordered(row), { keyframes: there(0.14, { y: -7 }, { y: 0 }), stagger: 0.035 }, 'landed');
   // The rise overshoots; the fade must not (opacity can't pass 1).
-  after.fromTo(card, { y: 18 }, { y: 0, duration: 0.45, ease: 'back.out(1.6)', clearProps: 'transform' }, 'landed+=0.12');
+  after.fromTo(card, { y: 18 }, { y: 0, duration: 0.45, ease: 'back.out(1.6)', clearProps: 'transform' }, 'landed-=0.45');
   after.fromTo(card, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: 'power2.out', clearProps: 'opacity' }, '<');
+  after.to(ordered(row), { keyframes: there(0.14, { y: -7 }, { y: 0 }), stagger: 0.035 }, 'landed');
 }
 
-// A loss, queued after the row's reveal: the answer card rises and fades
-// in, with no bounce.
+// A loss. The answer card rises and fades in with no bounce, landing with
+// the row's last block.
 export function showAnswer(card, after) {
   if (!on() || !after) return;
   after.fromTo(card,
     { opacity: 0, y: 14 },
     { opacity: 1, y: 0, duration: 0.35, ease: 'power2.out', clearProps: 'opacity,transform' },
-    '>-0.05');
+    'landed-=0.35');
 }
 
 // A guess that can't be taken: a quick side-to-side shake.

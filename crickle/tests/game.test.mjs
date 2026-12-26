@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   MAX_GUESSES, istDateString, puzzleNumber, answerFor, compareText, compareBowling,
-  compareNumber, evaluateGuess, searchPlayers, shareText, restoreGuesses, puzzleDate,
+  compareNumber, evaluateGuess, searchPlayers, onlyGuessed, shareText, restoreGuesses, puzzleDate,
   archiveDays, puzzleWindow, msToNextPuzzle, formatDate, weekday, ARCHIVE_SPAN,
 } from '../js/game.js';
 
@@ -125,6 +125,19 @@ test('search matches the full name, ignores blank queries and caps results', () 
   const many = Array.from({ length: 12 }, (_, i) => player(String(i), `Sam Smith ${i}`));
   assert.equal(searchPlayers(many, 'smith', none).length, 8);
   assert.equal(searchPlayers(many, 'smith', none, 3).length, 3);
+});
+
+test('onlyGuessed is true only when every match is already guessed', () => {
+  assert.equal(onlyGuessed(players, 'kohli', new Set(['253802'])), true);
+  assert.equal(onlyGuessed(players, 'asif', new Set(['1001'])), false);
+  assert.equal(onlyGuessed(players, 'asif', new Set(['1001', '1002'])), true);
+  assert.equal(onlyGuessed(players, 'kohli', new Set()), false);
+  assert.equal(onlyGuessed(players, 'nobody at all', new Set(['253802'])), false);
+  assert.equal(onlyGuessed(players, '   ', new Set(['253802'])), false);
+  // Every match counts, not just the first page of eight.
+  const many = Array.from({ length: 12 }, (_, i) => player(String(i), `Sam Smith ${i}`));
+  const firstEight = new Set(many.slice(0, 8).map(p => p.id));
+  assert.equal(onlyGuessed(many, 'smith', firstEight), false);
 });
 
 test('search ignores apostrophes, full stops and hyphens on both sides', () => {
