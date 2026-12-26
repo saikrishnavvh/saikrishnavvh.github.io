@@ -22,6 +22,8 @@ function parse(text) {
   }
 }
 
+const isPuzzleKey = key => /^[1-9]\d*$/.test(key);
+
 const isObject = value => typeof value === 'object' && value !== null && !Array.isArray(value);
 
 // Rebuilds a board from whatever was saved, so bad values can't leak out.
@@ -86,18 +88,25 @@ export function createStore(storage = browserStorage()) {
     return cleanBoard(n, Object.hasOwn(games, n) ? games[n] : null);
   }
 
-  function saveBoard(fmt, board) {
+  // Only puzzle-number keys, each cleaned, so junk never gets written back.
+  function cleanGames(fmt) {
     const games = readGames(fmt);
+    const clean = {};
+    for (const key of Object.keys(games)) {
+      if (isPuzzleKey(key)) clean[key] = cleanBoard(Number(key), games[key]);
+    }
+    return clean;
+  }
+
+  function saveBoard(fmt, board) {
+    const games = cleanGames(fmt);
     games[board.n] = cleanBoard(board.n, board);
     write(`crickle_games_${fmt}`, games);
   }
 
   // Every game with at least one guess, newest puzzle first.
   function listGames(fmt) {
-    const games = readGames(fmt);
-    return Object.keys(games)
-      .filter(key => /^[1-9]\d*$/.test(key))
-      .map(key => cleanBoard(Number(key), games[key]))
+    return Object.values(cleanGames(fmt))
       .filter(board => board.guesses.length > 0)
       .sort((a, b) => b.n - a.n);
   }
@@ -110,7 +119,11 @@ export function createStore(storage = browserStorage()) {
 
   // A game counts toward stats only when finished on its own puzzle day.
   // Each daily puzzle counts once, and older ones never count.
+  // A board already finished is returned as stored, so reopening it later
+  // can never change its archive flag, its hints or the stats.
   function finishGame(fmt, board, todayN) {
+    const stored = loadBoard(fmt, board.n);
+    if (stored.done) return stored;
     const clean = cleanBoard(board.n, board);
     if (clean.n !== todayN) {
       clean.archive = true;

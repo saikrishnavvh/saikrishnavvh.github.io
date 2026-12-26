@@ -159,6 +159,22 @@ test('listGames skips corrupt entries and orders by number, not text', () => {
   assert.deepEqual(store.listGames('test').map(g => g.n), [10, 2]);
 });
 
+test('saveBoard writes back only integer keys, each cleaned', () => {
+  const storage = memoryStorage({
+    crickle_games_test: JSON.stringify({
+      x: board(1, ['c'], false), '01': board(1, ['d'], false), '-2': board(2, ['e'], false),
+      3: { guesses: ['a', 7], hints: 9, archive: 'yes', extra: 'junk' },
+      4: board(4, ['b'], true),
+    }),
+  });
+  createStore(storage).saveBoard('test', board(2, ['a'], false));
+  const games = JSON.parse(storage.map.get('crickle_games_test'));
+  assert.deepEqual(Object.keys(games).sort(), ['2', '3', '4']);
+  assert.deepEqual(games[3], { n: 3, guesses: ['a'], hints: 3, archive: false, done: false, won: false });
+  assert.deepEqual(games[4], board(4, ['b'], true));
+  assert.deepEqual(games[2], board(2, ['a'], false));
+});
+
 // ---------- finishGame ----------
 
 test('a win is counted in played, wins and the guess distribution', () => {
@@ -190,6 +206,19 @@ test('late finish counts as archive', () => {
   // Day 3 never counted, so day 4's own win starts a new streak.
   winIn(store, 'test', 4, 1);
   assert.equal(store.loadStats('test').current, 1);
+});
+
+test('finishing an already finished board returns it unchanged', () => {
+  const storage = memoryStorage();
+  const store = createStore(storage);
+  // A daily win on day 5, reopened from history on day 6.
+  const daily = winIn(store, 'test', 5, 2);
+  assert.equal(daily.archive, false);
+  const before = storage.map.get('crickle_stats_test');
+  const again = store.finishGame('test', { ...daily, archive: true, hints: 3 }, 6);
+  assert.deepEqual(again, daily);
+  assert.deepEqual(store.loadBoard('test', 5), daily);
+  assert.equal(storage.map.get('crickle_stats_test'), before);
 });
 
 test('an archive loss leaves stats alone', () => {

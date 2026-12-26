@@ -50,6 +50,20 @@ test('hint 2 under first step', () => {
   assert.equal(second(player('x', 10, 60)), 'Took under 100 Test wickets');
 });
 
+test('hint 2 takes wickets only past the first wicket step', () => {
+  // Washington Sundar in the IPL: 888 runs, 40 wickets. Many players have
+  // more runs than him, few have more wickets, but 40 is under one step.
+  const ipl = [
+    player('a', 5000, 10), player('b', 4000, 5), player('c', 3000, 0),
+    player('d', 2000, 2), player('e', 1500, 1), player('f', 300, 60),
+  ];
+  assert.equal(second(player('ws', 888, 40), 'ipl', 'IPL', ipl), 'Scored 500+ IPL runs');
+  // Past the step, the better-ranked wickets side still wins.
+  assert.equal(second(player('ws', 888, 55), 'ipl', 'IPL', ipl), 'Took 50+ IPL wickets');
+  // With runs under their step too, wickets under theirs is still the pick.
+  assert.equal(second(player('x', 300, 40), 'ipl', 'IPL', ipl), 'Took under 50 IPL wickets');
+});
+
 test('hint 2 uses smaller steps for T20I and IPL', () => {
   const t20 = [player('a', 4000, 180), player('b', 3000, 150), player('c', 2000, 90)];
   assert.equal(second(player('x', 1250, 0), 't20i', 'T20I', t20), 'Scored 1,000+ T20I runs');

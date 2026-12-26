@@ -21,9 +21,13 @@ function roleHint({ r, d }) {
 // Runs or wickets, whichever ranks the answer higher among the players.
 function figureHint(answer, players, fmt, label) {
   const rank = key => 1 + players.filter(p => p[key] > answer[key]).length;
-  // No wickets is never worth a hint, however many others also have none.
-  const key = answer.wk > 0 && rank('wk') < rank('runs') ? 'wk' : 'runs';
-  const step = STEPS[fmt][key];
+  const steps = STEPS[fmt];
+  // Wickets are the hint only past one wicket step, or when runs are under
+  // their step too: "Took under 50 IPL wickets" is a weak hint for a player
+  // with 888 runs. No wickets is never worth a hint.
+  const wicketsWorthIt = answer.wk >= steps.wk || answer.runs < steps.runs;
+  const key = answer.wk > 0 && wicketsWorthIt && rank('wk') < rank('runs') ? 'wk' : 'runs';
+  const step = steps[key];
   const floor = Math.floor(answer[key] / step) * step;
   const figure = floor > 0
     ? `${floor.toLocaleString('en-US')}+`
