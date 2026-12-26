@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Crickle</title>
+  <meta name="description" content="Guess the mystery cricketer in six tries. A new player every day in Test, ODI, T20I and IPL.">
+  <meta name="theme-color" content="#eef2ec" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f1d16" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Crickle">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <h1 class="wordmark" aria-label="Crickle">Cr<span class="tittle" aria-hidden="true">ı</span>ckle</h1>
+    <div class="tools">
+      <button type="button" class="icon-btn" id="help-btn" aria-label="How to play">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.25"/><path d="M9.4 9.3a2.7 2.7 0 1 1 3.9 2.4c-.8.4-1.3 1-1.3 1.9v.6"/><circle class="fill" cx="12" cy="17.2" r="1.1"/></svg>
+      </button>
+      <button type="button" class="icon-btn" id="stats-btn" aria-label="Your statistics">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V13M12 20V5M19 20v-9"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Format" id="tabs"></nav>
+
+  <main class="play" id="play" aria-live="off">
+    <div class="over" id="over" hidden>
+      <p class="puzzle" id="puzzle-label"></p>
+      <div class="pips" id="pips" role="img"></div>
+    </div>
+
+    <div class="search" id="search" hidden>
+      <label class="visually-hidden" for="guess-input">Guess a cricketer</label>
+      <input id="guess-input" type="text" autocomplete="off" autocapitalize="words" spellcheck="false"
+             placeholder="Type a cricketer's name"
+             role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suggestions">
+      <ul class="suggestions" id="suggestions" role="listbox" aria-label="Matching players" hidden></ul>
+    </div>
+
+    <p class="notice" id="notice" hidden></p>
+
+    <section class="result" id="result" hidden aria-labelledby="result-title"></section>
+
+    <ol class="guesses" id="guesses" aria-label="Your guesses, newest first"></ol>
+  </main>
+
+  <dialog class="sheet" id="help-dialog" aria-labelledby="help-title">
+    <div class="sheet-head">
+      <h2 id="help-title">How to play</h2>
+      <button type="button" class="icon-btn close" data-close aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="sheet-body">
+      <p>Find the mystery cricketer in six guesses. Each tab has its own player, and a new one arrives every day at midnight India time.</p>
+      <p>Type a name and pick the player from the list. Each guess shows how that player compares with the mystery player in this format.</p>
+      <ul class="legend">
+        <li><span class="swatch tile hit"><span class="mark" aria-hidden="true"></span></span><span><b>Solid, with a tick:</b> exact match.</span></li>
+        <li><span class="swatch tile near"></span><span><b>Striped:</b> close. Numbers within 10%, debut within 3 years, or a bowling style with the same arm or the same type (pace or spin).</span></li>
+        <li><span class="swatch tile miss"></span><span><b>Plain:</b> not close.</span></li>
+      </ul>
+      <p>The arrow on a number points to the answer: <b>↑ +120</b> means the mystery player has 120 more. A dash means the player has no figure there, for example no wickets and so no bowling average.</p>
+      <p class="credit" id="credit"></p>
+    </div>
+  </dialog>
+
+  <dialog class="sheet" id="stats-dialog" aria-labelledby="stats-title">
+    <div class="sheet-head">
+      <h2 id="stats-title">Statistics</h2>
+      <button type="button" class="icon-btn close" data-close aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="sheet-body" id="stats-body"></div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

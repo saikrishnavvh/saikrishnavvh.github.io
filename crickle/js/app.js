@@ -1,0 +1,596 @@
+// DOM for Crickle: tabs, search, guess cards, modals, share.
+
+import {
+  MAX_GUESSES, istDateString, puzzleNumber, answerFor, evaluateGuess,
+  searchPlayers, shareText, restoreGuesses,
+} from './game.js';
+import { createStore } from './store.js';
+
+const FORMATS = [
+  { key: 'test', label: 'Test' },
+  { key: 'odi', label: 'ODI' },
+  { key: 't20i', label: 'T20I' },
+  { key: 'ipl', label: 'IPL' },
+];
+const TAB_KEY = 'crickle_tab';
+const HELP_SEEN_KEY = 'crickle_help_seen';
+const IST_OFFSET_MS = 330 * 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
+const STATUS_WORDS = { hit: 'exact', near: 'close', miss: 'not close' };
+
+const store = createStore();
+const $ = id => document.getElementById(id);
+
+// ---------- small helpers ----------
+
+function esc(value) {
+  return String(value).replace(/[&<>"']/g, ch => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  })[ch]);
+}
+
+function readLocal(key) {
+  try { return localStorage.getItem(key); } catch { return null; }
+}
+function writeLocal(key, value) {
+  try { localStorage.setItem(key, value); } catch { /* storage blocked: fine */ }
+}
+
+// "2026-12-28" -> "28 Dec 2026", read as a calendar date (no time zone shift).
+function fmtDay(iso, month = 'short') {
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('en-GB', {
+    day: 'numeric', month, year: 'numeric', timeZone: 'UTC',
+  });
+}
+
+const intFmt = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
+const avgFmt = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const gapFmt = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
+
+function fmtValue(value, kind) {
+  if (value === null || value === undefined) return '–';
+  if (kind === 'year') return String(value);
+  if (kind === 'avg') return avgFmt.format(value);
+  return intFmt.format(value);
+}
+
+function fmtGap(res, kind) {
+  if (!res.dir || res.gap === null) return '';
+  const arrow = res.dir === 'up' ? '↑' : '↓';
+  const sign = res.dir === 'up' ? '+' : '−';
+  const gap = kind === 'year' ? String(res.gap) : gapFmt.format(res.gap);
+  return `${arrow} ${sign}${gap}`;
+}
+
+function msToNextPuzzle(now = Date.now()) {
+  return DAY_MS - ((now + IST_OFFSET_MS) % DAY_MS);
+}
+
+function fmtCountdown(ms) {
+  const total = Math.max(0, Math.floor(ms / 1000));
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  return [h, m, s].map(x => String(x).padStart(2, '0')).join(':');
+}
+
+let toastTimer;
+function toast(message) {
+  const el = $('toast');
+  el.textContent = message;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+}
+
+// ---------- data ----------
+
+const dataPromises = new Map();
+const loaded = new Map();
+
+function loadData(fmt) {
+  if (!dataPromises.has(fmt)) {
+    const promise = fetch(`data/${fmt}.json`)
+      .then(res => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .then(data => { loaded.set(fmt, data); return data; });
+    // A failed load can be retried on the next tab switch.
+    promise.catch(() => dataPromises.delete(fmt));
+    dataPromises.set(fmt, promise);
+  }
+  return dataPromises.get(fmt);
+}
+
+// ---------- state ----------
+
+// view describes the tab on screen. players are the restored guesses.
+let view = null;
+let openToken = 0;
+let activeFmt = FORMATS.some(f => f.key === readLocal(TAB_KEY)) ? readLocal(TAB_KEY) : 'test';
+
+function buildView(fmt, data) {
+  const n = puzzleNumber(new Date(), data.launch);
+  if (n < 1) return { fmt, data, n, prelaunch: true };
+  const answer = answerFor(data, n);
+  const saved = store.loadBoard(fmt, n);
+  const players = restoreGuesses(saved.guesses, data.players);
+  const won = saved.won && players.some(p => p.id === answer.id);
+  const board = {
+    n,
+    guesses: players.map(p => p.id),
+    won,
+    done: won || players.length >= MAX_GUESSES,
+  };
+  return { fmt, data, n, answer, board, players, prelaunch: false };
+}
+
+async function openTab(fmt) {
+  activeFmt = fmt;
+  writeLocal(TAB_KEY, fmt);
+  renderTabs();
+  const token = ++openToken;
+  let data;
+  try {
+    data = await loadData(fmt);
+  } catch {
+    if (token !== openToken) return;
+    view = null;
+    showMessage(`Couldn't load the ${labelOf(fmt)} players. Check your connection and reload the page.`);
+    return;
+  }
+  if (token !== openToken) return;
+  view = buildView(fmt, data);
+  renderView();
+  renderTabs();
+}
+
+function labelOf(fmt) {
+  return FORMATS.find(f => f.key === fmt).label;
+}
+
+// Reload the board when the IST day has moved on since it was opened.
+function dayChanged() {
+  return view && puzzleNumber(new Date(), view.data.launch) !== view.n;
+}
+
+function checkDay() {
+  renderTabs();
+  if (dayChanged()) {
+    closeSuggestions();
+    $('guess-input').value = '';
+    openTab(view.fmt);
+  }
+}
+
+// ---------- tabs ----------
+
+function tabDone(fmt) {
+  const data = loaded.get(fmt);
+  if (!data) return false;
+  const n = puzzleNumber(new Date(), data.launch);
+  return n >= 1 && store.loadBoard(fmt, n).done;
+}
+
+$('tabs').innerHTML = FORMATS.map(({ key, label }) =>
+  `<button type="button" class="tab" role="tab" id="tab-${key}" data-fmt="${key}"
+    aria-controls="play">${label}<span class="done" hidden aria-label=", done today">✓</span></button>`).join('');
+
+// Updated in place so a focused tab keeps its focus.
+function renderTabs() {
+  for (const { key } of FORMATS) {
+    const btn = $(`tab-${key}`);
+    const selected = key === activeFmt;
+    btn.setAttribute('aria-selected', String(selected));
+    btn.tabIndex = selected ? 0 : -1;
+    btn.querySelector('.done').hidden = !tabDone(key);
+  }
+}
+
+$('tabs').addEventListener('click', event => {
+  const btn = event.target.closest('.tab');
+  if (btn && btn.dataset.fmt !== activeFmt) {
+    closeSuggestions();
+    $('guess-input').value = '';
+    openTab(btn.dataset.fmt);
+  }
+});
+
+$('tabs').addEventListener('keydown', event => {
+  const i = FORMATS.findIndex(f => f.key === activeFmt);
+  let next = null;
+  if (event.key === 'ArrowRight') next = (i + 1) % FORMATS.length;
+  if (event.key === 'ArrowLeft') next = (i + FORMATS.length - 1) % FORMATS.length;
+  if (next === null) return;
+  event.preventDefault();
+  closeSuggestions();
+  $('guess-input').value = '';
+  openTab(FORMATS[next].key).then(() => $(`tab-${FORMATS[next].key}`)?.focus());
+});
+
+// ---------- rendering ----------
+
+function showMessage(html) {
+  $('over').hidden = true;
+  $('search').hidden = true;
+  $('result').hidden = true;
+  $('guesses').innerHTML = '';
+  const notice = $('notice');
+  notice.className = 'notice';
+  notice.innerHTML = html;
+  notice.hidden = false;
+  stopCountdown();
+}
+
+function renderView(freshIndex = -1) {
+  if (view.prelaunch) {
+    showMessage(`<b>Crickle starts on ${esc(fmtDay(view.data.launch, 'long'))}</b>
+      A new cricketer to find every day in each of Test, ODI, T20I and IPL.`);
+    return;
+  }
+  const { board, players, answer, data } = view;
+
+  $('over').hidden = false;
+  $('puzzle-label').innerHTML = `<b>${esc(data.label)} #${view.n}</b> · ${players.length} of ${MAX_GUESSES} guesses`;
+  renderPips();
+
+  $('search').hidden = board.done;
+  const notice = $('notice');
+  if (!board.done && players.length === 0) {
+    notice.className = 'notice quiet';
+    notice.textContent = 'Start typing a name to make your first guess.';
+    notice.hidden = false;
+  } else {
+    notice.hidden = true;
+  }
+
+  // Newest first, so the latest result sits right under the search box.
+  const cards = players.map((p, i) => cardHTML(p, evaluateGuess(p, answer), i, i === freshIndex));
+  $('guesses').innerHTML = cards.reverse().join('');
+
+  if (board.done) renderResult();
+  else {
+    $('result').hidden = true;
+    stopCountdown();
+  }
+}
+
+function renderPips() {
+  const { board, players } = view;
+  const pips = [];
+  for (let i = 0; i < MAX_GUESSES; i++) {
+    let cls = 'pip';
+    if (i < players.length) cls += board.won && i === players.length - 1 ? ' taken' : ' bowled';
+    pips.push(`<span class="${cls}"></span>`);
+  }
+  const el = $('pips');
+  el.innerHTML = pips.join('');
+  el.setAttribute('aria-label', `${MAX_GUESSES - players.length} guesses left`);
+}
+
+function textTile(label, value, status, i) {
+  const shown = value ?? '–';
+  return `<div class="tile ${status}${fitClass(shown)}" style="--i:${i}" aria-label="${esc(`${label}: ${shown}, ${STATUS_WORDS[status]}`)}">
+    ${status === 'hit' ? '<span class="mark" aria-hidden="true"></span>' : ''}
+    <span class="label" aria-hidden="true">${esc(label)}</span>
+    <span class="value" aria-hidden="true">${esc(breakable(shown))}</span>
+  </div>`;
+}
+
+function numTile(label, value, res, kind, i) {
+  const shown = fmtValue(value, kind);
+  const gap = fmtGap(res, kind);
+  const spoken = gap
+    ? `${shown}, ${STATUS_WORDS[res.status]}, answer is ${res.dir === 'up' ? 'higher' : 'lower'} by ${gap.slice(3)}`
+    : `${shown}, ${STATUS_WORDS[res.status]}`;
+  return `<div class="tile num ${res.status}" style="--i:${i}" aria-label="${esc(`${label}: ${spoken}`)}">
+    ${res.status === 'hit' ? '<span class="mark" aria-hidden="true"></span>' : ''}
+    <span class="label" aria-hidden="true">${esc(label)}</span>
+    <span class="value" aria-hidden="true">${esc(shown)}</span>
+    <span class="gap" aria-hidden="true">${esc(gap)}</span>
+  </div>`;
+}
+
+// Long single words shrink so they fit a phone-width tile.
+function fitClass(name) {
+  const longest = Math.max(...breakable(name).split(/[\s\u00AD-]+/).map(w => w.length));
+  if (longest >= 10) return ' longer';
+  return longest >= 8 ? ' long' : '';
+}
+
+// A soft hyphen mid-word lets "Wickramasinghe" break as "Wickrama-singhe"
+// on a phone. Browsers don't hyphenate most surnames on their own.
+// The break goes nearest the middle at a syllable-like point: "a|da" first,
+// then between two consonants as in "Nether|lands".
+const isVowel = ch => /[aeiouy]/i.test(ch);
+function splitPoint(word) {
+  const rules = [
+    i => isVowel(word[i - 1]) && !isVowel(word[i]) && isVowel(word[i + 1]),
+    i => !isVowel(word[i - 1]) && !isVowel(word[i]) && isVowel(word[i + 1]),
+  ];
+  for (const rule of rules) {
+    let best = null;
+    for (let i = 3; i <= word.length - 3; i++) {
+      if (rule(i) && (best === null || Math.abs(i - word.length / 2) <= Math.abs(best - word.length / 2))) best = i;
+    }
+    if (best !== null) return best;
+  }
+  return Math.ceil(word.length / 2);
+}
+
+function breakable(name) {
+  return name.split(' ').map(word => {
+    if (word.length < 10 || word.includes('-')) return word;
+    const at = splitPoint(word);
+    return `${word.slice(0, at)}\u00AD${word.slice(at)}`;
+  }).join(' ');
+}
+
+function cardHTML(p, r, index, fresh) {
+  return `<li class="card${fresh ? ' fresh' : ''}" aria-label="Guess ${index + 1}: ${esc(p.n)}">
+    <div class="tiles">
+      <div class="tile name${fitClass(p.n)}" style="--i:0"><span class="value">${esc(breakable(p.n))}</span></div>
+      ${textTile('Country', p.c, r.country, 1)}
+      ${textTile('Role', p.r, r.role, 2)}
+      ${textTile('Bats', p.h, r.bats, 3)}
+      ${textTile('Bowling', p.b, r.bowl, 4)}
+      ${numTile('Runs', p.runs, r.runs, 'int', 5)}
+      ${numTile('Wickets', p.wk, r.wk, 'int', 6)}
+      ${numTile('Bat avg', p.ba, r.ba, 'avg', 7)}
+      ${numTile('Bowl avg', p.bo, r.bo, 'avg', 8)}
+      ${numTile('Debut', p.d, r.d, 'year', 9)}
+    </div>
+  </li>`;
+}
+
+function renderResult() {
+  const { answer: a, board, players } = view;
+  const heading = board.won
+    ? (players.length === 1 ? 'First ball. Got it in 1.' : `Got it in ${players.length}.`)
+    : 'Out of guesses. The answer was';
+  const facts = [
+    ['Country', a.c], ['Role', a.r], ['Bats', a.h ?? '–'], ['Bowling', a.b],
+    ['Runs', fmtValue(a.runs, 'int')], ['Wickets', fmtValue(a.wk, 'int')],
+    ['Bat avg', fmtValue(a.ba, 'avg')], ['Bowl avg', fmtValue(a.bo, 'avg')],
+    ['Debut', fmtValue(a.d, 'year')],
+  ];
+  const el = $('result');
+  el.innerHTML = `
+    <h2 id="result-title">${esc(heading)}</h2>
+    <p class="answer-name">${esc(a.n)}</p>
+    <dl class="facts">${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+    ${a.ao ? `<p class="asof">Stats as of ${esc(fmtDay(a.ao))}</p>` : '<p class="asof"></p>'}
+    <div class="result-actions">
+      <button type="button" class="btn" id="share-btn">Share result</button>
+      <p class="next">Next ${esc(view.data.label)} player in <b id="countdown">${fmtCountdown(msToNextPuzzle())}</b></p>
+    </div>`;
+  el.hidden = false;
+  $('share-btn').addEventListener('click', share);
+  startCountdown();
+}
+
+// ---------- countdown ----------
+
+let countdownTimer = null;
+function startCountdown() {
+  stopCountdown();
+  countdownTimer = setInterval(() => {
+    const el = $('countdown');
+    if (!el) return stopCountdown();
+    const ms = msToNextPuzzle();
+    el.textContent = fmtCountdown(ms);
+    if (ms < 1000 || dayChanged()) {
+      stopCountdown();
+      setTimeout(checkDay, 1200);
+    }
+  }, 1000);
+}
+function stopCountdown() {
+  if (countdownTimer) clearInterval(countdownTimer);
+  countdownTimer = null;
+}
+
+// ---------- share ----------
+
+async function share() {
+  const { data, n, players, answer, board } = view;
+  const text = shareText(data.label, n, players.map(p => evaluateGuess(p, answer)), board.won)
+    + `\n${location.origin}${location.pathname}`;
+  try {
+    await navigator.clipboard.writeText(text);
+    toast('Copied');
+  } catch {
+    // Clipboard API is missing outside secure contexts; fall back to a selection copy.
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.append(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    area.remove();
+    toast(ok ? 'Copied' : "Couldn't copy. Try again.");
+  }
+}
+
+// ---------- search ----------
+
+const input = $('guess-input');
+const list = $('suggestions');
+let matches = [];
+let activeIndex = -1;
+
+function closeSuggestions() {
+  matches = [];
+  activeIndex = -1;
+  list.hidden = true;
+  list.innerHTML = '';
+  input.setAttribute('aria-expanded', 'false');
+  input.removeAttribute('aria-activedescendant');
+}
+
+function renderSuggestions() {
+  if (!input.value.trim()) return closeSuggestions();
+  if (matches.length === 0) {
+    list.innerHTML = '<li class="empty" role="option" aria-disabled="true">No player by that name in this pool</li>';
+  } else {
+    list.innerHTML = matches.map((p, i) => `<li role="option" id="opt-${i}" data-i="${i}"
+      aria-selected="${i === activeIndex}"><span class="who">${esc(p.n)}</span>
+      <span class="meta">${esc(p.c)} · ${esc(p.d)}</span></li>`).join('');
+  }
+  list.hidden = false;
+  input.setAttribute('aria-expanded', 'true');
+  if (activeIndex >= 0) {
+    input.setAttribute('aria-activedescendant', `opt-${activeIndex}`);
+    $(`opt-${activeIndex}`)?.scrollIntoView({ block: 'nearest' });
+  } else {
+    input.removeAttribute('aria-activedescendant');
+  }
+}
+
+input.addEventListener('input', () => {
+  if (!view || view.prelaunch || view.board.done) return;
+  matches = searchPlayers(view.data.players, input.value, new Set(view.board.guesses), 8);
+  activeIndex = matches.length ? 0 : -1;
+  renderSuggestions();
+});
+
+input.addEventListener('keydown', event => {
+  if (list.hidden) return;
+  if (event.key === 'ArrowDown' && matches.length) {
+    event.preventDefault();
+    activeIndex = (activeIndex + 1) % matches.length;
+    renderSuggestions();
+  } else if (event.key === 'ArrowUp' && matches.length) {
+    event.preventDefault();
+    activeIndex = (activeIndex - 1 + matches.length) % matches.length;
+    renderSuggestions();
+  } else if (event.key === 'Enter') {
+    event.preventDefault();
+    if (activeIndex >= 0) submitGuess(matches[activeIndex]);
+  } else if (event.key === 'Escape') {
+    closeSuggestions();
+  }
+});
+
+// mousedown keeps focus in the input; click does the pick.
+list.addEventListener('mousedown', event => event.preventDefault());
+list.addEventListener('click', event => {
+  const li = event.target.closest('li[data-i]');
+  if (li) submitGuess(matches[Number(li.dataset.i)]);
+});
+
+input.addEventListener('blur', () => setTimeout(closeSuggestions, 150));
+
+function submitGuess(player) {
+  if (!player || !view || view.prelaunch || view.board.done) return;
+  // A page left open across IST midnight must not add to yesterday's board.
+  if (dayChanged()) {
+    closeSuggestions();
+    input.value = '';
+    toast("A new day's puzzle has started");
+    openTab(view.fmt);
+    return;
+  }
+  if (view.board.guesses.includes(player.id)) return;
+
+  const { board, answer, fmt } = view;
+  board.guesses.push(player.id);
+  view.players.push(player);
+  board.won = player.id === answer.id;
+  board.done = board.won || board.guesses.length >= MAX_GUESSES;
+  store.saveBoard(fmt, board);
+  if (board.done) store.recordResult(fmt, board.n, board.won, board.guesses.length);
+
+  closeSuggestions();
+  input.value = '';
+  renderView(view.players.length - 1);
+  renderTabs();
+  if (board.done) {
+    // The result sits at the top, under the tabs.
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
+    $('share-btn').focus({ preventScroll: true });
+  } else {
+    input.focus();
+  }
+}
+
+// ---------- dialogs ----------
+
+function openDialog(dialog) {
+  if (typeof dialog.showModal === 'function') dialog.showModal();
+  else dialog.setAttribute('open', '');
+}
+
+document.querySelectorAll('dialog').forEach(dialog => {
+  dialog.addEventListener('click', event => {
+    // A click on the backdrop lands on the dialog element itself.
+    if (event.target === dialog || event.target.closest('[data-close]')) dialog.close();
+  });
+});
+
+async function openHelp() {
+  let data = loaded.get(activeFmt);
+  if (!data) data = await loadData(activeFmt).catch(() => null);
+  $('credit').textContent = data
+    ? `Data: Wikipedia (figures sourced from ESPNcricinfo) and Cricsheet; as of ${fmtDay(data.builtAt)}.`
+    : 'Data: Wikipedia (figures sourced from ESPNcricinfo) and Cricsheet.';
+  openDialog($('help-dialog'));
+  writeLocal(HELP_SEEN_KEY, '1');
+}
+
+function openStats() {
+  const fmt = activeFmt;
+  const stats = store.loadStats(fmt);
+  const data = loaded.get(fmt);
+  const n = data ? puzzleNumber(new Date(), data.launch) : null;
+  // A skipped day breaks the streak; the stored value catches up at the next result.
+  const current = n !== null && stats.lastN !== null && stats.lastN < n - 1 ? 0 : stats.current;
+  const winPct = stats.played ? Math.round((stats.wins / stats.played) * 100) : 0;
+  const top = Math.max(1, ...stats.dist);
+  const todayWin = view && !view.prelaunch && view.fmt === fmt && view.board.won ? view.board.guesses.length : null;
+
+  $('stats-title').textContent = `${labelOf(fmt)} statistics`;
+  $('stats-body').innerHTML = `
+    <div class="figures">
+      <div><b>${stats.played}</b><span>Played</span></div>
+      <div><b>${winPct}</b><span>Win %</span></div>
+      <div><b>${current}</b><span>Current streak</span></div>
+      <div><b>${stats.max}</b><span>Best streak</span></div>
+    </div>
+    <p class="dist-title">Guesses needed</p>
+    <ol class="dist">${stats.dist.map((count, i) => `<li><span class="k">${i + 1}</span>
+      <span class="bar${todayWin === i + 1 ? ' today' : ''}" style="width:${Math.max(8, (count / top) * 100)}%">${count}</span></li>`).join('')}</ol>
+    ${stats.played ? '' : '<p class="stats-note">Finish a puzzle to start your record.</p>'}`;
+  openDialog($('stats-dialog'));
+}
+
+$('help-btn').addEventListener('click', openHelp);
+$('stats-btn').addEventListener('click', openStats);
+
+// ---------- day rollover ----------
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) checkDay();
+});
+setInterval(checkDay, 60 * 1000);
+
+// ---------- start ----------
+
+renderTabs();
+openTab(activeFmt).then(() => {
+  if (!readLocal(HELP_SEEN_KEY) && view && !view.prelaunch) openHelp();
+});
+// Load the other tabs quietly so their ticks show.
+FORMATS.forEach(({ key }) => loadData(key).then(renderTabs).catch(() => {}));
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+}
+
+// Exposed for debugging in the console only.
+window.crickle = { istDateString, get view() { return view; } };
