@@ -307,9 +307,9 @@ function drawBlock(ctx, x, y, s, { status, dir }) {
 }
 
 // Draws the card on canvas (made CARD_SIZE square). Resolves when drawn.
-// url is accepted for the caller's convenience; the footer always names
-// the public site, so a card made on a local copy still points there.
-export async function drawCard(canvas, { label, n, results, won, archive, hints, url }) {
+// The footer always names the public site, so a card made on a local copy
+// still points there.
+export async function drawCard(canvas, { label, n, results, won, archive, hints }) {
   if (document.fonts?.ready) await document.fonts.ready;
   const model = cardModel({ label, n, results, won, archive, hints });
   const S = CARD_SIZE;

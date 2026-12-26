@@ -595,7 +595,8 @@ function stopCountdown() {
 // iOS Safari only lets navigator.share run straight from the tap, with no
 // await before it, so the card is drawn ahead of time: when the result
 // shows, and again whenever the finished board changes.
-let card = null;   // { key, file, blob, promise, title }
+let card = null;   // { key, file, blob, promise }
+let sharing = false; // a share sheet is open
 let cardToken = 0;
 
 function shareUrl() {
@@ -621,12 +622,12 @@ function prepareCard() {
   if (card && card.key === key) return;
   const token = ++cardToken;
   const { data, n, board } = view;
-  const { results, title } = shareParts();
+  const { results } = shareParts();
   const name = cardFileName(data.label, n);
   const promise = cardBlob({
-    label: data.label, n, results, won: board.won, archive: board.archive, hints: board.hints, url: shareUrl(),
+    label: data.label, n, results, won: board.won, archive: board.archive, hints: board.hints,
   });
-  card = { key, title, file: null, blob: null, promise };
+  card = { key, file: null, blob: null, promise };
   promise.then(blob => {
     if (token !== cardToken) return;
     card.blob = blob;
@@ -636,8 +637,11 @@ function prepareCard() {
   });
 }
 
-// Runs inside the click: the first await is navigator.share itself.
+// Runs inside the click: the first await is navigator.share itself. A tap
+// while the share sheet is still open is ignored; otherwise share() would
+// reject with InvalidStateError and fall through to an unasked-for copy.
 async function share() {
+  if (sharing) return;
   if (playable() && view.board.done) prepareCard();
   const ready = card && card.key === cardKey() ? card : null;
   const { text, title } = shareParts();
@@ -645,12 +649,15 @@ async function share() {
 
   const file = ready?.file;
   if (file && navigator.canShare?.({ files: [file] })) {
+    sharing = true;
     try {
       await navigator.share({ files: [file], text: caption });
       return;
     } catch (err) {
       if (err?.name === 'AbortError') return; // the player closed the share sheet
       // Anything else: try the clipboard instead.
+    } finally {
+      sharing = false;
     }
   }
 
