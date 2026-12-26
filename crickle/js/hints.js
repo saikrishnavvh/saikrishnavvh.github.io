@@ -13,9 +13,10 @@ export function hintsUnlocked(wrongGuesses) {
   return Math.max(0, Math.min(3, wrongGuesses - 1));
 }
 
-function roleHint({ r, d }) {
+// d is the debut year in this format, so the hint names the format.
+function roleHint({ r, d }, label) {
   const article = r === 'All-rounder' ? 'An' : 'A';
-  return `${article} ${r} who debuted in the ${Math.floor(d / 10) * 10}s`;
+  return `${article} ${r} who made his ${label} debut in the ${Math.floor(d / 10) * 10}s`;
 }
 
 // Runs or wickets, whichever ranks the answer higher among the players.
@@ -36,11 +37,12 @@ function figureHint(answer, players, fmt, label) {
   return `${verb} ${figure} ${label} ${unit}`;
 }
 
+// Hyphens split too: "Inzamam-ul-Haq" gives "I. U. H.".
 function initials(name) {
-  return name.split(' ').filter(Boolean).map(word => `${word[0].toUpperCase()}.`).join(' ');
+  return name.split(/[\s-]+/).filter(Boolean).map(word => `${word[0].toUpperCase()}.`).join(' ');
 }
 
 // label is the tab's name (Test, ODI, T20I, IPL); players is that tab's list.
 export function hintTexts(answer, players, fmt, label) {
-  return [roleHint(answer), figureHint(answer, players, fmt, label), initials(answer.n)];
+  return [roleHint(answer, label), figureHint(answer, players, fmt, label), initials(answer.n)];
 }
