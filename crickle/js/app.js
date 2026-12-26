@@ -244,7 +244,6 @@ function renderView(freshIndex = -1) {
 
   $('over').hidden = false;
   $('puzzle-label').innerHTML = `<b>${esc(data.label)} #${view.n}</b> · ${board.guesses.length} of ${MAX_GUESSES} guesses`;
-  renderPips();
 
   $('search').hidden = board.done;
   const notice = $('notice');
@@ -256,9 +255,14 @@ function renderView(freshIndex = -1) {
     notice.hidden = true;
   }
 
-  // Newest first, so the latest result sits right under the search box.
-  const cards = players.map((p, i) => cardHTML(p, evaluateGuess(p, answer), i, i === freshIndex));
-  $('guesses').innerHTML = cards.reverse().join('');
+  // Six rows from the start, first guess at the top, as in Wordle.
+  const rows = [];
+  for (let i = 0; i < MAX_GUESSES; i++) {
+    rows.push(i < players.length
+      ? cardHTML(players[i], evaluateGuess(players[i], answer), i, i === freshIndex)
+      : slotHTML(i, board.done ? 'unused' : i === players.length ? 'next' : ''));
+  }
+  $('guesses').innerHTML = rows.join('');
 
   if (board.done) renderResult();
   else {
@@ -267,18 +271,10 @@ function renderView(freshIndex = -1) {
   }
 }
 
-function renderPips() {
-  const { board } = view;
-  const used = board.guesses.length;
-  const pips = [];
-  for (let i = 0; i < MAX_GUESSES; i++) {
-    let cls = 'pip';
-    if (i < used) cls += board.won && i === used - 1 ? ' taken' : ' bowled';
-    pips.push(`<span class="${cls}"></span>`);
-  }
-  const el = $('pips');
-  el.innerHTML = pips.join('');
-  el.setAttribute('aria-label', `${MAX_GUESSES - used} guesses left`);
+// An empty row: a slim strip that becomes a card when that guess is made.
+function slotHTML(index, state) {
+  const spoken = state === 'unused' ? ', not used' : ', empty';
+  return `<li class="slot${state ? ` ${state}` : ''}">Guess ${index + 1}<span class="visually-hidden">${spoken}</span></li>`;
 }
 
 function textTile(label, value, status, i) {
@@ -510,25 +506,28 @@ function submitGuess(player) {
   }
   if (view.board.guesses.includes(player.id)) return;
 
-  const { board, answer, fmt } = view;
+  const { board, answer, fmt, data } = view;
   board.guesses.push(player.id);
   view.players.push(player);
   board.won = player.id === answer.id;
   board.done = board.won || board.guesses.length >= MAX_GUESSES;
-  store.saveBoard(fmt, board);
-  if (board.done) store.recordResult(fmt, board.n, board.won, board.guesses.length);
+  if (board.done) view.board = store.finishGame(fmt, board, puzzleNumber(new Date(), data.launch));
+  else store.saveBoard(fmt, board);
 
   closeSuggestions();
   input.value = '';
   renderView(view.players.length - 1);
   renderTabs();
-  if (board.done) {
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (view.board.done) {
     // The result sits at the top, under the tabs.
-    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
     $('share-btn').focus({ preventScroll: true });
   } else {
-    input.focus();
+    // Rows fill top-down, so on a phone the new card can fall below the fold.
+    input.focus({ preventScroll: true });
+    $('guesses').querySelector('.card.fresh')
+      ?.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
   }
 }
 

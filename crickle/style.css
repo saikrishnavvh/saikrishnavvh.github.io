@@ -164,7 +164,7 @@ button { font: inherit; color: inherit; }
 }
 .tab[aria-selected="true"] .done { color: inherit; }
 
-/* The over: one ball per guess */
+/* Puzzle line */
 
 .over {
   display: flex;
@@ -179,37 +179,6 @@ button { font: inherit; color: inherit; }
   color: var(--ink-soft);
 }
 .puzzle b { color: var(--ink); font-weight: 600; }
-
-.pips { display: flex; gap: 7px; }
-.pip {
-  width: 15px;
-  height: 15px;
-  border-radius: 50%;
-  border: 1.5px solid var(--ink-soft);
-  opacity: .55;
-}
-.pip.bowled {
-  opacity: 1;
-  border-color: var(--ball);
-  background:
-    linear-gradient(90deg, transparent 44%, rgba(255,255,255,.7) 44% 56%, transparent 56%),
-    var(--ball);
-}
-.pip.taken {
-  opacity: 1;
-  border-color: var(--hit);
-  background: var(--hit);
-  position: relative;
-}
-.pip.taken::after {
-  content: "";
-  position: absolute;
-  left: 4px; top: 1.5px;
-  width: 3px; height: 6.5px;
-  border: solid var(--hit-ink);
-  border-width: 0 1.8px 1.8px 0;
-  transform: rotate(45deg);
-}
 
 /* Search */
 
@@ -274,6 +243,27 @@ button { font: inherit; color: inherit; }
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* An empty row: a slim strip until that guess is made. */
+.slot {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-tile);
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+.slot.next {
+  border-color: color-mix(in srgb, var(--ink) 45%, transparent);
+  background: var(--surface);
+  color: var(--ink);
+}
+.slot.unused {
+  border-style: dashed;
+  opacity: .5;
 }
 
 .tiles {
