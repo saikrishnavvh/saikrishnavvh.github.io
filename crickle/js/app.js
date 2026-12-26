@@ -422,10 +422,14 @@ function textTile(col, value, status, i) {
 
 function numTile(col, value, res, kind, i) {
   const shown = fmtValue(value, kind);
-  const gap = fmtGap(res, kind);
-  const spoken = gap
-    ? `${shown}, ${STATUS_WORDS[res.status]}, answer is ${res.dir === 'up' ? 'higher' : 'lower'} by ${gap.slice(3)}`
-    : `${shown}, ${STATUS_WORDS[res.status]}`;
+  // Debut shows only the arrow: the year gap gives the answer away too easily.
+  const year = kind === 'year';
+  const gap = year ? (res.dir && res.gap !== null ? (res.dir === 'up' ? '↑' : '↓') : '') : fmtGap(res, kind);
+  const spoken = !gap
+    ? `${shown}, ${STATUS_WORDS[res.status]}`
+    : year
+      ? `${shown}, ${STATUS_WORDS[res.status]}, answer debuted ${res.dir === 'up' ? 'later' : 'earlier'}`
+      : `${shown}, ${STATUS_WORDS[res.status]}, answer is ${res.dir === 'up' ? 'higher' : 'lower'} by ${gap.slice(3)}`;
   return `<div class="tile num ${res.status} c-${col.key}" style="--i:${i};--ip:${col.ip}">
     <span class="visually-hidden">${esc(`${col.label}: ${spoken}.`)}</span>
     ${res.status === 'hit' ? '<span class="mark" aria-hidden="true"></span>' : ''}
