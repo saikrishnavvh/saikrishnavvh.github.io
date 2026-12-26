@@ -1,12 +1,14 @@
 // Crickle service worker. Bump CACHE when any shell file changes.
-const CACHE = 'crickle-v4';
+const CACHE = 'crickle-v5';
 
 const SHELL = [
   './',
   'index.html',
   'style.css',
   'js/app.js',
+  'js/archive.js',
   'js/game.js',
+  'js/hints.js',
   'js/store.js',
   'manifest.webmanifest',
   'icons/icon.svg',

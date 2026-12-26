@@ -20,6 +20,9 @@
   <header class="masthead">
     <h1 class="wordmark" aria-label="Crickle">Cr<span class="tittle" aria-hidden="true">ı</span>ckle</h1>
     <div class="tools">
+      <button type="button" class="icon-btn" id="archive-btn" aria-label="Archive">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.75" y="5.25" width="16.5" height="15" rx="2"/><path d="M3.75 10h16.5M8 3v4M16 3v4"/><circle class="fill" cx="8.5" cy="14.25" r="1.1"/><circle class="fill" cx="12" cy="14.25" r="1.1"/><circle class="fill" cx="15.5" cy="14.25" r="1.1"/></svg>
+      </button>
       <button type="button" class="icon-btn" id="help-btn" aria-label="How to play">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.25"/><path d="M9.4 9.3a2.7 2.7 0 1 1 3.9 2.4c-.8.4-1.3 1-1.3 1.9v.6"/><circle class="fill" cx="12" cy="17.2" r="1.1"/></svg>
       </button>
@@ -37,7 +40,10 @@
   <div id="play" role="tabpanel" aria-labelledby="tab-test">
     <div class="over" id="over" hidden>
       <p class="puzzle" id="puzzle-label"></p>
+      <button type="button" class="pill" id="today-btn" hidden>Back to today</button>
     </div>
+
+    <ol class="hints" id="hints" aria-label="Hints" hidden></ol>
 
     <div class="search" id="search" hidden>
       <label class="visually-hidden" for="guess-input">Guess a cricketer</label>
@@ -72,8 +78,20 @@
       </ul>
       <p>Role comes from the player's record in that format: a stumping makes a Wicket-keeper; half a wicket a match or more makes a Bowler, or an All-rounder with a batting average of 25+ in Tests, 12+ runs a match in ODIs, or 9.5+ runs a match in T20Is and the IPL; anyone else is a Batter. A few famous players are set by hand.</p>
       <p>The arrow on a number points to the answer: <b>↑ +120</b> means the mystery player has 120 more. A dash means the player has no figure there, for example no wickets and so no bowling average.</p>
+      <p><b>Hints.</b> After your 2nd wrong guess you can open hint 1, the player's role and debut decade. Hint 2, a career milestone in this format, opens after the 3rd, and hint 3, his initials, after the 4th. A hint shows only when you tap it, and it costs no guesses. Your shared result shows 💡 and how many you used.</p>
+      <p><b>Archive.</b> The calendar button shows the last 30 days for this tab. Play a day you missed, finish one you started, or look back at a finished board. Archive games don't count toward your stats or streak.</p>
       <p class="credit" id="credit"></p>
     </div>
+  </dialog>
+
+  <dialog class="sheet" id="archive-dialog" aria-labelledby="archive-title">
+    <div class="sheet-head">
+      <h2 id="archive-title">Archive</h2>
+      <button type="button" class="icon-btn close" data-close aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="sheet-body" id="archive-body"></div>
   </dialog>
 
   <dialog class="sheet" id="stats-dialog" aria-labelledby="stats-title">

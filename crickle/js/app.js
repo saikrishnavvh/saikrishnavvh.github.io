@@ -1,9 +1,11 @@
-// DOM for Crickle: tabs, search, guess cards, modals, share.
+// DOM for Crickle: tabs, search, guess cards, hints, modals, share.
 
 import {
-  MAX_GUESSES, puzzleNumber, answerFor, evaluateGuess,
+  MAX_GUESSES, puzzleNumber, puzzleDate, archiveDays, answerFor, evaluateGuess,
   searchPlayers, shareText, restoreGuesses,
 } from './game.js';
+import { hintsUnlocked, hintTexts } from './hints.js';
+import { renderCalendar, renderHistory } from './archive.js';
 import { createStore } from './store.js';
 
 const FORMATS = [
@@ -17,6 +19,8 @@ const HELP_SEEN_KEY = 'crickle_help_seen';
 const IST_OFFSET_MS = 330 * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const STATUS_WORDS = { hit: 'exact', near: 'close', miss: 'not close' };
+// Days before today that the calendar offers.
+const ARCHIVE_SPAN = 30;
 
 const store = createStore();
 const $ = id => document.getElementById(id);
@@ -41,6 +45,14 @@ function fmtDay(iso, month = 'short') {
   const [y, m, d] = iso.split('-').map(Number);
   return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('en-GB', {
     day: 'numeric', month, year: 'numeric', timeZone: 'UTC',
+  });
+}
+
+// "2026-12-26" -> "26 Dec".
+function fmtDayMonth(iso) {
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('en-GB', {
+    day: 'numeric', month: 'short', timeZone: 'UTC',
   });
 }
 
@@ -106,24 +118,31 @@ function loadData(fmt) {
 
 // ---------- state ----------
 
-// view describes the tab on screen. players are the restored guesses.
+// view describes the puzzle on screen. players are the restored guesses.
+// mode is 'daily' for today's puzzle and 'archive' for an earlier one.
+// open says whether the day can still be played (today, or inside the
+// archive window when the view was opened); it stays fixed while the view
+// is on screen, so an archive board left open past midnight stays playable.
 let view = null;
 let openToken = 0;
 let activeFmt = FORMATS.some(f => f.key === readLocal(TAB_KEY)) ? readLocal(TAB_KEY) : 'test';
 
-function buildView(fmt, data) {
-  const n = puzzleNumber(new Date(), data.launch);
-  if (n < 1) return { fmt, data, n, prelaunch: true };
+function buildView(fmt, data, wanted = null) {
+  const todayN = puzzleNumber(new Date(), data.launch);
+  if (todayN < 1) return { fmt, data, n: todayN, mode: 'daily', prelaunch: true };
+  const n = Number.isInteger(wanted) && wanted >= 1 && wanted < todayN ? wanted : todayN;
+  const mode = n === todayN ? 'daily' : 'archive';
   const answer = answerFor(data, n);
-  // A build run with --allow-missing-answers can leave today's answer id
-  // with no player; show a notice instead of a board that can't be scored.
-  if (!answer) return { fmt, data, n, prelaunch: false, unavailable: true };
+  // A build run with --allow-missing-answers can leave an answer id with no
+  // player; show a notice instead of a board that can't be scored.
+  if (!answer) return { fmt, data, n, mode, prelaunch: false, unavailable: true };
   // The board keeps its saved ids and done/won, so a data refresh that drops
   // a guessed player never reopens a finished board. Cards show only the
   // players that still resolve.
   const board = store.loadBoard(fmt, n);
   const players = restoreGuesses(board.guesses, data.players);
-  return { fmt, data, n, answer, board, players, prelaunch: false };
+  const open = mode === 'daily' || n >= todayN - ARCHIVE_SPAN;
+  return { fmt, data, n, mode, open, answer, board, players, prelaunch: false };
 }
 
 // True when the tab on screen has a board to play or show.
@@ -131,7 +150,17 @@ function playable() {
   return Boolean(view && !view.prelaunch && !view.unavailable);
 }
 
-async function openTab(fmt) {
+// True when the board on screen takes guesses and hints.
+function canGuess() {
+  return playable() && view.open && !view.board.done;
+}
+
+function openTab(fmt) {
+  return openPuzzle(fmt);
+}
+
+// Opens puzzle n of a tab, or today's when n is null or out of range.
+async function openPuzzle(fmt, n = null) {
   activeFmt = fmt;
   writeLocal(TAB_KEY, fmt);
   renderTabs();
@@ -146,7 +175,7 @@ async function openTab(fmt) {
     return;
   }
   if (token !== openToken) return;
-  view = buildView(fmt, data);
+  view = buildView(fmt, data, n);
   renderView();
   renderTabs();
 }
@@ -155,9 +184,10 @@ function labelOf(fmt) {
   return FORMATS.find(f => f.key === fmt).label;
 }
 
-// Reload the board when the IST day has moved on since it was opened.
+// True when the IST day has moved on since a daily view was opened.
+// An archive view never moves.
 function dayChanged() {
-  return view && puzzleNumber(new Date(), view.data.launch) !== view.n;
+  return Boolean(view && view.mode === 'daily' && puzzleNumber(new Date(), view.data.launch) !== view.n);
 }
 
 function checkDay() {
@@ -219,6 +249,7 @@ $('tabs').addEventListener('keydown', event => {
 
 function showMessage(html) {
   $('over').hidden = true;
+  $('hints').hidden = true;
   $('search').hidden = true;
   $('result').hidden = true;
   $('guesses').innerHTML = '';
@@ -236,20 +267,27 @@ function renderView(freshIndex = -1) {
     return;
   }
   if (view.unavailable) {
-    showMessage(`<b>Today's puzzle is unavailable</b>
-      Today's ${esc(view.data.label)} player is missing from the data. Try another tab, or come back tomorrow.`);
+    const which = view.mode === 'daily' ? "Today's" : 'This';
+    showMessage(`<b>${which} puzzle is unavailable</b>
+      ${which} ${esc(view.data.label)} player is missing from the data. Try another tab, or come back tomorrow.`);
+    renderLabel();
     return;
   }
-  const { board, players, answer, data } = view;
+  const { board, players, answer } = view;
+  const live = canGuess();
 
-  $('over').hidden = false;
-  $('puzzle-label').innerHTML = `<b>${esc(data.label)} #${view.n}</b> · ${board.guesses.length} of ${MAX_GUESSES} guesses`;
+  renderLabel();
+  renderHints();
 
-  $('search').hidden = board.done;
+  $('search').hidden = !live;
   const notice = $('notice');
-  if (!board.done && board.guesses.length === 0) {
+  if (live && board.guesses.length === 0) {
     notice.className = 'notice quiet';
     notice.textContent = 'Start typing a name to make your first guess.';
+    notice.hidden = false;
+  } else if (!live && !board.done) {
+    notice.className = 'notice quiet';
+    notice.textContent = `This puzzle is older than ${ARCHIVE_SPAN} days, so it can't be finished now.`;
     notice.hidden = false;
   } else {
     notice.hidden = true;
@@ -260,7 +298,7 @@ function renderView(freshIndex = -1) {
   for (let i = 0; i < MAX_GUESSES; i++) {
     rows.push(i < players.length
       ? cardHTML(players[i], evaluateGuess(players[i], answer), i, i === freshIndex)
-      : slotHTML(i, board.done ? 'unused' : i === players.length ? 'next' : ''));
+      : slotHTML(i, !live ? 'unused' : i === players.length ? 'next' : ''));
   }
   $('guesses').innerHTML = rows.join('');
 
@@ -270,6 +308,83 @@ function renderView(freshIndex = -1) {
     stopCountdown();
   }
 }
+
+// True when the board on screen is, or will be, an archive game. A
+// finished board keeps the flag it was saved with, so a daily game looked
+// at on a later day is not called an archive game.
+function isArchiveGame() {
+  if (view.mode !== 'archive') return false;
+  return !view.board || !view.board.done || view.board.archive;
+}
+
+// "Test #14 · 26 Dec", or "Test #9 · 21 Dec · Archive" with a way back.
+function renderLabel() {
+  const { data, n, mode } = view;
+  $('over').hidden = false;
+  const archive = isArchiveGame() ? ' · <span class="tag">Archive</span>' : '';
+  $('puzzle-label').innerHTML = `<b>${esc(data.label)} #${n}</b> · ${esc(fmtDayMonth(puzzleDate(n, data.launch)))}${archive}`;
+  $('today-btn').hidden = mode !== 'archive';
+}
+
+// ---------- hints ----------
+
+// Three slots: locked, ready to show, or shown. A finished board keeps the
+// hints that were shown and offers no more.
+function renderHints() {
+  const el = $('hints');
+  const { board, answer, data, fmt } = view;
+  const live = canGuess();
+  if (!live && board.hints === 0) {
+    el.hidden = true;
+    el.innerHTML = '';
+    return;
+  }
+  const texts = hintTexts(answer, data.players, fmt, data.label);
+  // An unfinished board has no right guess, so every guess is a wrong one.
+  const unlocked = live ? hintsUnlocked(board.guesses.length) : 0;
+  const slots = [1, 2, 3].map(k => {
+    if (k <= board.hints) {
+      return `<li class="hint shown" id="hint-${k}" tabindex="-1"><span class="k">Hint ${k}</span>${esc(texts[k - 1])}</li>`;
+    }
+    if (!live) return '';
+    if (k <= unlocked && k === board.hints + 1) {
+      return `<li class="hint ready"><button type="button" data-hint="${k}">Show hint ${k}</button></li>`;
+    }
+    if (k <= unlocked) return `<li class="hint locked">Hint ${k} opens after hint ${k - 1}</li>`;
+    return `<li class="hint locked">Hint ${k} unlocks after ${k + 1} wrong guesses</li>`;
+  });
+  el.innerHTML = slots.join('');
+  el.classList.toggle('finished', !live);
+  el.hidden = false;
+}
+
+function revealHint(k) {
+  if (!canGuess()) return;
+  // A daily page left open across IST midnight must not touch yesterday's board.
+  if (dayChanged()) {
+    toast("A new day's puzzle has started");
+    openTab(view.fmt);
+    return;
+  }
+  const { board } = view;
+  if (k !== board.hints + 1 || k > hintsUnlocked(board.guesses.length)) return;
+  board.hints = k;
+  if (view.mode === 'archive') board.archive = true;
+  store.saveBoard(view.fmt, board);
+  renderHints();
+  $(`hint-${k}`)?.focus({ preventScroll: true });
+}
+
+$('hints').addEventListener('click', event => {
+  const btn = event.target.closest('button[data-hint]');
+  if (btn) revealHint(Number(btn.dataset.hint));
+});
+
+$('today-btn').addEventListener('click', () => {
+  closeSuggestions();
+  $('guess-input').value = '';
+  openTab(view.fmt);
+});
 
 // An empty row: a slim strip that becomes a card when that guess is made.
 function slotHTML(index, state) {
@@ -373,11 +488,16 @@ function renderResult() {
     ${a.ao ? `<p class="asof">Stats as of ${esc(fmtDay(a.ao))}</p>` : '<p class="asof"></p>'}
     <div class="result-actions">
       <button type="button" class="btn" id="share-btn">Share result</button>
-      <p class="next">Next ${esc(view.data.label)} player in <b id="countdown">${fmtCountdown(msToNextPuzzle())}</b></p>
+      ${view.mode === 'daily'
+    ? `<p class="next">Next ${esc(view.data.label)} player in <b id="countdown">${fmtCountdown(msToNextPuzzle())}</b></p>`
+    : `<p class="next">${board.archive
+      ? "An archive game. It doesn't count toward your stats."
+      : 'Played as a daily game on its day.'}</p>`}
     </div>`;
   el.hidden = false;
   $('share-btn').addEventListener('click', share);
-  startCountdown();
+  if (view.mode === 'daily') startCountdown();
+  else stopCountdown();
 }
 
 // ---------- countdown ----------
@@ -405,7 +525,8 @@ function stopCountdown() {
 
 async function share() {
   const { data, n, players, answer, board } = view;
-  const text = shareText(data.label, n, players.map(p => evaluateGuess(p, answer)), board.won)
+  const text = shareText(data.label, n, players.map(p => evaluateGuess(p, answer)), board.won,
+    { archive: board.archive, hints: board.hints })
     + `\n${location.origin}${location.pathname}`;
   try {
     await navigator.clipboard.writeText(text);
@@ -461,7 +582,7 @@ function renderSuggestions() {
 }
 
 input.addEventListener('input', () => {
-  if (!playable() || view.board.done) return;
+  if (!canGuess()) return;
   matches = searchPlayers(view.data.players, input.value, new Set(view.board.guesses), 8);
   activeIndex = matches.length ? 0 : -1;
   renderSuggestions();
@@ -495,8 +616,9 @@ list.addEventListener('click', event => {
 input.addEventListener('blur', () => setTimeout(closeSuggestions, 150));
 
 function submitGuess(player) {
-  if (!player || !playable() || view.board.done) return;
-  // A page left open across IST midnight must not add to yesterday's board.
+  if (!player || !canGuess()) return;
+  // A daily page left open across IST midnight must not add to yesterday's
+  // board. An archive page stays on its day.
   if (dayChanged()) {
     closeSuggestions();
     input.value = '';
@@ -507,6 +629,9 @@ function submitGuess(player) {
   if (view.board.guesses.includes(player.id)) return;
 
   const { board, answer, fmt, data } = view;
+  // An archive game is marked from its first save, so history tags it
+  // while it is still in progress.
+  if (view.mode === 'archive') board.archive = true;
   board.guesses.push(player.id);
   view.players.push(player);
   board.won = player.id === answer.id;
@@ -524,11 +649,28 @@ function submitGuess(player) {
     window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
     $('share-btn').focus({ preventScroll: true });
   } else {
-    // Rows fill top-down, so on a phone the new card can fall below the fold.
     input.focus({ preventScroll: true });
-    $('guesses').querySelector('.card.fresh')
-      ?.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
+    showFreshCard(calm);
   }
+}
+
+// Rows fill top-down, so on a phone the new card can fall below the fold,
+// or behind the on-screen keyboard. The search box is sticky, so scrolling
+// down keeps it at the top of the screen; this scrolls just far enough to
+// bring the new card above the keyboard, and never so far that the card's
+// top slides under the search box.
+function showFreshCard(calm) {
+  const card = $('guesses').querySelector('.card.fresh');
+  if (!card) return;
+  const vv = window.visualViewport;
+  const visibleTop = vv ? vv.offsetTop : 0;
+  const visibleBottom = visibleTop + (vv ? vv.height : window.innerHeight);
+  const box = card.getBoundingClientRect();
+  const searchHeight = $('search').offsetHeight;
+  const below = box.bottom + 8 - visibleBottom;
+  const room = box.top - (visibleTop + searchHeight + 8);
+  const delta = Math.min(Math.max(below, 0), room);
+  if (delta > 0) window.scrollBy({ top: delta, behavior: calm ? 'auto' : 'smooth' });
 }
 
 // ---------- dialogs ----------
@@ -566,7 +708,8 @@ function openStats() {
   // Saved counts are coerced to whole numbers before they reach the page.
   const dist = stats.dist.map(c => Math.max(0, Math.trunc(Number(c)) || 0));
   const top = Math.max(1, ...dist);
-  const todayWin = playable() && view.fmt === fmt && view.board.won ? view.board.guesses.length : null;
+  const todayWin = playable() && view.fmt === fmt && view.mode === 'daily' && view.board.won
+    ? view.board.guesses.length : null;
 
   $('stats-title').textContent = `${labelOf(fmt)} statistics`;
   $('stats-body').innerHTML = `
@@ -579,10 +722,53 @@ function openStats() {
     <p class="dist-title">Guesses needed</p>
     <ol class="dist">${dist.map((count, i) => `<li><span class="k">${i + 1}</span>
       <span class="bar${todayWin === i + 1 ? ' today' : ''}" style="width:${Math.max(8, (count / top) * 100)}%">${count}</span></li>`).join('')}</ol>
-    ${stats.played ? '' : '<p class="stats-note">Finish a puzzle to start your record.</p>'}`;
+    ${stats.played ? '' : '<p class="stats-note">Finish a puzzle to start your record.</p>'}
+    <p class="nohint"><b>${stats.noHintWins}</b> Wins without hints</p>
+    <p class="note-small">Stats count daily games only: archive games are kept in your history.</p>
+    <h3 class="dist-title">Your history</h3>
+    <div id="history"></div>`;
+  if (data) {
+    renderHistory($('history'), store.listGames(fmt), data.launch, picked => {
+      $('stats-dialog').close();
+      pickPuzzle(fmt, picked);
+    });
+  }
   openDialog($('stats-dialog'));
 }
 
+function pickPuzzle(fmt, n) {
+  closeSuggestions();
+  $('guess-input').value = '';
+  openPuzzle(fmt, n).then(() => window.scrollTo({ top: 0 }));
+}
+
+async function openArchive() {
+  const fmt = activeFmt;
+  const data = loaded.get(fmt) || await loadData(fmt).catch(() => null);
+  const body = $('archive-body');
+  $('archive-title').textContent = `${labelOf(fmt)} archive`;
+  const todayN = data ? puzzleNumber(new Date(), data.launch) : 0;
+  if (!data) {
+    body.innerHTML = `<p>Couldn't load the ${esc(labelOf(fmt))} players. Check your connection and try again.</p>`;
+  } else if (todayN < 1) {
+    body.innerHTML = `<p class="stats-note">Crickle starts on ${esc(fmtDay(data.launch, 'long'))}.</p>`;
+  } else {
+    const days = archiveDays(todayN, data.launch, ARCHIVE_SPAN);
+    body.innerHTML = `<p class="cal-note">${days.length
+      ? `The last ${days.length === 1 ? 'day' : `${days.length} days`} and today. Tap a day to play it or look back at it.`
+      : 'No past puzzles yet. Each day joins the archive once it is over.'}
+      Archive games don't count toward your stats.</p>
+      <div id="calendar"></div>`;
+    const games = new Map(store.listGames(fmt).map(game => [game.n, game]));
+    renderCalendar($('calendar'), days, todayN, games, picked => {
+      $('archive-dialog').close();
+      pickPuzzle(fmt, picked);
+    }, puzzleDate(todayN, data.launch));
+  }
+  openDialog($('archive-dialog'));
+}
+
+$('archive-btn').addEventListener('click', openArchive);
 $('help-btn').addEventListener('click', openHelp);
 $('stats-btn').addEventListener('click', openStats);
 
