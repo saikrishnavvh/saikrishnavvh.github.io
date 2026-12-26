@@ -115,12 +115,20 @@ function buildView(fmt, data) {
   const n = puzzleNumber(new Date(), data.launch);
   if (n < 1) return { fmt, data, n, prelaunch: true };
   const answer = answerFor(data, n);
+  // A build run with --allow-missing-answers can leave today's answer id
+  // with no player; show a notice instead of a board that can't be scored.
+  if (!answer) return { fmt, data, n, prelaunch: false, unavailable: true };
   // The board keeps its saved ids and done/won, so a data refresh that drops
   // a guessed player never reopens a finished board. Cards show only the
   // players that still resolve.
   const board = store.loadBoard(fmt, n);
   const players = restoreGuesses(board.guesses, data.players);
   return { fmt, data, n, answer, board, players, prelaunch: false };
+}
+
+// True when the tab on screen has a board to play or show.
+function playable() {
+  return Boolean(view && !view.prelaunch && !view.unavailable);
 }
 
 async function openTab(fmt) {
@@ -225,6 +233,11 @@ function renderView(freshIndex = -1) {
   if (view.prelaunch) {
     showMessage(`<b>Crickle starts on ${esc(fmtDay(view.data.launch, 'long'))}</b>
       A new cricketer to find every day in each of Test, ODI, T20I and IPL.`);
+    return;
+  }
+  if (view.unavailable) {
+    showMessage(`<b>Today's puzzle is unavailable</b>
+      Today's ${esc(view.data.label)} player is missing from the data. Try another tab, or come back tomorrow.`);
     return;
   }
   const { board, players, answer, data } = view;
@@ -452,7 +465,7 @@ function renderSuggestions() {
 }
 
 input.addEventListener('input', () => {
-  if (!view || view.prelaunch || view.board.done) return;
+  if (!playable() || view.board.done) return;
   matches = searchPlayers(view.data.players, input.value, new Set(view.board.guesses), 8);
   activeIndex = matches.length ? 0 : -1;
   renderSuggestions();
@@ -486,7 +499,7 @@ list.addEventListener('click', event => {
 input.addEventListener('blur', () => setTimeout(closeSuggestions, 150));
 
 function submitGuess(player) {
-  if (!player || !view || view.prelaunch || view.board.done) return;
+  if (!player || !playable() || view.board.done) return;
   // A page left open across IST midnight must not add to yesterday's board.
   if (dayChanged()) {
     closeSuggestions();
@@ -554,7 +567,7 @@ function openStats() {
   // Saved counts are coerced to whole numbers before they reach the page.
   const dist = stats.dist.map(c => Math.max(0, Math.trunc(Number(c)) || 0));
   const top = Math.max(1, ...dist);
-  const todayWin = view && !view.prelaunch && view.fmt === fmt && view.board.won ? view.board.guesses.length : null;
+  const todayWin = playable() && view.fmt === fmt && view.board.won ? view.board.guesses.length : null;
 
   $('stats-title').textContent = `${labelOf(fmt)} statistics`;
   $('stats-body').innerHTML = `
@@ -585,7 +598,7 @@ setInterval(checkDay, 60 * 1000);
 
 renderTabs();
 openTab(activeFmt).then(() => {
-  if (!readLocal(HELP_SEEN_KEY) && view && !view.prelaunch) openHelp();
+  if (!readLocal(HELP_SEEN_KEY) && playable()) openHelp();
 });
 // Load the other tabs quietly so their ticks show.
 FORMATS.forEach(({ key }) => loadData(key).then(renderTabs).catch(() => {}));

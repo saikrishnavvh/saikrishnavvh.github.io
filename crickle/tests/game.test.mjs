@@ -126,6 +126,24 @@ test('search matches the full name, ignores blank queries and caps results', () 
   assert.equal(searchPlayers(many, 'smith', none, 3).length, 3);
 });
 
+test('search ignores apostrophes, full stops and hyphens on both sides', () => {
+  const none = new Set();
+  const obrien = player('5', "Kevin O'Brien");
+  const curly = player('6', 'Niall O’Brien');
+  const rp = player('7', 'R. P. Singh');
+  const hyphen = player('8', 'Mohammad Al-Amin');
+  const list = [obrien, curly, rp, hyphen];
+  assert.deepEqual(ids(searchPlayers(list, 'O’Brien', none)), ['5', '6']);
+  assert.deepEqual(ids(searchPlayers(list, 'O‘brien', none)), ['5', '6']);
+  assert.deepEqual(ids(searchPlayers(list, "kevin o'brien", none)), ['5']);
+  assert.deepEqual(ids(searchPlayers(list, 'obrien', none)), ['5', '6']);
+  assert.deepEqual(ids(searchPlayers(list, 'r. p. sin', none)), ['7']);
+  assert.deepEqual(ids(searchPlayers(list, 'r p singh', none)), ['7']);
+  assert.deepEqual(ids(searchPlayers(list, 'alamin', none)), ['8']);
+  assert.deepEqual(ids(searchPlayers(list, 'al-amin', none)), ['8']);
+  assert.deepEqual(searchPlayers(list, "'.-", none), []);
+});
+
 test('search matches whole aliases', () => {
   const none = new Set();
   assert.deepEqual(searchPlayers(players, 'v kohli', none), [kohli]);

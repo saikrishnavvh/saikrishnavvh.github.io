@@ -71,8 +71,12 @@ export function evaluateGuess(guess, answer) {
   };
 }
 
+// Apostrophes (straight and curly, as an iPhone types them), full stops and
+// hyphens are dropped from both the query and the names, so "O’Brien" finds
+// "Kevin O'Brien" and "inzamamulhaq" finds "Inzamam-ul-Haq". Spaces are kept.
 function normalise(text) {
   return text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
+    .replace(/['\u2018\u2019\u02BC.\-]/g, '')
     .trim().replace(/\s+/g, ' ');
 }
 

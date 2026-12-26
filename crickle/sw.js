@@ -1,5 +1,5 @@
 // Crickle service worker. Bump CACHE when any shell file changes.
-const CACHE = 'crickle-v2';
+const CACHE = 'crickle-v3';
 
 const SHELL = [
   './',
