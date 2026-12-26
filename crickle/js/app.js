@@ -8,6 +8,7 @@ import { hintsUnlocked, hintTexts } from './hints.js';
 import { renderCalendar, renderHistory } from './archive.js';
 import { createStore } from './store.js';
 import * as motion from './motion.js';
+import { cardBlob, cardFileName } from './card.js';
 
 const FORMATS = [
   { key: 'test', label: 'Test' },
@@ -562,6 +563,7 @@ function renderResult() {
     </div>`;
   el.hidden = false;
   $('share-btn').addEventListener('click', share);
+  prepareCard();
   if (view.mode === 'daily') startCountdown();
   else stopCountdown();
 }
@@ -589,11 +591,91 @@ function stopCountdown() {
 
 // ---------- share ----------
 
-async function share() {
+// The result is shared as a PNG card plus a line of text and the link.
+// iOS Safari only lets navigator.share run straight from the tap, with no
+// await before it, so the card is drawn ahead of time: when the result
+// shows, and again whenever the finished board changes.
+let card = null;   // { key, file, blob, promise, title }
+let cardToken = 0;
+
+function shareUrl() {
+  return `${location.origin}${location.pathname}`;
+}
+
+function shareParts() {
   const { data, n, players, answer, board } = view;
-  const text = shareText(data.label, n, players.map(p => evaluateGuess(p, answer)), board.won,
-    { archive: board.archive, hints: board.hints })
-    + `\n${location.origin}${location.pathname}`;
+  const results = players.map(p => evaluateGuess(p, answer));
+  const text = shareText(data.label, n, results, board.won, { archive: board.archive, hints: board.hints });
+  return { results, text, title: text.split('\n')[0] };
+}
+
+// A key for what the card shows, so an unchanged board isn't redrawn.
+function cardKey() {
+  const { fmt, n, board } = view;
+  return [fmt, n, board.guesses.join(','), board.won, board.archive, board.hints].join('|');
+}
+
+function prepareCard() {
+  if (!playable() || !view.board.done) return;
+  const key = cardKey();
+  if (card && card.key === key) return;
+  const token = ++cardToken;
+  const { data, n, board } = view;
+  const { results, title } = shareParts();
+  const name = cardFileName(data.label, n);
+  const promise = cardBlob({
+    label: data.label, n, results, won: board.won, archive: board.archive, hints: board.hints, url: shareUrl(),
+  });
+  card = { key, title, file: null, blob: null, promise };
+  promise.then(blob => {
+    if (token !== cardToken) return;
+    card.blob = blob;
+    try { card.file = new File([blob], name, { type: 'image/png' }); } catch { card.file = null; }
+  }).catch(() => {
+    if (token === cardToken) card = null;
+  });
+}
+
+// Runs inside the click: the first await is navigator.share itself.
+async function share() {
+  if (playable() && view.board.done) prepareCard();
+  const ready = card && card.key === cardKey() ? card : null;
+  const { text, title } = shareParts();
+  const caption = `${title}\n${shareUrl()}`;
+
+  const file = ready?.file;
+  if (file && navigator.canShare?.({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file], text: caption });
+      return;
+    } catch (err) {
+      if (err?.name === 'AbortError') return; // the player closed the share sheet
+      // Anything else: try the clipboard instead.
+    }
+  }
+
+  const image = ready && (ready.blob || ready.promise);
+  if (image && typeof ClipboardItem === 'function' && navigator.clipboard?.write) {
+    try {
+      await navigator.clipboard.write([new ClipboardItem({
+        'image/png': image,
+        'text/plain': new Blob([caption], { type: 'text/plain' }),
+      })]);
+      toast('Image copied');
+      return;
+    } catch {
+      try {
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': image })]);
+        toast('Image copied');
+        return;
+      } catch { /* fall through to the text copy */ }
+    }
+  }
+
+  copyText(`${text}\n${shareUrl()}`);
+}
+
+async function copyText(text) {
   try {
     await navigator.clipboard.writeText(text);
     toast('Copied');
