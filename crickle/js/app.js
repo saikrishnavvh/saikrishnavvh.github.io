@@ -7,6 +7,7 @@ import {
 import { hintsUnlocked, hintTexts } from './hints.js';
 import { renderCalendar, renderHistory } from './archive.js';
 import { createStore } from './store.js';
+import * as motion from './motion.js';
 
 const FORMATS = [
   { key: 'test', label: 'Test' },
@@ -140,7 +141,8 @@ function canGuess() {
 }
 
 // Opens puzzle n of a tab, or today's when n is null or out of range.
-async function openPuzzle(fmt, n = null) {
+// swap fades the new contents in, for a change the player asked for.
+async function openPuzzle(fmt, n = null, swap = false) {
   activeFmt = fmt;
   writeLocal(TAB_KEY, fmt);
   renderTabs();
@@ -158,13 +160,14 @@ async function openPuzzle(fmt, n = null) {
   view = buildView(fmt, data, n);
   renderView();
   renderTabs();
+  if (swap) motion.swapBoard($('play'));
 }
 
 // Clears the search box, then opens puzzle n of a tab (today's when n is null).
-function goTo(fmt, n = null) {
+function goTo(fmt, n = null, swap = false) {
   closeSuggestions();
   input.value = '';
-  return openPuzzle(fmt, n);
+  return openPuzzle(fmt, n, swap);
 }
 
 // Moves focus to the puzzle line so a screen reader reads the new puzzle.
@@ -214,7 +217,7 @@ function renderTabs() {
 
 $('tabs').addEventListener('click', event => {
   const btn = event.target.closest('.tab');
-  if (btn && btn.dataset.fmt !== activeFmt) goTo(btn.dataset.fmt);
+  if (btn && btn.dataset.fmt !== activeFmt) goTo(btn.dataset.fmt, null, true);
 });
 
 $('tabs').addEventListener('keydown', event => {
@@ -224,7 +227,7 @@ $('tabs').addEventListener('keydown', event => {
   if (event.key === 'ArrowLeft') next = (i + FORMATS.length - 1) % FORMATS.length;
   if (next === null) return;
   event.preventDefault();
-  goTo(FORMATS[next].key).then(() => $(`tab-${FORMATS[next].key}`)?.focus());
+  goTo(FORMATS[next].key, null, true).then(() => $(`tab-${FORMATS[next].key}`)?.focus());
 });
 
 // ---------- rendering ----------
@@ -244,6 +247,9 @@ function showMessage(html) {
 }
 
 function renderView(freshIndex = -1) {
+  // A reveal still running finishes at once, so the board it was drawing
+  // is never left half turned when it is replaced.
+  motion.settle();
   if (view.prelaunch) {
     showMessage(`<b>Crickle starts on ${esc(formatDate(view.data.launch, LONG_DATE))}</b>
       A new cricketer to find every day in each of Test, ODI, T20I and IPL.`);
@@ -330,7 +336,7 @@ function renderHints() {
   const unlocked = live ? hintsUnlocked(board.guesses.length) : 0;
   const slots = [1, 2, 3].map(k => {
     if (k <= board.hints) {
-      return `<li class="hint shown" id="hint-${k}" tabindex="-1"><span class="k">Hint ${k}</span><span class="visually-hidden">: </span>${esc(texts[k - 1])}</li>`;
+      return `<li class="hint shown" id="hint-${k}" tabindex="-1"><span class="k">Hint ${k}</span><span class="visually-hidden">: </span><span class="t">${esc(texts[k - 1])}</span></li>`;
     }
     if (!live) return '';
     if (k <= unlocked && k === board.hints + 1) {
@@ -359,6 +365,9 @@ function revealHint(k) {
   if (view.mode === 'archive') board.archive = true;
   store.saveBoard(view.fmt, board);
   renderHints();
+  motion.revealHint($(`hint-${k}`));
+  // Opening one hint can make the next one ready at once.
+  motion.pulseHint($('hints').querySelector('.hint.ready button'));
   $(`hint-${k}`)?.focus({ preventScroll: true });
 }
 
@@ -368,7 +377,7 @@ $('hints').addEventListener('click', event => {
 });
 
 $('today-btn').addEventListener('click', () => {
-  goTo(view.fmt).then(focusLabel);
+  goTo(view.fmt, null, true).then(focusLabel);
 });
 
 // The board is a grid whose columns are shared by the header and every
@@ -468,7 +477,11 @@ window.addEventListener('resize', () => {
   if (window.innerWidth === fitWidth) return;
   fitWidth = window.innerWidth;
   cancelAnimationFrame(fitFrame);
-  fitFrame = requestAnimationFrame(fitTiles);
+  fitFrame = requestAnimationFrame(() => {
+    // A count-up still running would be measured mid-count.
+    motion.settle();
+    fitTiles();
+  });
 });
 
 // The column header sticks just under the sticky search box; this tells
@@ -654,6 +667,7 @@ input.addEventListener('keydown', event => {
   } else if (event.key === 'Enter') {
     event.preventDefault();
     if (activeIndex >= 0) submitGuess(matches[activeIndex]);
+    else motion.shake($('search'));
   } else if (event.key === 'Escape') {
     closeSuggestions();
   }
@@ -680,7 +694,10 @@ function submitGuess(player) {
   // The same puzzle open in another tab may have saved since this board was
   // loaded; appending to the stale copy would overwrite that tab's guesses.
   if (!store.isCurrent(view.fmt, view.board)) return reopenChanged();
-  if (view.board.guesses.includes(player.id)) return;
+  if (view.board.guesses.includes(player.id)) {
+    motion.shake($('search'));
+    return;
+  }
 
   const { board, answer, fmt, data } = view;
   const unlockedBefore = hintsUnlocked(board.guesses.length);
@@ -699,7 +716,11 @@ function submitGuess(player) {
   renderView(view.players.length - 1);
   renderTabs();
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const row = $('guesses').querySelector('.card.fresh');
+  const reveal = motion.revealRow(row);
   if (view.board.done) {
+    if (view.board.won) motion.celebrate(row, $('result'), reveal);
+    else motion.showAnswer($('result'), reveal);
     // The result sits at the top, under the tabs.
     window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
     $('share-btn').focus({ preventScroll: true });
@@ -708,7 +729,10 @@ function submitGuess(player) {
     showFreshCard(calm);
     const unlocked = hintsUnlocked(view.board.guesses.length);
     // Only a hint that can be opened now is ready; the next one waits on it.
-    if (unlocked > unlockedBefore && unlocked === view.board.hints + 1) announce(`Hint ${unlocked} is ready`);
+    if (unlocked > unlockedBefore && unlocked === view.board.hints + 1) {
+      announce(`Hint ${unlocked} is ready`);
+      motion.pulseHint($('hints').querySelector('.hint.ready button'));
+    }
   }
 }
 
@@ -748,6 +772,7 @@ function showFreshCard(calm) {
 function openDialog(dialog) {
   if (typeof dialog.showModal === 'function') dialog.showModal();
   else dialog.setAttribute('open', '');
+  motion.openSheet(dialog);
 }
 
 document.querySelectorAll('dialog').forEach(dialog => {
@@ -784,12 +809,9 @@ async function openStats() {
 
   $('stats-title').textContent = `${labelOf(fmt)} statistics`;
   $('stats-body').innerHTML = `
-    <div class="figures">
-      <div><b>${stats.played}</b><span>Played</span></div>
-      <div><b>${winPct}</b><span>Win %</span></div>
-      <div><b>${current}</b><span>Current streak</span></div>
-      <div><b>${stats.max}</b><span>Best streak</span></div>
-    </div>
+    <div class="figures">${[
+      [stats.played, 'Played'], [winPct, 'Win %'], [current, 'Current streak'], [stats.max, 'Best streak'],
+    ].map(([value, label]) => figureHTML(value, label)).join('')}</div>
     <p class="dist-title">Guesses needed</p>
     <ol class="dist">${dist.map((count, i) => `<li><span class="k">${i + 1}</span>
       <span class="bar${todayWin === i + 1 ? ' today' : ''}" style="width:${Math.max(8, (count / top) * 100)}%">${count}</span></li>`).join('')}</ol>
@@ -807,11 +829,19 @@ async function openStats() {
     $('history').innerHTML = `<p class="stats-note">Couldn't load history. Check your connection and try again.</p>`;
   }
   openDialog($('stats-dialog'));
+  motion.growBars($('stats-body'));
+}
+
+// A stat figure. The number shown counts up when the sheet opens, so a
+// screen reader gets its own copy that never changes.
+function figureHTML(value, label) {
+  const n = Math.max(0, Math.trunc(Number(value)) || 0);
+  return `<div><b><span class="count" aria-hidden="true">${n}</span><span class="visually-hidden">${n}</span></b><span>${esc(label)}</span></div>`;
 }
 
 // n null opens today's puzzle.
 function pickPuzzle(fmt, n) {
-  goTo(fmt, n).then(() => {
+  goTo(fmt, n, true).then(() => {
     window.scrollTo({ top: 0 });
     focusLabel();
   });
@@ -859,6 +889,7 @@ setInterval(checkDay, 60 * 1000);
 // ---------- start ----------
 
 renderTabs();
+motion.introLogo(document.querySelector('.wordmark .tittle'));
 openPuzzle(activeFmt).then(() => {
   if (!readLocal(HELP_SEEN_KEY) && playable()) openHelp();
 });

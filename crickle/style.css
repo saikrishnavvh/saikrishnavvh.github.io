@@ -96,8 +96,9 @@ button { font: inherit; color: inherit; }
   letter-spacing: -0.01em;
 }
 
-/* The dot of the i is a cricket ball. */
-.tittle { position: relative; display: inline-block; }
+/* The dot of the i is a cricket ball. motion.js hops it once on load
+   through --ball-y and --ball-r. */
+.tittle { position: relative; display: inline-block; --ball-y: 0em; --ball-r: 0deg; }
 .tittle::after {
   content: "";
   position: absolute;
@@ -105,7 +106,7 @@ button { font: inherit; color: inherit; }
   top: 0.02em;
   width: 0.24em;
   height: 0.24em;
-  transform: translateX(-50%);
+  transform: translate(-50%, var(--ball-y)) rotate(var(--ball-r));
   border-radius: 50%;
   background:
     linear-gradient(90deg, transparent 46%, rgba(255,255,255,.75) 46% 54%, transparent 54%),
@@ -486,22 +487,9 @@ button { font: inherit; color: inherit; }
 .swatch.tile.hit .mark { top: 5px; right: 5px; width: 11px; height: 11px; }
 .swatch.tile.hit .mark::after { left: 3.6px; top: 1.5px; width: 2.6px; height: 5.4px; border-width: 0 1.6px 1.6px 0; }
 
-/* The newest row turns over block by block, like a scoreboard, in the
-   order the blocks are read on screen. */
-@media (prefers-reduced-motion: no-preference) {
-  .card.fresh .tile {
-    animation: turn .42s cubic-bezier(.3,.7,.3,1) both;
-    animation-delay: calc(var(--ip, var(--i)) * 70ms);
-    backface-visibility: hidden;
-  }
-  @media (min-width: 900px) {
-    .card.fresh .tile { animation-delay: calc(var(--i) * 70ms); }
-  }
-  @keyframes turn {
-    from { transform: perspective(300px) rotateX(-88deg); opacity: .2; }
-    to   { transform: none; opacity: 1; }
-  }
-}
+/* The newest row turns over block by block in motion.js (GSAP), in the
+   order the blocks are read on screen. Without GSAP, or with reduced
+   motion, it simply appears. */
 
 /* Result card */
 
@@ -604,7 +592,7 @@ button { font: inherit; color: inherit; }
   text-align: center;
 }
 .figures b { display: block; font: 700 32px/1 var(--condensed); font-variant-numeric: tabular-nums; }
-.figures span { font-size: 12px; color: var(--ink-soft); line-height: 1.2; display: block; margin-top: 4px; }
+.figures div > span { font-size: 12px; color: var(--ink-soft); line-height: 1.2; display: block; margin-top: 4px; }
 
 .dist-title { margin: 0 0 8px; font-size: 15px; font-weight: 600; }
 .dist { margin: 0; padding: 0; list-style: none; display: grid; gap: 5px; }
