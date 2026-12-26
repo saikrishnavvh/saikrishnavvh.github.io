@@ -1,5 +1,5 @@
 // Crickle service worker. Bump CACHE when any shell file changes.
-const CACHE = 'crickle-v1';
+const CACHE = 'crickle-v2';
 
 const SHELL = [
   './',
@@ -19,7 +19,9 @@ const DATA = ['data/test.json', 'data/odi.json', 'data/t20i.json', 'data/ipl.jso
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE)
-      .then(cache => cache.addAll([...SHELL, ...DATA]))
+      // cache: 'reload' skips the HTTP cache (GitHub Pages sends max-age=600),
+      // so a new worker never precaches the previous deploy's files.
+      .then(cache => cache.addAll([...SHELL, ...DATA].map(url => new Request(url, { cache: 'reload' }))))
       .then(() => self.skipWaiting()),
   );
 });
@@ -33,16 +35,18 @@ self.addEventListener('activate', event => {
 });
 
 // Data: answer from the cache at once, refresh it in the background.
-function staleWhileRevalidate(request) {
-  return caches.open(CACHE).then(cache => cache.match(request, { ignoreSearch: true }).then(cached => {
-    const network = fetch(request)
-      .then(res => {
-        if (res.ok) cache.put(request, res.clone());
-        return res;
-      })
-      .catch(() => cached || Response.error());
-    return cached || network;
+// waitUntil keeps the worker alive until the refreshed copy is stored.
+function staleWhileRevalidate(event) {
+  const { request } = event;
+  const cachePromise = caches.open(CACHE);
+  const update = cachePromise.then(cache => fetch(request).then(res => {
+    if (!res.ok) return res;
+    return cache.put(request, res.clone()).then(() => res);
   }));
+  event.waitUntil(update.catch(() => {}));
+  return cachePromise
+    .then(cache => cache.match(request, { ignoreSearch: true }))
+    .then(cached => cached || update.catch(() => Response.error()));
 }
 
 // Shell: cache first, network for anything not precached.
@@ -65,7 +69,7 @@ self.addEventListener('fetch', event => {
   if (!url.pathname.startsWith(scope.pathname)) return;
   const path = url.pathname.slice(scope.pathname.length);
   if (path.startsWith('data/') && path.endsWith('.json')) {
-    event.respondWith(staleWhileRevalidate(request));
+    event.respondWith(staleWhileRevalidate(event));
   } else {
     event.respondWith(cacheFirst(request));
   }

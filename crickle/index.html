@@ -29,9 +29,12 @@
     </div>
   </header>
 
-  <nav class="tabs" role="tablist" aria-label="Format" id="tabs"></nav>
+  <nav aria-label="Puzzle formats">
+    <div class="tabs" role="tablist" aria-label="Format" id="tabs"></div>
+  </nav>
 
-  <main class="play" id="play" aria-live="off">
+  <main>
+  <div id="play" role="tabpanel" aria-labelledby="tab-test">
     <div class="over" id="over" hidden>
       <p class="puzzle" id="puzzle-label"></p>
       <div class="pips" id="pips" role="img"></div>
@@ -50,6 +53,7 @@
     <section class="result" id="result" hidden aria-labelledby="result-title"></section>
 
     <ol class="guesses" id="guesses" aria-label="Your guesses, newest first"></ol>
+  </div>
   </main>
 
   <dialog class="sheet" id="help-dialog" aria-labelledby="help-title">

@@ -1,7 +1,7 @@
 // DOM for Crickle: tabs, search, guess cards, modals, share.
 
 import {
-  MAX_GUESSES, istDateString, puzzleNumber, answerFor, evaluateGuess,
+  MAX_GUESSES, puzzleNumber, answerFor, evaluateGuess,
   searchPlayers, shareText, restoreGuesses,
 } from './game.js';
 import { createStore } from './store.js';
@@ -115,15 +115,11 @@ function buildView(fmt, data) {
   const n = puzzleNumber(new Date(), data.launch);
   if (n < 1) return { fmt, data, n, prelaunch: true };
   const answer = answerFor(data, n);
-  const saved = store.loadBoard(fmt, n);
-  const players = restoreGuesses(saved.guesses, data.players);
-  const won = saved.won && players.some(p => p.id === answer.id);
-  const board = {
-    n,
-    guesses: players.map(p => p.id),
-    won,
-    done: won || players.length >= MAX_GUESSES,
-  };
+  // The board keeps its saved ids and done/won, so a data refresh that drops
+  // a guessed player never reopens a finished board. Cards show only the
+  // players that still resolve.
+  const board = store.loadBoard(fmt, n);
+  const players = restoreGuesses(board.guesses, data.players);
   return { fmt, data, n, answer, board, players, prelaunch: false };
 }
 
@@ -176,10 +172,11 @@ function tabDone(fmt) {
 
 $('tabs').innerHTML = FORMATS.map(({ key, label }) =>
   `<button type="button" class="tab" role="tab" id="tab-${key}" data-fmt="${key}"
-    aria-controls="play">${label}<span class="done" hidden aria-label=", done today">✓</span></button>`).join('');
+    aria-controls="play">${label}<span class="done" hidden><span aria-hidden="true">✓</span><span class="visually-hidden">, done today</span></span></button>`).join('');
 
 // Updated in place so a focused tab keeps its focus.
 function renderTabs() {
+  $('play').setAttribute('aria-labelledby', `tab-${activeFmt}`);
   for (const { key } of FORMATS) {
     const btn = $(`tab-${key}`);
     const selected = key === activeFmt;
@@ -233,12 +230,12 @@ function renderView(freshIndex = -1) {
   const { board, players, answer, data } = view;
 
   $('over').hidden = false;
-  $('puzzle-label').innerHTML = `<b>${esc(data.label)} #${view.n}</b> · ${players.length} of ${MAX_GUESSES} guesses`;
+  $('puzzle-label').innerHTML = `<b>${esc(data.label)} #${view.n}</b> · ${board.guesses.length} of ${MAX_GUESSES} guesses`;
   renderPips();
 
   $('search').hidden = board.done;
   const notice = $('notice');
-  if (!board.done && players.length === 0) {
+  if (!board.done && board.guesses.length === 0) {
     notice.className = 'notice quiet';
     notice.textContent = 'Start typing a name to make your first guess.';
     notice.hidden = false;
@@ -258,21 +255,23 @@ function renderView(freshIndex = -1) {
 }
 
 function renderPips() {
-  const { board, players } = view;
+  const { board } = view;
+  const used = board.guesses.length;
   const pips = [];
   for (let i = 0; i < MAX_GUESSES; i++) {
     let cls = 'pip';
-    if (i < players.length) cls += board.won && i === players.length - 1 ? ' taken' : ' bowled';
+    if (i < used) cls += board.won && i === used - 1 ? ' taken' : ' bowled';
     pips.push(`<span class="${cls}"></span>`);
   }
   const el = $('pips');
   el.innerHTML = pips.join('');
-  el.setAttribute('aria-label', `${MAX_GUESSES - players.length} guesses left`);
+  el.setAttribute('aria-label', `${MAX_GUESSES - used} guesses left`);
 }
 
 function textTile(label, value, status, i) {
   const shown = value ?? '–';
-  return `<div class="tile ${status}${fitClass(shown)}" style="--i:${i}" aria-label="${esc(`${label}: ${shown}, ${STATUS_WORDS[status]}`)}">
+  return `<div class="tile ${status}${fitClass(shown)}" style="--i:${i}">
+    <span class="visually-hidden">${esc(`${label}: ${shown}, ${STATUS_WORDS[status]}.`)}</span>
     ${status === 'hit' ? '<span class="mark" aria-hidden="true"></span>' : ''}
     <span class="label" aria-hidden="true">${esc(label)}</span>
     <span class="value" aria-hidden="true">${esc(breakable(shown))}</span>
@@ -285,7 +284,8 @@ function numTile(label, value, res, kind, i) {
   const spoken = gap
     ? `${shown}, ${STATUS_WORDS[res.status]}, answer is ${res.dir === 'up' ? 'higher' : 'lower'} by ${gap.slice(3)}`
     : `${shown}, ${STATUS_WORDS[res.status]}`;
-  return `<div class="tile num ${res.status}" style="--i:${i}" aria-label="${esc(`${label}: ${spoken}`)}">
+  return `<div class="tile num ${res.status}" style="--i:${i}">
+    <span class="visually-hidden">${esc(`${label}: ${spoken}.`)}</span>
     ${res.status === 'hit' ? '<span class="mark" aria-hidden="true"></span>' : ''}
     <span class="label" aria-hidden="true">${esc(label)}</span>
     <span class="value" aria-hidden="true">${esc(shown)}</span>
@@ -329,9 +329,9 @@ function breakable(name) {
 }
 
 function cardHTML(p, r, index, fresh) {
-  return `<li class="card${fresh ? ' fresh' : ''}" aria-label="Guess ${index + 1}: ${esc(p.n)}">
+  return `<li class="card${fresh ? ' fresh' : ''}">
     <div class="tiles">
-      <div class="tile name${fitClass(p.n)}" style="--i:0"><span class="value">${esc(breakable(p.n))}</span></div>
+      <div class="tile name${fitClass(p.n)}" style="--i:0"><span class="visually-hidden">Guess ${index + 1}: ${esc(p.n)}.</span><span class="value" aria-hidden="true">${esc(breakable(p.n))}</span></div>
       ${textTile('Country', p.c, r.country, 1)}
       ${textTile('Role', p.r, r.role, 2)}
       ${textTile('Bats', p.h, r.bats, 3)}
@@ -346,9 +346,9 @@ function cardHTML(p, r, index, fresh) {
 }
 
 function renderResult() {
-  const { answer: a, board, players } = view;
+  const { answer: a, board } = view;
   const heading = board.won
-    ? (players.length === 1 ? 'First ball. Got it in 1.' : `Got it in ${players.length}.`)
+    ? (board.guesses.length === 1 ? 'First ball. Got it in 1.' : `Got it in ${board.guesses.length}.`)
     : 'Out of guesses. The answer was';
   const facts = [
     ['Country', a.c], ['Role', a.r], ['Bats', a.h ?? '–'], ['Bowling', a.b],
@@ -551,7 +551,9 @@ function openStats() {
   // A skipped day breaks the streak; the stored value catches up at the next result.
   const current = n !== null && stats.lastN !== null && stats.lastN < n - 1 ? 0 : stats.current;
   const winPct = stats.played ? Math.round((stats.wins / stats.played) * 100) : 0;
-  const top = Math.max(1, ...stats.dist);
+  // Saved counts are coerced to whole numbers before they reach the page.
+  const dist = stats.dist.map(c => Math.max(0, Math.trunc(Number(c)) || 0));
+  const top = Math.max(1, ...dist);
   const todayWin = view && !view.prelaunch && view.fmt === fmt && view.board.won ? view.board.guesses.length : null;
 
   $('stats-title').textContent = `${labelOf(fmt)} statistics`;
@@ -563,7 +565,7 @@ function openStats() {
       <div><b>${stats.max}</b><span>Best streak</span></div>
     </div>
     <p class="dist-title">Guesses needed</p>
-    <ol class="dist">${stats.dist.map((count, i) => `<li><span class="k">${i + 1}</span>
+    <ol class="dist">${dist.map((count, i) => `<li><span class="k">${i + 1}</span>
       <span class="bar${todayWin === i + 1 ? ' today' : ''}" style="width:${Math.max(8, (count / top) * 100)}%">${count}</span></li>`).join('')}</ol>
     ${stats.played ? '' : '<p class="stats-note">Finish a puzzle to start your record.</p>'}`;
   openDialog($('stats-dialog'));
@@ -591,6 +593,3 @@ FORMATS.forEach(({ key }) => loadData(key).then(renderTabs).catch(() => {}));
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
 }
-
-// Exposed for debugging in the console only.
-window.crickle = { istDateString, get view() { return view; } };
