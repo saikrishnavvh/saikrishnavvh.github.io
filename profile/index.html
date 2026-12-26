@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Sai Krishna V V H — Product Manager working across AI-powered support, communication platforms and customer experience.">
+  <meta name="theme-color" content="#f5f5f1">
+  <title>Sai Krishna V V H — Product Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+      document.documentElement.classList.add('motion');
+      setTimeout(function () { if (!window.__motionStarted) document.documentElement.classList.remove('motion'); }, 2500);
+    }
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f5f5f1;
+      --white: #fff;
+      --ink: #17191d;
+      --muted: #58606b;
+      --faint: #858b94;
+      --line: #d7d9d8;
+      --blue: #2855df;
+      --mono: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+      --sans: "Manrope", Inter, ui-sans-serif, system-ui, sans-serif;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --max: 1160px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+    body {
+      margin: 0; background: var(--paper); color: var(--ink);
+      font: 16px/1.65 var(--sans); -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; transition: color .16s var(--ease); }
+    a:hover { color: var(--blue); }
+    a:focus-visible, .button:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .wrap { width: min(var(--max), calc(100% - 48px)); margin-inline: auto; }
+    .motion [data-enter] { visibility: hidden; }
+
+    /* Navigation */
+    .nav {
+      position: sticky; top: 0; z-index: 10; background: rgba(245,245,241,.94);
+      backdrop-filter: blur(12px); border-bottom: 1px solid var(--line);
+    }
+    .nav-inner { min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .brand { font-size: 1rem; font-weight: 600; white-space: nowrap; }
+    .nav-links { display: flex; align-items: center; gap: clamp(16px, 2.4vw, 32px); color: var(--muted); font-size: .875rem; }
+    .nav-cta { color: var(--blue); font-size: .875rem; font-weight: 500; white-space: nowrap; }
+    .nav-github { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+    .nav-github svg { display: block; width: 18px; height: 18px; }
+
+    /* Shared meta labels: mono, sentence case, no tracking */
+    .eyebrow, .section-index, .meta, .tag {
+      font: 400 .75rem/1rem var(--mono); letter-spacing: 0;
+    }
+    .eyebrow, .section-index, .tag { color: var(--blue); }
+
+    /* Hero */
+    .hero { padding: clamp(48px, 7vw, 96px) 0 48px; }
+    h1 {
+      max-width: 920px; margin: 16px 0 24px; font-size: clamp(2.5rem, 6vw, 4.5rem);
+      font-weight: 500; line-height: 1.04; letter-spacing: -.03em; text-wrap: balance;
+    }
+    .hero-row { display: grid; grid-template-columns: 1.3fr .7fr; gap: 64px; align-items: end; }
+    .hero-copy { max-width: 36rem; margin: 0; color: var(--muted); font-size: clamp(1.0625rem, 1.4vw, 1.125rem); line-height: 1.6; }
+    .hero-aside { padding-left: 20px; border-left: 2px solid var(--blue); color: var(--muted); font-size: .875rem; line-height: 1.5; }
+    .hero-aside strong { display: block; margin-bottom: 4px; color: var(--ink); font-size: .9375rem; font-weight: 600; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+    .button {
+      min-height: 44px; display: inline-flex; align-items: center; justify-content: center;
+      padding: 0 20px; border: 1px solid var(--ink); background: var(--ink); color: var(--white);
+      font-size: .875rem; font-weight: 500;
+      transition: color .16s var(--ease), background-color .16s var(--ease), border-color .16s var(--ease), transform .12s var(--ease);
+    }
+    .button:hover { background: var(--blue); border-color: var(--blue); color: var(--white); }
+    .button:active { transform: scale(.98); }
+    .button.secondary { background: transparent; color: var(--ink); }
+    .button.secondary:hover { color: var(--blue); border-color: var(--blue); background: transparent; }
+
+    /* Results strip: the one moment. Before value recedes, the step is blue, the result reads first */
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 48px; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--line); }
+    .metric { padding: 20px 24px 24px 0; }
+    .metric + .metric { padding-left: 24px; border-left: 1px solid var(--line); }
+    .metric-value {
+      display: block; font-size: clamp(1.75rem, 3vw, 2.25rem); font-weight: 500; line-height: 1.15;
+      letter-spacing: -.01em; font-variant-numeric: tabular-nums;
+    }
+    .metric-value .was { color: var(--faint); }
+    .step { color: var(--blue); }
+    .metric-value .step { margin: 0 .2em; }
+    .metric-label { display: block; margin-top: 8px; color: var(--muted); font-size: .875rem; line-height: 1.4; }
+
+    /* Sections */
+    section { padding: 80px 0; border-top: 1px solid var(--line); }
+    .section-head { display: grid; grid-template-columns: 208px 1fr; gap: 28px; margin-bottom: 40px; }
+    .section-index { padding-top: 12px; }
+    h2 { margin: 0; max-width: 780px; font-size: clamp(1.75rem, 3.6vw, 2.75rem); font-weight: 500; letter-spacing: -.02em; line-height: 1.12; text-wrap: balance; }
+    .section-intro { max-width: 670px; color: var(--muted); margin: 12px 0 0; }
+
+    .timeline { border-top: 1px solid var(--ink); }
+    .role {
+      display: grid; grid-template-columns: 208px minmax(0, 1fr); gap: 28px;
+      padding: 28px 0 32px; border-bottom: 1px solid var(--line);
+    }
+    .role-date { color: var(--muted); }
+    .role-date .meta { display: block; }
+    .role h3 { margin: 0; font-size: 1.5rem; font-weight: 500; letter-spacing: -.01em; line-height: 1.25; }
+    .role-title { margin: 4px 0 12px; color: var(--blue); font-size: .9375rem; font-weight: 500; }
+    .role p { max-width: 780px; margin: 0; color: var(--muted); }
+    .role p + p { margin-top: 8px; }
+
+    .work-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); border-top: 1px solid var(--ink); border-left: 1px solid var(--line); }
+    .work-card { min-height: 288px; padding: 24px 24px 28px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .work-card:nth-child(odd) { background: rgba(255,255,255,.35); }
+    .work-card.full { grid-column: 1 / -1; min-height: 0; }
+    .work-top { display: flex; justify-content: space-between; gap: 12px; color: var(--blue); }
+    .work-card h3 { max-width: 440px; margin: 32px 0 12px; font-size: clamp(1.375rem, 2.4vw, 1.75rem); font-weight: 500; letter-spacing: -.015em; line-height: 1.2; }
+    .work-card.full h3 { max-width: 640px; }
+    .work-card p { max-width: 510px; color: var(--muted); margin: 0; font-size: .9375rem; }
+    .lifecycle-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 24px; }
+    .lifecycle-steps > div { padding-top: 12px; border-top: 1px solid var(--line); }
+    .lifecycle-steps .section-index { display: block; padding-top: 0; }
+    .lifecycle-steps p { margin-top: 8px; }
+    .lifecycle-results { display: flex; flex-wrap: wrap; gap: 8px 32px; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--line); }
+    .lifecycle-results p { margin: 0; font-size: .875rem; font-variant-numeric: tabular-nums; }
+    .lifecycle-results strong { color: var(--ink); font-weight: 600; }
+
+    .project-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--ink); border-left: 1px solid var(--line); }
+    .project { display: flex; flex-direction: column; padding: 20px 20px 24px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .project-shot { display: block; aspect-ratio: 800 / 460; margin-bottom: 20px; overflow: hidden; border: 1px solid var(--line); background: var(--white); transition: border-color .16s var(--ease); }
+    .project-shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left; }
+    .project-shot:hover { border-color: var(--blue); }
+    .project-body { display: flex; flex: 1; flex-direction: column; }
+    .status { display: inline-flex; align-items: center; gap: 8px; }
+    .status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .status.live { color: #15803d; }
+    .project h3 { margin: 8px 0; font-size: 1.25rem; font-weight: 500; letter-spacing: -.01em; line-height: 1.25; }
+    .project p { margin: 0; color: var(--muted); font-size: .9375rem; }
+    .project-links { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: auto; padding-top: 16px; font-size: .875rem; font-weight: 500; }
+    .project-links a { color: var(--blue); }
+    .project-links a:hover { color: var(--ink); }
+    .project-list { margin-top: 40px; }
+    .project-list .meta { display: block; margin-bottom: 12px; color: var(--muted); }
+    .project-row { display: grid; grid-template-columns: 208px minmax(0, 1fr); gap: 28px; padding: 16px 0; border-top: 1px solid var(--line); }
+    .project-row:first-of-type { border-top-color: var(--ink); }
+    .project-row:last-child { border-bottom: 1px solid var(--line); }
+    .project-row h3 { margin: 0; font-size: 1rem; font-weight: 600; line-height: 1.5; }
+    .project-row p { max-width: 640px; margin: 0; color: var(--muted); font-size: .9375rem; }
+    .hero-aside a { color: var(--blue); }
+    .hero-aside a:hover { color: var(--ink); }
+
+    .about-grid { display: grid; grid-template-columns: 208px minmax(0,1fr); gap: 28px; }
+    .about-copy { max-width: 770px; color: var(--muted); font-size: 1.0625rem; margin: 12px 0 0; }
+    .education { display: grid; grid-template-columns: repeat(2,1fr); margin-top: 32px; border-top: 1px solid var(--ink); }
+    .education-item { padding: 20px 20px 0 0; }
+    .education-item + .education-item { border-left: 1px solid var(--line); padding-left: 20px; }
+    .education-item .meta { color: var(--muted); }
+    .education-item h3 { margin: 8px 0 2px; font-size: 1rem; font-weight: 600; }
+    .education-item p { margin: 0; color: var(--muted); font-size: .875rem; }
+
+    .contact { padding: 80px 0 88px; background: var(--ink); color: var(--white); }
+    .contact .section-index { color: #a8baff; }
+    .contact-row { display: flex; align-items: end; justify-content: space-between; gap: 32px; }
+    .contact h2 { max-width: 680px; margin-top: 4px; }
+    .contact-copy { margin: 16px 0 0; color: #c1c7d0; }
+    .contact-links { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+    .contact-links a { color: var(--white); font-weight: 500; }
+    .contact-links a:hover { color: #a8baff; }
+    .contact a:focus-visible { outline-color: #a8baff; }
+
+    footer { padding: 16px 0 24px; color: var(--muted); font: 400 .75rem/1.5 var(--mono); }
+    .footer-inner { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+    @media (max-width: 900px) {
+      .project-grid { grid-template-columns: 1fr; }
+      .project { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+      .project-shot { margin-bottom: 0; }
+    }
+    @media (max-width: 780px) {
+      .nav-links { display: none; }
+      .project-row { grid-template-columns: 128px minmax(0, 1fr); gap: 20px; }
+      .hero-row { grid-template-columns: 1fr; gap: 24px; }
+      .hero-aside { max-width: 520px; }
+      .section-head, .role, .about-grid { grid-template-columns: 128px minmax(0,1fr); gap: 20px; }
+      .contact-row { align-items: flex-start; flex-direction: column; }
+    }
+    @media (max-width: 560px) {
+      .wrap { width: calc(100% - 32px); }
+      .nav-inner { min-height: 56px; gap: 12px; }
+      .nav-github-label { display: none; }
+      .hero { padding-top: 48px; }
+      .metrics { grid-template-columns: 1fr; margin-top: 32px; }
+      .metric, .metric + .metric { padding: 16px 0; border-left: 0; }
+      .metric + .metric { border-top: 1px solid var(--line); }
+      .section-head, .role, .about-grid { grid-template-columns: 1fr; gap: 12px; }
+      .section-index { padding-top: 0; }
+      section { padding: 56px 0; }
+      .work-grid, .education { grid-template-columns: 1fr; }
+      .work-card { min-height: 0; padding: 20px 16px 24px; }
+      .work-card.full { grid-column: auto; }
+      .work-card h3 { margin-top: 24px; }
+      .lifecycle-steps { grid-template-columns: 1fr; gap: 16px; }
+      .project { display: flex; padding: 16px 16px 20px; }
+      .project-shot { margin-bottom: 16px; }
+      .project-row { grid-template-columns: 1fr; gap: 4px; }
+      .education-item, .education-item + .education-item { padding: 16px 0; border-left: 0; }
+      .education-item + .education-item { border-top: 1px solid var(--line); }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <nav class="nav" aria-label="Main navigation">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top">Sai Krishna V V H</a>
+      <div class="nav-links">
+        <a href="#experience">Experience</a>
+        <a href="#work">Selected work</a>
+        <a href="#projects">Projects</a>
+        <a href="#about">About</a>
+        <a class="nav-github" href="https://github.com/saikrishnavvh" target="_blank" rel="noopener noreferrer" aria-label="View Sai Krishna's GitHub profile">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 .297a12 12 0 00-3.794 23.383c.6.111.82-.261.82-.577v-2.234c-3.338.726-4.043-1.416-4.043-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.108-.775.418-1.304.762-1.604-2.665-.304-5.466-1.332-5.466-5.93 0-1.31.469-2.381 1.236-3.221-.124-.303-.536-1.524.117-3.176 0 0 1.008-.322 3.3 1.23a11.49 11.49 0 016.004 0c2.291-1.552 3.297-1.23 3.297-1.23.655 1.653.243 2.873.12 3.176.77.84 1.234 1.911 1.234 3.221 0 4.61-2.804 5.624-5.475 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.219.694.825.576A12.002 12.002 0 0024 12.297c0-6.627-5.373-12-12-12"/></svg>
+          <span class="nav-github-label">GitHub</span>
+        </a>
+      </div>
+      <a class="nav-cta" href="#contact">Let’s talk</a>
+    </div>
+  </nav>
+
+  <main>
+    <header class="hero" id="top">
+      <div class="wrap">
+        <div class="eyebrow" data-enter>Product manager · 5 years · Bengaluru</div>
+        <h1 data-enter>I build messaging and AI support products</h1>
+        <div class="hero-row">
+          <div>
+            <p class="hero-copy" data-enter>Most recently at Uber, I set the two-year roadmap for chat across Rides, Eats, Grocery and Courier. At Paytm, I built multilingual AI support for consumers and merchants. Earlier, I led digital transformation at L&amp;T.</p>
+            <div class="hero-actions" data-enter>
+              <a class="button" href="#work">See selected work ↓</a>
+              <a class="button secondary" href="https://drive.google.com/file/d/1mlyBoxW63q1BG-t9cWa4HL7NKpOQ8wcZ/view?usp=share_link" target="_blank" rel="noopener noreferrer">View resume ↗</a>
+            </div>
+          </div>
+          <aside class="hero-aside" data-enter>
+            <strong>Currently</strong>
+            Looking for my next product manager role, and building <a href="#projects">small tools</a> in the meantime
+          </aside>
+        </div>
+        <div class="metrics" data-enter aria-label="Selected career outcomes">
+          <div class="metric"><span class="metric-value"><span class="was">42%</span><span class="step" aria-hidden="true">→</span><span class="sr-only"> to </span><span class="now" data-from="42">78%</span></span><span class="metric-label">AI support CSAT at Paytm</span></div>
+          <div class="metric"><span class="metric-value"><span class="was">30%</span><span class="step" aria-hidden="true">→</span><span class="sr-only"> to </span><span class="now" data-from="30">95%</span></span><span class="metric-label">Chatbot first-time resolution</span></div>
+          <div class="metric"><span class="metric-value"><span class="now" data-from="0">12</span></span><span class="metric-label">Languages the chatbot speaks</span></div>
+        </div>
+      </div>
+    </header>
+
+    <section id="experience">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="section-index">01 / Experience</div>
+          <div><h2>Products, platforms, and operations at scale</h2><p class="section-intro">Product work across consumer communication, customer support, and frontline digital transformation</p></div>
+        </div>
+        <div class="timeline">
+          <article class="role">
+            <div class="role-date"><span class="meta">Jul 2025 — Oct 2026</span><span class="meta">Bengaluru, India</span></div>
+            <div>
+              <h3>Uber</h3>
+              <div class="role-title">Product Manager II · Communications Platform</div>
+              <p>Devised the two-year vision and roadmap for chat messaging across Rides, Eats, Grocery and Courier.</p>
+            </div>
+          </article>
+          <article class="role">
+            <div class="role-date"><span class="meta">May 2022 — Jul 2025</span><span class="meta">Bengaluru, India</span></div>
+            <div>
+              <h3>Paytm</h3>
+              <div class="role-title">Product Manager · User Support &amp; Retention</div>
+              <p>Owned support products across the customer journey—from identifying contact and resolution gaps to self-service, agent workflows and post-resolution feedback.</p>
+              <p class="role-context">Scope included a multilingual chatbot, voice automation, support CRM, and merchant service tracking for an operation handling 1.2 million monthly tickets across about 750 agents.</p>
+            </div>
+          </article>
+          <article class="role">
+            <div class="role-date"><span class="meta">Jun 2015 — Aug 2019</span><span class="meta">New Delhi, India</span></div>
+            <div>
+              <h3>Larsen &amp; Toubro</h3>
+              <div class="role-title">Assistant Manager · Digital Transformation</div>
+              <p>Delivered 15 digital initiatives used by 500+ employees, including changes that reduced paper usage by 70%.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="work">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="section-index">02 / Selected work</div>
+          <div><h2>How I shaped the product experience</h2><p class="section-intro">A few workstreams that show the direction I set and the product systems I helped build</p></div>
+        </div>
+        <div class="work-grid">
+          <article class="work-card">
+            <div class="work-top"><span class="meta">01 · Uber · Platform direction</span><span class="meta">Two-year horizon</span></div>
+            <h3>Set a shared direction for chat messaging</h3>
+            <p>I devised a two-year vision and roadmap for chat across Rides, Eats, Grocery and Courier. The work focused on a common messaging foundation that could serve distinct conversation contexts and support new formats over time.</p>
+          </article>
+          <article class="work-card">
+            <div class="work-top"><span class="meta">02 · Uber · Messaging experience</span><span class="meta">iOS · Android · Web</span></div>
+            <h3>Bring messaging capabilities into one evolving experience</h3>
+            <p>I led the composer redesign and brought together voice notes, image sharing, emoji reactions and a unified chat header. The intent was to make new ways to communicate feel like a natural extension of chat, not separate one-off features.</p>
+          </article>
+          <article class="work-card full lifecycle-card">
+            <div class="work-top"><span class="meta">03 · Paytm · Support lifecycle</span><span class="meta">Consumers · Merchants · Agents</span></div>
+            <h3>Improve support from problem discovery through learning from resolution</h3>
+            <div class="lifecycle-steps">
+              <div><span class="section-index">01 / Discover</span><p>Used support interactions and customer feedback to identify where people got stuck, what drove repeat contact, and where self-service or agent workflows fell short.</p></div>
+              <div><span class="section-index">02 / Resolve</span><p>Built and improved multilingual chatbot and voice automation, agent tools, an in-house CRM pilot, and merchant service tracking—matching the resolution path to the issue.</p></div>
+              <div><span class="section-index">03 / Learn</span><p>Collected post-resolution feedback through WhatsApp, reopened tickets after negative feedback, and used CSAT, first-time resolution and adoption to guide iteration.</p></div>
+            </div>
+            <div class="lifecycle-results">
+              <p><strong>Chatbot:</strong> 12 languages · CSAT 42% <span class="step">→</span> 78% · first-time resolution 30% <span class="step">→</span> 95% · adoption 6% <span class="step">→</span> 64%</p>
+              <p><strong>Merchant support:</strong> uncontactable cases −45% · support-page traffic 10×</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="projects">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="section-index">03 / Projects</div>
+          <div><h2>Tools I’ve built for problems I had</h2><p class="section-intro">Four are live and free to use; two stay private because they hold my own data</p></div>
+        </div>
+        <div class="project-grid">
+          <article class="project">
+            <a class="project-shot" href="https://saikrishnavvh.github.io/crickle/" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"><img src="assets/projects/crickle.webp" width="800" height="460" loading="lazy" decoding="async" alt=""></a>
+            <div class="project-body">
+              <span class="tag status live">Live</span>
+              <h3>Crickle</h3>
+              <p>A daily Wordle-style game: guess the mystery cricketer in six tries from country, role, bowling style and career figures. Test, ODI, T20I and IPL tabs, with hints and a 30-day archive.</p>
+              <div class="project-links">
+                <a href="https://saikrishnavvh.github.io/crickle/" target="_blank" rel="noopener noreferrer">Play ↗</a>
+                <a href="https://github.com/saikrishnavvh/saikrishnavvh.github.io/tree/main/crickle" target="_blank" rel="noopener noreferrer">Code ↗</a>
+              </div>
+            </div>
+          </article>
+          <article class="project">
+            <a class="project-shot" href="https://saikrishnavvh.github.io/pm-prep/v2/" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"><img src="assets/projects/pm-reps.webp" width="800" height="460" loading="lazy" decoding="async" alt=""></a>
+            <div class="project-body">
+              <span class="tag status live">Live</span>
+              <h3>PM Reps</h3>
+              <p>Eight levels of PM interview drills, from framework recall to timed case answers, with streaks, XP and spaced review. Installs as an app.</p>
+              <div class="project-links">
+                <a href="https://saikrishnavvh.github.io/pm-prep/v2/" target="_blank" rel="noopener noreferrer">Open app ↗</a>
+                <a href="https://github.com/saikrishnavvh/saikrishnavvh.github.io/tree/main/pm-prep/v2" target="_blank" rel="noopener noreferrer">Code ↗</a>
+              </div>
+            </div>
+          </article>
+          <article class="project">
+            <a class="project-shot" href="https://mycalcyhub.lovable.app/" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"><img src="assets/projects/my-calcy-hub.webp" width="800" height="460" loading="lazy" decoding="async" alt=""></a>
+            <div class="project-body">
+              <span class="tag status live">Live</span>
+              <h3>My Calcy Hub</h3>
+              <p>35 calculators for loans, investments, tax, units and dates, plus A/B test significance and sample size. Everything is worked out in your browser.</p>
+              <div class="project-links">
+                <a href="https://mycalcyhub.lovable.app/" target="_blank" rel="noopener noreferrer">Open app ↗</a>
+                <a href="https://github.com/saikrishnavvh/mycalcyhub" target="_blank" rel="noopener noreferrer">Code ↗</a>
+              </div>
+            </div>
+          </article>
+          <article class="project">
+            <a class="project-shot" href="https://mycareercompanion.lovable.app/" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"><img src="assets/projects/my-career-companion.webp" width="800" height="460" loading="lazy" decoding="async" alt=""></a>
+            <div class="project-body">
+              <span class="tag status">Early access</span>
+              <h3>My Career Companion</h3>
+              <p>One master resume, a match score against any job description, and cover letters built from your own career moments.</p>
+              <div class="project-links">
+                <a href="https://mycareercompanion.lovable.app/" target="_blank" rel="noopener noreferrer">Open app ↗</a>
+              </div>
+            </div>
+          </article>
+        </div>
+        <div class="project-list">
+          <span class="meta">Private tools</span>
+          <article class="project-row">
+            <h3>Investment portfolio tracker</h3>
+            <p>Equities, mutual funds, US stocks, crypto, metals and retirement savings in one view, with live prices and XIRR for each asset class.</p>
+          </article>
+          <article class="project-row">
+            <h3>Job application tracker</h3>
+            <p>Job descriptions, listing links, application status and interview notes in one workspace.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="about">
+      <div class="wrap">
+        <div class="about-grid">
+          <div class="section-index">04 / About</div>
+          <div>
+            <h2>A little more context</h2>
+            <p class="about-copy">I have around five years of product management experience across global consumer platforms, customer support systems and digital transformation. I’m especially energised by applied AI, messaging and customer experience—where a well-framed product decision can make a complex system feel simple.</p>
+            <div class="education">
+              <article class="education-item"><div class="meta">Aug 2020 — Apr 2022</div><h3>Indian Institute of Management Bangalore</h3><p>Master of Business Administration (MBA)</p></article>
+              <article class="education-item"><div class="meta">Jul 2011 — Apr 2015</div><h3>National Institute of Technology Warangal</h3><p>Bachelor of Technology (B.Tech)</p></article>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="contact" id="contact">
+      <div class="wrap contact-row">
+        <div>
+          <div class="section-index">05 / Contact</div>
+          <h2>Have a product problem worth solving?</h2>
+          <p class="contact-copy">Bengaluru, India · Open to product management roles</p>
+        </div>
+        <div class="contact-links">
+          <a href="mailto:saikrishnavvh@gmail.com">saikrishnavvh@gmail.com ↗</a>
+          <a href="https://www.linkedin.com/in/saikrishnavvh/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+          <a href="https://drive.google.com/file/d/1mlyBoxW63q1BG-t9cWa4HL7NKpOQ8wcZ/view?usp=share_link" target="_blank" rel="noopener noreferrer">Resume ↗</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer><div class="wrap footer-inner"><span>© 2026 Sai Krishna V V H</span><a href="#top">Back to top ↑</a></div></footer>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/gsap.min.js" integrity="sha512-VMHB/Dy1/3d+djJPdMhxbplbZgbfPNHy+yWCxB1MSrwUEcNE+gnviL/DwlGsh9wwobnRTiQc6ChK2ZoJamshXA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/ScrollTrigger.min.js" integrity="sha512-D5qw2l97FMLBYpI6cEo6DrCnswh1uRJUPWZnFz31dip5SubdDrsNB/crWM38QEvZbRDobtyvxFRPx9o0ksViMg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script>
+  {
+    const root = document.documentElement;
+    if (!window.gsap || !window.ScrollTrigger) {
+      root.classList.remove('motion');
+    } else {
+      window.__motionStarted = true;
+      gsap.registerPlugin(ScrollTrigger);
+      gsap.defaults({ ease: 'power3.out', duration: 0.6 });
+      const mm = gsap.matchMedia();
+
+      mm.add('(prefers-reduced-motion: no-preference)', (ctx) => {
+        // Hero: one short fade and rise, staggered top to bottom
+        if (root.classList.contains('motion')) {
+          gsap.fromTo('[data-enter]', { autoAlpha: 0, y: 12 },
+            { autoAlpha: 1, y: 0, stagger: 0.06, clearProps: 'transform' });
+        }
+
+        // Results: the after figure counts up from the before figure as the arrow steps in
+        const nows = gsap.utils.toArray('.metric-value .now');
+        nows.forEach((el) => {
+          const final = el.textContent;
+          const to = parseFloat(final);
+          const suffix = final.replace(/[0-9.]/g, '');
+          const from = Number(el.dataset.from) || 0;
+          const step = el.parentNode.querySelector('.step');
+          const n = { v: from };
+          el.dataset.final = final;
+          el.textContent = from + suffix;
+          const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 92%', once: true } });
+          if (step) tl.from(step, { x: -8, autoAlpha: 0, duration: 0.4 }, 0.35);
+          tl.to(n, { v: to, duration: 1.2, ease: 'power2.out',
+            onUpdate: () => { el.textContent = Math.round(n.v) + suffix; } }, step ? 0.5 : 0.35);
+        });
+
+        // Sections: fade up the first time they scroll into view; anything already on screen stays put
+        const items = gsap.utils.toArray('.section-head, .role, .work-card, .project, .project-row, .about-grid > .section-index, .about-grid h2, .about-copy, .education-item, .contact-row > div')
+          .filter((el) => el.getBoundingClientRect().top > innerHeight);
+        const hidden = new Set(items);
+        gsap.set(items, { autoAlpha: 0, y: 16 });
+        const show = ctx.add('show', (els, animate) => {
+          els = els.filter((el) => hidden.has(el));
+          if (!els.length) return;
+          els.forEach((el) => hidden.delete(el));
+          if (animate) gsap.to(els, { autoAlpha: 1, y: 0, stagger: 0.06, overwrite: true, clearProps: 'transform' });
+          else gsap.set(els, { autoAlpha: 1, y: 0, clearProps: 'transform' });
+        });
+        ScrollTrigger.batch(items, { start: 'top 90%', onEnter: (els) => show(els, true) });
+        // Anything skipped by a jump link or a restored scroll position just appears
+        const catchUp = () => show([...hidden].filter((el) => el.getBoundingClientRect().top < innerHeight * 0.9), false);
+        ScrollTrigger.addEventListener('refresh', catchUp);
+        ScrollTrigger.addEventListener('scrollEnd', catchUp);
+
+        return () => {
+          nows.forEach((el) => { if (el.dataset.final) el.textContent = el.dataset.final; });
+          ScrollTrigger.removeEventListener('refresh', catchUp);
+          ScrollTrigger.removeEventListener('scrollEnd', catchUp);
+          root.classList.remove('motion');
+        };
+      });
+
+      if (document.fonts) document.fonts.ready.then(() => ScrollTrigger.refresh());
+    }
+  }
+  </script>
+</body>
+</html>
