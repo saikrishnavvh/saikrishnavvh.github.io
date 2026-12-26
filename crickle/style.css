@@ -318,93 +318,144 @@ button { font: inherit; color: inherit; }
   text-align: center;
 }
 .notice b { display: block; font: 700 30px/1.1 var(--condensed); margin-bottom: 6px; }
-.notice.quiet { margin: 6px 0 0; font-size: 14px; text-align: left; color: var(--ink-soft); }
+.notice.quiet { margin: 6px 0 8px; font-size: 14px; text-align: left; color: var(--ink-soft); }
 
-/* Guess cards */
+/* The guess grid. The header and every row share one set of columns, so
+   each block sits under its label, as letters line up in Wordle.
+   Phone and tablet: a row is the name on its own line, then two lines of
+   five blocks, Country Role Bats Bowling Debut over Runs Wickets Bat-avg
+   Bowl-avg. Wide screens: the name, then all nine blocks on one line. */
 
-.guesses {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-/* An empty row: a slim strip until that guess is made. */
-.slot {
-  display: flex;
-  align-items: center;
-  min-height: 40px;
-  padding: 0 12px;
-  border: 1.5px solid var(--line);
-  border-radius: var(--radius-tile);
-  font-size: 13px;
-  color: var(--ink-soft);
-}
-.slot.next {
-  border-color: color-mix(in srgb, var(--ink) 45%, transparent);
-  background: var(--surface);
-  color: var(--ink);
-}
-.slot.unused {
-  border-style: dashed;
-  opacity: .5;
-}
-
-.tiles {
+.board-head,
+.row {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: var(--gap);
 }
 
-@media (min-width: 900px) {
-  .tiles { grid-template-columns: minmax(0, 1.6fr) repeat(9, minmax(0, 1fr)); }
+/* Pinned under the sticky search box (whose height app.js sets as
+   --search-h, 0 while it is hidden), and drawn beneath it. */
+.board-head {
+  position: sticky;
+  top: calc(env(safe-area-inset-top, 0px) + var(--search-h, 0px));
+  z-index: 3;
+  margin-bottom: 6px;
+  padding: 4px 0 5px;
+  background: var(--ground);
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-soft);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  white-space: nowrap;
 }
+.board-head span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.board-head .h-name { display: none; }
+.board-head .h-debut { grid-row: 1; grid-column: 5; }
+
+.guesses {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row { position: relative; }
+.row .tile.name { grid-row: 1; grid-column: 1 / -1; }
+.row .c-debut { grid-row: 2; grid-column: 5; }
 
 .tile {
   position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  min-height: 70px;
-  padding: 5px 5px 6px;
+  align-items: stretch;
+  justify-content: center;
+  min-width: 0;
+  min-height: 46px;
+  padding: 10px 3px 6px;
   border-radius: var(--radius-tile);
-  hyphens: auto;
-}
-.tile .label {
-  font-size: 10.5px;
-  line-height: 1.15;
-  opacity: .85;
+  text-align: center;
+  hyphens: manual;
 }
 .tile .value {
   font: 700 14px/1.1 var(--condensed);
   font-variant-numeric: tabular-nums;
 }
+.tile .value .w { white-space: nowrap; }
 .tile .gap {
-  font: 600 12px/1.1 var(--condensed);
+  margin-top: 2px;
+  font: 600 11.5px/1.1 var(--condensed);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.tile.num .value { font-size: 17px; }
-
-.tile.name {
-  background: var(--plate);
-  color: var(--plate-ink);
-  justify-content: center;
-}
-.tile.name .value {
-  font-size: 15px;
-  line-height: 1.05;
-  overflow-wrap: break-word;
-  hyphens: auto;
-}
-.tile .value { overflow-wrap: break-word; }
-.tile.long .value { font-size: 13px; }
+.tile.num .value { font-size: 17px; white-space: nowrap; }
+.tile.long .value { font-size: 12.5px; }
 .tile.longer .value { font-size: 11.5px; letter-spacing: -0.01em; }
-@media (min-width: 900px) {
+/* From a large phone up, blocks are wide enough for long words at full size. */
+@media (min-width: 560px) {
   .tile.long .value, .tile.longer .value { font-size: 14px; letter-spacing: 0; }
-  .tile.name.long .value, .tile.name.longer .value { font-size: 15px; }
+}
+
+/* Phone: the name is a small line above its blocks. */
+.row .tile.name {
+  min-height: 0;
+  padding: 0 1px;
+  background: none;
+  color: var(--ink);
+  text-align: left;
+}
+.row .tile.name .value {
+  font: 700 15px/1.15 var(--condensed);
+  overflow-wrap: break-word;
+}
+
+/* An empty row: outlined blocks, lower than a guess, and its number. */
+.tile.empty {
+  min-height: 28px;
+  padding: 0;
+  border: 1.5px solid var(--line);
+}
+.slot .tile.name {
+  color: var(--ink-soft);
+  font: 600 12px/1.15 var(--text);
+}
+.slot.next .tile.empty {
+  border-color: color-mix(in srgb, var(--ink) 45%, transparent);
+  background: var(--surface);
+}
+.slot.next .tile.name { color: var(--ink); }
+.slot.unused { opacity: .5; }
+.slot.unused .tile.empty { border-style: dashed; }
+
+@media (min-width: 900px) {
+  .board-head,
+  .row { grid-template-columns: minmax(0, 1.6fr) repeat(9, minmax(0, 1fr)); }
+  .board-head .h-name { display: block; text-align: left; padding-left: 8px; }
+  .board-head .h-debut,
+  .row .tile.name,
+  .row .c-debut { grid-row: auto; grid-column: auto; }
+
+  .tile { padding: 10px 5px 6px; min-height: 50px; }
+  .tile .gap { font-size: 12px; }
+
+  .row .tile.name {
+    justify-content: center;
+    min-height: 50px;
+    padding: 5px 8px;
+    background: var(--plate);
+    color: var(--plate-ink);
+  }
+  .row .tile.name.long .value, .row .tile.name.longer .value { font-size: 15px; }
+  .tile.empty { min-height: 30px; }
+  .slot .tile.name {
+    min-height: 30px;
+    background: none;
+    color: var(--ink-soft);
+  }
+  .slot.next .tile.name { color: var(--ink); }
 }
 
 .tile.hit { background: var(--hit); color: var(--hit-ink); }
@@ -416,31 +467,36 @@ button { font: inherit; color: inherit; }
 .tile.near .value, .tile.near .gap { text-shadow: 0 0 3px var(--near), 0 0 1px var(--near); }
 .tile.miss { background: var(--miss); color: var(--miss-ink); }
 
-/* Corner tick on exact tiles; the label keeps clear of it. */
-.tile.hit .label { padding-right: 13px; }
+/* Corner tick on exact blocks, above the value. */
 .tile.hit .mark {
   position: absolute;
-  top: 5px; right: 5px;
-  width: 11px; height: 11px;
+  top: 3px; right: 3px;
+  width: 9px; height: 9px;
   border-radius: 50%;
   background: var(--hit-ink);
 }
 .tile.hit .mark::after {
   content: "";
   position: absolute;
-  left: 3.6px; top: 1.5px;
-  width: 2.6px; height: 5.4px;
+  left: 2.9px; top: 1.2px;
+  width: 2.2px; height: 4.4px;
   border: solid var(--hit);
-  border-width: 0 1.6px 1.6px 0;
+  border-width: 0 1.4px 1.4px 0;
   transform: rotate(45deg);
 }
+.swatch.tile.hit .mark { top: 5px; right: 5px; width: 11px; height: 11px; }
+.swatch.tile.hit .mark::after { left: 3.6px; top: 1.5px; width: 2.6px; height: 5.4px; border-width: 0 1.6px 1.6px 0; }
 
-/* The newest card turns over plate by plate, like a scoreboard. */
+/* The newest row turns over block by block, like a scoreboard, in the
+   order the blocks are read on screen. */
 @media (prefers-reduced-motion: no-preference) {
   .card.fresh .tile {
     animation: turn .42s cubic-bezier(.3,.7,.3,1) both;
-    animation-delay: calc(var(--i) * 70ms);
+    animation-delay: calc(var(--ip, var(--i)) * 70ms);
     backface-visibility: hidden;
+  }
+  @media (min-width: 900px) {
+    .card.fresh .tile { animation-delay: calc(var(--i) * 70ms); }
   }
   @keyframes turn {
     from { transform: perspective(300px) rotateX(-88deg); opacity: .2; }

@@ -1,4 +1,4 @@
-// DOM for Crickle: tabs, search, guess cards, hints, modals, share.
+// DOM for Crickle: tabs, search, the guess grid, hints, modals, share.
 
 import {
   MAX_GUESSES, ARCHIVE_SPAN, puzzleNumber, puzzleDate, archiveDays, puzzleWindow, msToNextPuzzle,
@@ -234,6 +234,7 @@ function showMessage(html) {
   $('hints').hidden = true;
   $('search').hidden = true;
   $('result').hidden = true;
+  $('board').hidden = true;
   $('guesses').innerHTML = '';
   const notice = $('notice');
   notice.className = 'notice';
@@ -262,6 +263,7 @@ function renderView(freshIndex = -1) {
   renderHints();
 
   $('search').hidden = !live;
+  noteSearchHeight();
   const notice = $('notice');
   if (live && board.guesses.length === 0) {
     notice.className = 'notice quiet';
@@ -283,6 +285,8 @@ function renderView(freshIndex = -1) {
       : slotHTML(i, !live ? 'unused' : i === players.length ? 'next' : ''));
   }
   $('guesses').innerHTML = rows.join('');
+  $('board').hidden = false;
+  fitTiles();
 
   if (board.done) renderResult();
   else {
@@ -367,38 +371,105 @@ $('today-btn').addEventListener('click', () => {
   goTo(view.fmt).then(focusLabel);
 });
 
-// An empty row: a slim strip that becomes a card when that guess is made.
+// The board is a grid whose columns are shared by the header and every
+// row. On a phone a row is the player's name on a line of its own, then two
+// lines of five blocks: Country, Role, Bats, Bowling, Debut over Runs,
+// Wickets, Bat avg, Bowl avg. On a wide screen it is one line: the name,
+// then all nine blocks. The blocks stay in share order in the page, so a
+// screen reader reads them in that order; CSS moves Debut on a phone.
+// ip is a block's place on a phone, for the order the flip runs in.
+const COLUMNS = [
+  { key: 'country', label: 'Country', ip: 1 },
+  { key: 'role', label: 'Role', ip: 2 },
+  { key: 'bats', label: 'Bats', ip: 3 },
+  { key: 'bowl', label: 'Bowling', ip: 4 },
+  { key: 'runs', label: 'Runs', ip: 6 },
+  { key: 'wk', label: 'Wickets', ip: 7 },
+  { key: 'ba', label: 'Bat avg', ip: 8 },
+  { key: 'bo', label: 'Bowl avg', ip: 9 },
+  { key: 'debut', label: 'Debut', ip: 5 },
+];
+
+$('board-head').innerHTML = `<span class="h-name">Player</span>${COLUMNS.map(c =>
+  `<span class="h-${c.key}">${esc(c.label)}</span>`).join('')}`;
+
+// An empty row: outlined blocks, lower than a guess, with its number.
 function slotHTML(index, state) {
   const spoken = state === 'unused' ? ', not used' : ', empty';
-  return `<li class="slot${state ? ` ${state}` : ''}">Guess ${index + 1}<span class="visually-hidden">${spoken}</span></li>`;
+  return `<li class="row slot${state ? ` ${state}` : ''}">
+    <span class="visually-hidden">Guess ${index + 1}${spoken}</span>
+    <span class="tile name" aria-hidden="true">${index + 1}</span>
+    ${COLUMNS.map(c => `<span class="tile empty c-${c.key}" aria-hidden="true"></span>`).join('')}
+  </li>`;
 }
 
-function textTile(label, value, status, i) {
+// A block shows only its value; its column header names it. Words never
+// break inside: "Right-arm leg-spin" wraps as "Right-arm / leg-spin". Role
+// is the one value that may break after its hyphen ("Wicket- / keeper").
+function textTile(col, value, status, i) {
   const shown = value ?? '–';
-  return `<div class="tile ${status}${fitClass(shown)}" style="--i:${i}">
-    <span class="visually-hidden">${esc(`${label}: ${shown}, ${STATUS_WORDS[status]}.`)}</span>
+  const keepWords = col.key !== 'role';
+  const pieces = keepWords ? shown.split(' ') : shown.split(/[\s-]+/);
+  const inner = keepWords
+    ? pieces.map(word => `<span class="w">${esc(word)}</span>`).join(' ')
+    : esc(shown);
+  return `<div class="tile ${status} c-${col.key}${sizeClass(pieces)}" style="--i:${i};--ip:${col.ip}">
+    <span class="visually-hidden">${esc(`${col.label}: ${shown}, ${STATUS_WORDS[status]}.`)}</span>
     ${status === 'hit' ? '<span class="mark" aria-hidden="true"></span>' : ''}
-    <span class="label" aria-hidden="true">${esc(label)}</span>
-    <span class="value" aria-hidden="true">${esc(breakable(shown))}</span>
+    <span class="value" aria-hidden="true">${inner}</span>
   </div>`;
 }
 
-function numTile(label, value, res, kind, i) {
+function numTile(col, value, res, kind, i) {
   const shown = fmtValue(value, kind);
   const gap = fmtGap(res, kind);
   const spoken = gap
     ? `${shown}, ${STATUS_WORDS[res.status]}, answer is ${res.dir === 'up' ? 'higher' : 'lower'} by ${gap.slice(3)}`
     : `${shown}, ${STATUS_WORDS[res.status]}`;
-  return `<div class="tile num ${res.status}" style="--i:${i}">
-    <span class="visually-hidden">${esc(`${label}: ${spoken}.`)}</span>
+  return `<div class="tile num ${res.status} c-${col.key}" style="--i:${i};--ip:${col.ip}">
+    <span class="visually-hidden">${esc(`${col.label}: ${spoken}.`)}</span>
     ${res.status === 'hit' ? '<span class="mark" aria-hidden="true"></span>' : ''}
-    <span class="label" aria-hidden="true">${esc(label)}</span>
     <span class="value" aria-hidden="true">${esc(shown)}</span>
-    <span class="gap" aria-hidden="true">${esc(gap)}</span>
+    ${gap ? `<span class="gap" aria-hidden="true">${esc(gap)}</span>` : ''}
   </div>`;
 }
 
-// Long single words shrink so they fit a phone-width tile. Sizes follow the
+// A first guess at the type size for a block, from its longest piece that
+// can't break. fitTiles() then shrinks anything that still doesn't fit.
+function sizeClass(pieces) {
+  const longest = Math.max(...pieces.map(w => w.length));
+  if (longest >= 10) return ' longer';
+  return longest >= 8 ? ' long' : '';
+}
+
+// Shrinks a value or gap line, half a pixel at a time, until its widest
+// word fits the block, so nothing overflows whatever fonts the phone has.
+function fitTiles() {
+  for (const el of $('guesses').querySelectorAll('.tile:not(.name) .value, .tile .gap')) {
+    el.style.fontSize = '';
+    if (!el.clientWidth) continue;
+    let size = parseFloat(getComputedStyle(el).fontSize);
+    while (el.scrollWidth > el.clientWidth + 0.5 && size > 8) {
+      size -= 0.5;
+      el.style.fontSize = `${size}px`;
+    }
+  }
+}
+
+let fitFrame = 0;
+window.addEventListener('resize', () => {
+  cancelAnimationFrame(fitFrame);
+  fitFrame = requestAnimationFrame(fitTiles);
+});
+
+// The column header sticks just under the sticky search box; this tells
+// the CSS how tall that box is (0 while it is hidden).
+function noteSearchHeight() {
+  $('play').style.setProperty('--search-h', `${$('search').offsetHeight}px`);
+}
+if ('ResizeObserver' in window) new ResizeObserver(noteSearchHeight).observe($('search'));
+
+// Long single words shrink so they fit the name cell. Sizes follow the
 // pieces left after breakable() splits a word, except that a 9-letter word
 // keeps the smaller size: most then fit whole, and the soft hyphen is only a
 // fallback ("Chandi-mal", never "Chandima-l").
@@ -410,7 +481,7 @@ function fitClass(name) {
 }
 
 // A soft hyphen mid-word lets "Wickramasinghe" break as "Wickrama-singhe"
-// on a phone. Browsers don't hyphenate most surnames on their own.
+// in a narrow name cell. Browsers don't hyphenate most surnames on their own.
 // The break goes nearest the middle at a syllable-like point: "a|da" first,
 // then between two consonants as in "Nether|lands".
 const isVowel = ch => /[aeiouy]/i.test(ch);
@@ -438,19 +509,18 @@ function breakable(name) {
 }
 
 function cardHTML(p, r, index, fresh) {
-  return `<li class="card${fresh ? ' fresh' : ''}">
-    <div class="tiles">
-      <div class="tile name${fitClass(p.n)}" style="--i:0"><span class="visually-hidden">Guess ${index + 1}: ${esc(p.n)}.</span><span class="value" aria-hidden="true">${esc(breakable(p.n))}</span></div>
-      ${textTile('Country', p.c, r.country, 1)}
-      ${textTile('Role', p.r, r.role, 2)}
-      ${textTile('Bats', p.h, r.bats, 3)}
-      ${textTile('Bowling', p.b, r.bowl, 4)}
-      ${numTile('Runs', p.runs, r.runs, 'int', 5)}
-      ${numTile('Wickets', p.wk, r.wk, 'int', 6)}
-      ${numTile('Bat avg', p.ba, r.ba, 'avg', 7)}
-      ${numTile('Bowl avg', p.bo, r.bo, 'avg', 8)}
-      ${numTile('Debut', p.d, r.d, 'year', 9)}
-    </div>
+  const [country, role, bats, bowl, runs, wk, ba, bo, debut] = COLUMNS;
+  return `<li class="row card${fresh ? ' fresh' : ''}">
+    <div class="tile name${fitClass(p.n)}" style="--i:0;--ip:0"><span class="visually-hidden">Guess ${index + 1}: ${esc(p.n)}.</span><span class="value" aria-hidden="true">${esc(breakable(p.n))}</span></div>
+    ${textTile(country, p.c, r.country, 1)}
+    ${textTile(role, p.r, r.role, 2)}
+    ${textTile(bats, p.h, r.bats, 3)}
+    ${textTile(bowl, p.b, r.bowl, 4)}
+    ${numTile(runs, p.runs, r.runs, 'int', 5)}
+    ${numTile(wk, p.wk, r.wk, 'int', 6)}
+    ${numTile(ba, p.ba, r.ba, 'avg', 7)}
+    ${numTile(bo, p.bo, r.bo, 'avg', 8)}
+    ${numTile(debut, p.d, r.d, 'year', 9)}
   </li>`;
 }
 
@@ -652,11 +722,11 @@ function reopenChanged() {
   goTo(fmt, n);
 }
 
-// Rows fill top-down, so on a phone the new card can fall below the fold,
-// or behind the on-screen keyboard. The search box is sticky, so scrolling
-// down keeps it at the top of the screen; this scrolls just far enough to
-// bring the new card above the keyboard, and never so far that the card's
-// top slides under the search box.
+// Rows fill top-down, so on a phone the new row can fall below the fold,
+// or behind the on-screen keyboard. The search box and the column header
+// are sticky, so scrolling down keeps them at the top of the screen; this
+// scrolls just far enough to bring the new row above the keyboard, and
+// never so far that the row's top slides under the header.
 function showFreshCard(calm) {
   const card = $('guesses').querySelector('.card.fresh');
   if (!card) return;
@@ -664,9 +734,10 @@ function showFreshCard(calm) {
   const visibleTop = vv ? vv.offsetTop : 0;
   const visibleBottom = visibleTop + (vv ? vv.height : window.innerHeight);
   const box = card.getBoundingClientRect();
-  const searchHeight = $('search').offsetHeight;
+  // The search box and the column header both stick at the top.
+  const covered = $('search').offsetHeight + $('board-head').offsetHeight;
   const below = box.bottom + 8 - visibleBottom;
-  const room = box.top - (visibleTop + searchHeight + 8);
+  const room = box.top - (visibleTop + covered + 8);
   const delta = Math.min(Math.max(below, 0), room);
   if (delta > 0) window.scrollBy({ top: delta, behavior: calm ? 'auto' : 'smooth' });
 }

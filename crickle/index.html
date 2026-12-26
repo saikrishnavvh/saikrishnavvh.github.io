@@ -57,7 +57,10 @@
 
     <section class="result" id="result" hidden aria-labelledby="result-title"></section>
 
-    <ol class="guesses" id="guesses" aria-label="Your guesses"></ol>
+    <div class="board" id="board" hidden>
+      <div class="board-head" id="board-head" aria-hidden="true"></div>
+      <ol class="guesses" id="guesses" aria-label="Your guesses"></ol>
+    </div>
   </div>
   </main>
 
@@ -70,7 +73,7 @@
     </div>
     <div class="sheet-body">
       <p>Find the mystery cricketer in six guesses. Each tab has its own player, and a new one arrives every day at midnight India time.</p>
-      <p>Type a name and pick the player from the list. Each guess shows how that player compares with the mystery player in this format.</p>
+      <p>Type a name and pick the player from the list. Each guess fills a row of blocks under the column headings, showing how that player compares with the mystery player in this format.</p>
       <ul class="legend">
         <li><span class="swatch tile hit"><span class="mark" aria-hidden="true"></span></span><span><b>Solid, with a tick:</b> exact match.</span></li>
         <li><span class="swatch tile near"></span><span><b>Striped:</b> close. Numbers within 10%, debut within 3 years, or a bowling style with the same arm or the same type (pace or spin).</span></li>
