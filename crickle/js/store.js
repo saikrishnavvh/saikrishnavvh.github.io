@@ -1,6 +1,9 @@
-// Saves each tab's daily board, stats and streaks. No DOM.
+// Saves every game of each tab, plus its stats and streaks. No DOM.
+// crickle_games_<fmt> holds { [n]: board }; crickle_stats_<fmt> holds stats.
 
 import { MAX_GUESSES } from './game.js';
+
+const MAX_HINTS = 3;
 
 // With site data blocked, even reading globalThis.localStorage throws.
 function browserStorage() {
@@ -19,15 +22,34 @@ function parse(text) {
   }
 }
 
-const emptyBoard = n => ({ n, guesses: [], done: false, won: false });
+const isObject = value => typeof value === 'object' && value !== null && !Array.isArray(value);
+
+// Rebuilds a board from whatever was saved, so bad values can't leak out.
+// done follows from the guesses, never from the saved flag.
+function cleanBoard(n, saved) {
+  const raw = isObject(saved) && Array.isArray(saved.guesses) ? saved.guesses : [];
+  const guesses = raw.filter(g => typeof g === 'string').slice(0, MAX_GUESSES);
+  const hints = Number.isInteger(saved?.hints) ? Math.min(MAX_HINTS, Math.max(0, saved.hints)) : 0;
+  const won = saved?.won === true && guesses.length > 0;
+  return {
+    n,
+    guesses,
+    hints,
+    archive: saved?.archive === true,
+    done: won || guesses.length >= MAX_GUESSES,
+    won,
+  };
+}
 
 const defaultStats = () => ({
-  played: 0, wins: 0, current: 0, max: 0, dist: Array(MAX_GUESSES).fill(0), lastN: null,
+  played: 0, wins: 0, current: 0, max: 0, dist: Array(MAX_GUESSES).fill(0), lastN: null, noHintWins: 0,
 });
 
+const isCount = value => Number.isInteger(value) && value >= 0;
+
 function isStats(s) {
-  return ['played', 'wins', 'current', 'max'].every(key => Number.isInteger(s?.[key]))
-    && Array.isArray(s.dist) && s.dist.length === MAX_GUESSES
+  return ['played', 'wins', 'current', 'max'].every(key => isCount(s?.[key]))
+    && Array.isArray(s.dist) && s.dist.length === MAX_GUESSES && s.dist.every(isCount)
     && (s.lastN === null || Number.isInteger(s.lastN));
 }
 
@@ -54,39 +76,64 @@ export function createStore(storage = browserStorage()) {
     }
   }
 
+  function readGames(fmt) {
+    const games = read(`crickle_games_${fmt}`);
+    return isObject(games) ? games : {};
+  }
+
   function loadBoard(fmt, n) {
-    const saved = read(`crickle_board_${fmt}`);
-    if (saved?.n !== n || !Array.isArray(saved.guesses)) return emptyBoard(n);
-    const won = saved.won === true;
-    const done = won || saved.guesses.length >= MAX_GUESSES;
-    return { n, guesses: saved.guesses, done, won };
+    const games = readGames(fmt);
+    return cleanBoard(n, Object.hasOwn(games, n) ? games[n] : null);
   }
 
   function saveBoard(fmt, board) {
-    write(`crickle_board_${fmt}`, board);
+    const games = readGames(fmt);
+    games[board.n] = cleanBoard(board.n, board);
+    write(`crickle_games_${fmt}`, games);
+  }
+
+  // Every game with at least one guess, newest puzzle first.
+  function listGames(fmt) {
+    const games = readGames(fmt);
+    return Object.keys(games)
+      .filter(key => /^[1-9]\d*$/.test(key))
+      .map(key => cleanBoard(Number(key), games[key]))
+      .filter(board => board.guesses.length > 0)
+      .sort((a, b) => b.n - a.n);
   }
 
   function loadStats(fmt) {
     const saved = read(`crickle_stats_${fmt}`);
-    return isStats(saved) ? saved : defaultStats();
+    if (!isStats(saved)) return defaultStats();
+    return { ...saved, noHintWins: isCount(saved.noHintWins) ? saved.noHintWins : 0 };
   }
 
-  // n is the puzzle number. Each one counts once, and older ones never count.
-  function recordResult(fmt, n, won, guessCount) {
-    const stats = loadStats(fmt);
-    if (stats.lastN !== null && n <= stats.lastN) return;
-    stats.played += 1;
-    if (won) {
-      stats.wins += 1;
-      stats.dist[guessCount - 1] += 1;
-      stats.current = stats.lastN === n - 1 ? stats.current + 1 : 1;
-    } else {
-      stats.current = 0;
+  // A game counts toward stats only when finished on its own puzzle day.
+  // Each daily puzzle counts once, and older ones never count.
+  function finishGame(fmt, board, todayN) {
+    const clean = cleanBoard(board.n, board);
+    if (clean.n !== todayN) {
+      clean.archive = true;
+    } else if (clean.done) {
+      const stats = loadStats(fmt);
+      if (stats.lastN === null || clean.n > stats.lastN) {
+        stats.played += 1;
+        if (clean.won) {
+          stats.wins += 1;
+          stats.dist[clean.guesses.length - 1] += 1;
+          stats.current = stats.lastN === clean.n - 1 ? stats.current + 1 : 1;
+          if (clean.hints === 0) stats.noHintWins += 1;
+        } else {
+          stats.current = 0;
+        }
+        stats.max = Math.max(stats.max, stats.current);
+        stats.lastN = clean.n;
+        write(`crickle_stats_${fmt}`, stats);
+      }
     }
-    stats.max = Math.max(stats.max, stats.current);
-    stats.lastN = n;
-    write(`crickle_stats_${fmt}`, stats);
+    saveBoard(fmt, clean);
+    return clean;
   }
 
-  return { loadBoard, saveBoard, recordResult, loadStats };
+  return { loadBoard, saveBoard, listGames, finishGame, loadStats };
 }
