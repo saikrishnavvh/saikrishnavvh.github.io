@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import {
   MAX_GUESSES, istDateString, puzzleNumber, answerFor, compareText, compareBowling,
   compareNumber, evaluateGuess, searchPlayers, shareText, restoreGuesses, puzzleDate,
-  archiveDays,
+  archiveDays, puzzleWindow, msToNextPuzzle, formatDate, weekday, ARCHIVE_SPAN,
 } from '../js/game.js';
 
 const player = (id, n, extra = {}) => ({
@@ -224,4 +224,44 @@ test('smoke: real test.json answers all resolve', () => {
   assert.equal(first.id, data.answers[0]);
   assert.equal(typeof first.n, 'string');
   assert.equal(restoreGuesses(data.answers, data.players).length, data.answers.length);
+});
+
+test('ARCHIVE_SPAN is 30 days', () => assert.equal(ARCHIVE_SPAN, 30));
+
+test('puzzleWindow: today is the daily game, the 30 days before it are open archive days', () => {
+  assert.deepEqual(puzzleWindow(40, 40), { open: true, mode: 'daily' });
+  assert.deepEqual(puzzleWindow(40, 39), { open: true, mode: 'archive' });
+  assert.deepEqual(puzzleWindow(40, 10), { open: true, mode: 'archive' });
+  assert.deepEqual(puzzleWindow(40, 9), { open: false, mode: 'archive' });
+  assert.deepEqual(puzzleWindow(40, 1), { open: false, mode: 'archive' });
+});
+
+test('puzzleWindow takes a span', () => {
+  assert.deepEqual(puzzleWindow(40, 38, 2), { open: true, mode: 'archive' });
+  assert.deepEqual(puzzleWindow(40, 37, 2), { open: false, mode: 'archive' });
+});
+
+test('puzzleWindow: a day after today or before launch is never open', () => {
+  assert.deepEqual(puzzleWindow(5, 6), { open: false, mode: 'archive' });
+  assert.deepEqual(puzzleWindow(5, 0), { open: false, mode: 'archive' });
+});
+
+test('msToNextPuzzle counts down to midnight IST', () => {
+  assert.equal(msToNextPuzzle(Date.parse('2026-12-27T18:29:59Z')), 1000);
+  assert.equal(msToNextPuzzle(Date.parse('2026-12-27T18:30:00Z')), 24 * 60 * 60 * 1000);
+  assert.equal(msToNextPuzzle(Date.parse('2026-12-27T06:30:00Z')), 12 * 60 * 60 * 1000);
+});
+
+test('formatDate reads an ISO date as a calendar date', () => {
+  assert.equal(formatDate('2026-12-26'), '26 Dec 2026');
+  assert.equal(formatDate('2026-12-26', { day: 'numeric', month: 'short' }), '26 Dec');
+  assert.equal(formatDate('2027-01-01', { day: 'numeric', month: 'long', year: 'numeric' }), '1 January 2027');
+  assert.equal(formatDate('2026-12-26', { month: 'short' }), 'Dec');
+  assert.equal(formatDate('2026-12-28', { weekday: 'long', day: 'numeric', month: 'long' }), 'Monday 28 December');
+});
+
+test('weekday runs Monday 0 to Sunday 6', () => {
+  assert.equal(weekday('2026-12-28'), 0);
+  assert.equal(weekday('2026-12-26'), 5);
+  assert.equal(weekday('2027-01-03'), 6);
 });

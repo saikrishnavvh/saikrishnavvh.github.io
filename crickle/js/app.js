@@ -1,8 +1,8 @@
 // DOM for Crickle: tabs, search, guess cards, hints, modals, share.
 
 import {
-  MAX_GUESSES, puzzleNumber, puzzleDate, archiveDays, answerFor, evaluateGuess,
-  searchPlayers, shareText, restoreGuesses,
+  MAX_GUESSES, ARCHIVE_SPAN, puzzleNumber, puzzleDate, archiveDays, puzzleWindow, msToNextPuzzle,
+  formatDate, answerFor, evaluateGuess, searchPlayers, shareText, restoreGuesses,
 } from './game.js';
 import { hintsUnlocked, hintTexts } from './hints.js';
 import { renderCalendar, renderHistory } from './archive.js';
@@ -16,11 +16,8 @@ const FORMATS = [
 ];
 const TAB_KEY = 'crickle_tab';
 const HELP_SEEN_KEY = 'crickle_help_seen';
-const IST_OFFSET_MS = 330 * 60 * 1000;
-const DAY_MS = 24 * 60 * 60 * 1000;
 const STATUS_WORDS = { hit: 'exact', near: 'close', miss: 'not close' };
-// Days before today that the calendar offers.
-const ARCHIVE_SPAN = 30;
+const LONG_DATE = { day: 'numeric', month: 'long', year: 'numeric' };
 
 const store = createStore();
 const $ = id => document.getElementById(id);
@@ -38,22 +35,6 @@ function readLocal(key) {
 }
 function writeLocal(key, value) {
   try { localStorage.setItem(key, value); } catch { /* storage blocked: fine */ }
-}
-
-// "2026-12-28" -> "28 Dec 2026", read as a calendar date (no time zone shift).
-function fmtDay(iso, month = 'short') {
-  const [y, m, d] = iso.split('-').map(Number);
-  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('en-GB', {
-    day: 'numeric', month, year: 'numeric', timeZone: 'UTC',
-  });
-}
-
-// "2026-12-26" -> "26 Dec".
-function fmtDayMonth(iso) {
-  const [y, m, d] = iso.split('-').map(Number);
-  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('en-GB', {
-    day: 'numeric', month: 'short', timeZone: 'UTC',
-  });
 }
 
 const intFmt = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
@@ -75,10 +56,6 @@ function fmtGap(res, kind) {
   return `${arrow} ${sign}${gap}`;
 }
 
-function msToNextPuzzle(now = Date.now()) {
-  return DAY_MS - ((now + IST_OFFSET_MS) % DAY_MS);
-}
-
 function fmtCountdown(ms) {
   const total = Math.max(0, Math.floor(ms / 1000));
   const h = Math.floor(total / 3600);
@@ -94,6 +71,14 @@ function toast(message) {
   el.classList.add('show');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+}
+
+// Says a message to screen readers only, through a polite live region.
+// Cleared first so the same words are read again.
+function announce(message) {
+  const el = $('announce');
+  el.textContent = '';
+  setTimeout(() => { el.textContent = message; }, 50);
 }
 
 // ---------- data ----------
@@ -131,7 +116,7 @@ function buildView(fmt, data, wanted = null) {
   const todayN = puzzleNumber(new Date(), data.launch);
   if (todayN < 1) return { fmt, data, n: todayN, mode: 'daily', prelaunch: true };
   const n = Number.isInteger(wanted) && wanted >= 1 && wanted < todayN ? wanted : todayN;
-  const mode = n === todayN ? 'daily' : 'archive';
+  const { open, mode } = puzzleWindow(todayN, n);
   const answer = answerFor(data, n);
   // A build run with --allow-missing-answers can leave an answer id with no
   // player; show a notice instead of a board that can't be scored.
@@ -141,7 +126,6 @@ function buildView(fmt, data, wanted = null) {
   // players that still resolve.
   const board = store.loadBoard(fmt, n);
   const players = restoreGuesses(board.guesses, data.players);
-  const open = mode === 'daily' || n >= todayN - ARCHIVE_SPAN;
   return { fmt, data, n, mode, open, answer, board, players, prelaunch: false };
 }
 
@@ -153,10 +137,6 @@ function playable() {
 // True when the board on screen takes guesses and hints.
 function canGuess() {
   return playable() && view.open && !view.board.done;
-}
-
-function openTab(fmt) {
-  return openPuzzle(fmt);
 }
 
 // Opens puzzle n of a tab, or today's when n is null or out of range.
@@ -180,6 +160,18 @@ async function openPuzzle(fmt, n = null) {
   renderTabs();
 }
 
+// Clears the search box, then opens puzzle n of a tab (today's when n is null).
+function goTo(fmt, n = null) {
+  closeSuggestions();
+  input.value = '';
+  return openPuzzle(fmt, n);
+}
+
+// Moves focus to the puzzle line so a screen reader reads the new puzzle.
+function focusLabel() {
+  $('puzzle-label').focus({ preventScroll: true });
+}
+
 function labelOf(fmt) {
   return FORMATS.find(f => f.key === fmt).label;
 }
@@ -192,11 +184,7 @@ function dayChanged() {
 
 function checkDay() {
   renderTabs();
-  if (dayChanged()) {
-    closeSuggestions();
-    $('guess-input').value = '';
-    openTab(view.fmt);
-  }
+  if (dayChanged()) goTo(view.fmt);
 }
 
 // ---------- tabs ----------
@@ -226,11 +214,7 @@ function renderTabs() {
 
 $('tabs').addEventListener('click', event => {
   const btn = event.target.closest('.tab');
-  if (btn && btn.dataset.fmt !== activeFmt) {
-    closeSuggestions();
-    $('guess-input').value = '';
-    openTab(btn.dataset.fmt);
-  }
+  if (btn && btn.dataset.fmt !== activeFmt) goTo(btn.dataset.fmt);
 });
 
 $('tabs').addEventListener('keydown', event => {
@@ -240,9 +224,7 @@ $('tabs').addEventListener('keydown', event => {
   if (event.key === 'ArrowLeft') next = (i + FORMATS.length - 1) % FORMATS.length;
   if (next === null) return;
   event.preventDefault();
-  closeSuggestions();
-  $('guess-input').value = '';
-  openTab(FORMATS[next].key).then(() => $(`tab-${FORMATS[next].key}`)?.focus());
+  goTo(FORMATS[next].key).then(() => $(`tab-${FORMATS[next].key}`)?.focus());
 });
 
 // ---------- rendering ----------
@@ -262,7 +244,7 @@ function showMessage(html) {
 
 function renderView(freshIndex = -1) {
   if (view.prelaunch) {
-    showMessage(`<b>Crickle starts on ${esc(fmtDay(view.data.launch, 'long'))}</b>
+    showMessage(`<b>Crickle starts on ${esc(formatDate(view.data.launch, LONG_DATE))}</b>
       A new cricketer to find every day in each of Test, ODI, T20I and IPL.`);
     return;
   }
@@ -322,7 +304,7 @@ function renderLabel() {
   const { data, n, mode } = view;
   $('over').hidden = false;
   const archive = isArchiveGame() ? ' · <span class="tag">Archive</span>' : '';
-  $('puzzle-label').innerHTML = `<b>${esc(data.label)} #${n}</b> · ${esc(fmtDayMonth(puzzleDate(n, data.launch)))}${archive}`;
+  $('puzzle-label').innerHTML = `<b>${esc(data.label)} #${n}</b> · ${esc(formatDate(puzzleDate(n, data.launch), { day: 'numeric', month: 'short' }))}${archive}`;
   $('today-btn').hidden = mode !== 'archive';
 }
 
@@ -344,7 +326,7 @@ function renderHints() {
   const unlocked = live ? hintsUnlocked(board.guesses.length) : 0;
   const slots = [1, 2, 3].map(k => {
     if (k <= board.hints) {
-      return `<li class="hint shown" id="hint-${k}" tabindex="-1"><span class="k">Hint ${k}</span>${esc(texts[k - 1])}</li>`;
+      return `<li class="hint shown" id="hint-${k}" tabindex="-1"><span class="k">Hint ${k}</span><span class="visually-hidden">: </span>${esc(texts[k - 1])}</li>`;
     }
     if (!live) return '';
     if (k <= unlocked && k === board.hints + 1) {
@@ -363,9 +345,10 @@ function revealHint(k) {
   // A daily page left open across IST midnight must not touch yesterday's board.
   if (dayChanged()) {
     toast("A new day's puzzle has started");
-    openTab(view.fmt);
+    goTo(view.fmt);
     return;
   }
+  if (!store.isCurrent(view.fmt, view.board)) return reopenChanged();
   const { board } = view;
   if (k !== board.hints + 1 || k > hintsUnlocked(board.guesses.length)) return;
   board.hints = k;
@@ -381,9 +364,7 @@ $('hints').addEventListener('click', event => {
 });
 
 $('today-btn').addEventListener('click', () => {
-  closeSuggestions();
-  $('guess-input').value = '';
-  openTab(view.fmt);
+  goTo(view.fmt).then(focusLabel);
 });
 
 // An empty row: a slim strip that becomes a card when that guess is made.
@@ -417,11 +398,15 @@ function numTile(label, value, res, kind, i) {
   </div>`;
 }
 
-// Long single words shrink so they fit a phone-width tile.
+// Long single words shrink so they fit a phone-width tile. Sizes follow the
+// pieces left after breakable() splits a word, except that a 9-letter word
+// keeps the smaller size: most then fit whole, and the soft hyphen is only a
+// fallback ("Chandi-mal", never "Chandima-l").
 function fitClass(name) {
   const longest = Math.max(...breakable(name).split(/[\s\u00AD-]+/).map(w => w.length));
   if (longest >= 10) return ' longer';
-  return longest >= 8 ? ' long' : '';
+  const hasNine = name.split(/[\s-]+/).some(word => word.length === 9);
+  return longest >= 8 || hasNine ? ' long' : '';
 }
 
 // A soft hyphen mid-word lets "Wickramasinghe" break as "Wickrama-singhe"
@@ -446,7 +431,7 @@ function splitPoint(word) {
 
 function breakable(name) {
   return name.split(' ').map(word => {
-    if (word.length < 10 || word.includes('-')) return word;
+    if (word.length < 9 || word.includes('-')) return word;
     const at = splitPoint(word);
     return `${word.slice(0, at)}\u00AD${word.slice(at)}`;
   }).join(' ');
@@ -485,7 +470,7 @@ function renderResult() {
     <h2 id="result-title">${esc(heading)}</h2>
     <p class="answer-name">${esc(a.n)}</p>
     <dl class="facts">${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
-    ${a.ao ? `<p class="asof">Stats as of ${esc(fmtDay(a.ao))}</p>` : '<p class="asof"></p>'}
+    ${a.ao ? `<p class="asof">Stats as of ${esc(formatDate(a.ao))}</p>` : '<p class="asof"></p>'}
     <div class="result-actions">
       <button type="button" class="btn" id="share-btn">Share result</button>
       ${view.mode === 'daily'
@@ -620,15 +605,17 @@ function submitGuess(player) {
   // A daily page left open across IST midnight must not add to yesterday's
   // board. An archive page stays on its day.
   if (dayChanged()) {
-    closeSuggestions();
-    input.value = '';
     toast("A new day's puzzle has started");
-    openTab(view.fmt);
+    goTo(view.fmt);
     return;
   }
+  // The same puzzle open in another tab may have saved since this board was
+  // loaded; appending to the stale copy would overwrite that tab's guesses.
+  if (!store.isCurrent(view.fmt, view.board)) return reopenChanged();
   if (view.board.guesses.includes(player.id)) return;
 
   const { board, answer, fmt, data } = view;
+  const unlockedBefore = hintsUnlocked(board.guesses.length);
   // An archive game is marked from its first save, so history tags it
   // while it is still in progress.
   if (view.mode === 'archive') board.archive = true;
@@ -651,7 +638,18 @@ function submitGuess(player) {
   } else {
     input.focus({ preventScroll: true });
     showFreshCard(calm);
+    const unlocked = hintsUnlocked(view.board.guesses.length);
+    // Only a hint that can be opened now is ready; the next one waits on it.
+    if (unlocked > unlockedBefore && unlocked === view.board.hints + 1) announce(`Hint ${unlocked} is ready`);
   }
+}
+
+// Reloads the puzzle on screen from storage, so this tab shows what the
+// other tab saved and nothing is appended to the stale copy.
+function reopenChanged() {
+  toast('This puzzle was played in another tab');
+  const { fmt, n } = view;
+  goTo(fmt, n);
 }
 
 // Rows fill top-down, so on a phone the new card can fall below the fold,
@@ -691,16 +689,17 @@ async function openHelp() {
   let data = loaded.get(activeFmt);
   if (!data) data = await loadData(activeFmt).catch(() => null);
   $('credit').textContent = data
-    ? `Data: Wikipedia (figures sourced from ESPNcricinfo) and Cricsheet; as of ${fmtDay(data.builtAt)}.`
+    ? `Data: Wikipedia (figures sourced from ESPNcricinfo) and Cricsheet; as of ${formatDate(data.builtAt)}.`
     : 'Data: Wikipedia (figures sourced from ESPNcricinfo) and Cricsheet.';
   openDialog($('help-dialog'));
   writeLocal(HELP_SEEN_KEY, '1');
 }
 
-function openStats() {
+async function openStats() {
   const fmt = activeFmt;
   const stats = store.loadStats(fmt);
-  const data = loaded.get(fmt);
+  // History needs the tab's launch day, so wait for its data as openArchive does.
+  const data = loaded.get(fmt) || await loadData(fmt).catch(() => null);
   const n = data ? puzzleNumber(new Date(), data.launch) : null;
   // A skipped day breaks the streak; the stored value catches up at the next result.
   const current = n !== null && stats.lastN !== null && stats.lastN < n - 1 ? 0 : stats.current;
@@ -728,18 +727,22 @@ function openStats() {
     <h3 class="dist-title">Your history</h3>
     <div id="history"></div>`;
   if (data) {
-    renderHistory($('history'), store.listGames(fmt), data.launch, picked => {
+    renderHistory($('history'), store.listGames(fmt), data.launch, n, picked => {
       $('stats-dialog').close();
       pickPuzzle(fmt, picked);
     });
+  } else {
+    $('history').innerHTML = `<p class="stats-note">Couldn't load history. Check your connection and try again.</p>`;
   }
   openDialog($('stats-dialog'));
 }
 
+// n null opens today's puzzle.
 function pickPuzzle(fmt, n) {
-  closeSuggestions();
-  $('guess-input').value = '';
-  openPuzzle(fmt, n).then(() => window.scrollTo({ top: 0 }));
+  goTo(fmt, n).then(() => {
+    window.scrollTo({ top: 0 });
+    focusLabel();
+  });
 }
 
 async function openArchive() {
@@ -751,7 +754,7 @@ async function openArchive() {
   if (!data) {
     body.innerHTML = `<p>Couldn't load the ${esc(labelOf(fmt))} players. Check your connection and try again.</p>`;
   } else if (todayN < 1) {
-    body.innerHTML = `<p class="stats-note">Crickle starts on ${esc(fmtDay(data.launch, 'long'))}.</p>`;
+    body.innerHTML = `<p class="stats-note">Crickle starts on ${esc(formatDate(data.launch, LONG_DATE))}.</p>`;
   } else {
     const days = archiveDays(todayN, data.launch, ARCHIVE_SPAN);
     body.innerHTML = `<p class="cal-note">${days.length
@@ -762,7 +765,9 @@ async function openArchive() {
     const games = new Map(store.listGames(fmt).map(game => [game.n, game]));
     renderCalendar($('calendar'), days, todayN, games, picked => {
       $('archive-dialog').close();
-      pickPuzzle(fmt, picked);
+      // A calendar left open across midnight: its "Today" cell is now
+      // yesterday, but it still means today's daily game.
+      pickPuzzle(fmt, picked === todayN ? null : picked);
     }, puzzleDate(todayN, data.launch));
   }
   openDialog($('archive-dialog'));
@@ -782,7 +787,7 @@ setInterval(checkDay, 60 * 1000);
 // ---------- start ----------
 
 renderTabs();
-openTab(activeFmt).then(() => {
+openPuzzle(activeFmt).then(() => {
   if (!readLocal(HELP_SEEN_KEY) && playable()) openHelp();
 });
 // Load the other tabs quietly so their ticks show.
