@@ -1,0 +1,113 @@
+// Pure game logic for Crickle: no DOM, no storage.
+
+export const MAX_GUESSES = 6;
+
+const IST_OFFSET_MS = 330 * 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+export function istDateString(now) {
+  return new Date(now.getTime() + IST_OFFSET_MS).toISOString().slice(0, 10);
+}
+
+function utcDay(dateString) {
+  const [y, m, d] = dateString.split('-').map(Number);
+  return Date.UTC(y, m - 1, d) / DAY_MS;
+}
+
+// Launch day is puzzle 1.
+export function puzzleNumber(now, launch) {
+  return utcDay(istDateString(now)) - utcDay(launch) + 1;
+}
+
+export function answerFor(data, n) {
+  const len = data.answers.length;
+  // Double modulo so that days before launch (n <= 0) still get an answer.
+  const id = data.answers[(((n - 1) % len) + len) % len];
+  return data.players.find(p => p.id === id);
+}
+
+// Two nulls (unknown batting hand) match; one null does not.
+export function compareText(g, a) {
+  return g === a ? 'hit' : 'miss';
+}
+
+// "Right-arm off-spin" -> arm "Right-arm", type "spin".
+function bowlingParts(bucket) {
+  const arm = bucket.split(' ')[0];
+  return { arm, type: bucket.endsWith('pace') ? 'pace' : 'spin' };
+}
+
+export function compareBowling(g, a) {
+  if (g === a) return 'hit';
+  if (g === "Doesn't bowl" || a === "Doesn't bowl") return 'miss';
+  const x = bowlingParts(g);
+  const y = bowlingParts(a);
+  return x.arm === y.arm || x.type === y.type ? 'near' : 'miss';
+}
+
+// dir points from the guess towards the answer.
+export function compareNumber(g, a, kind) {
+  if (g === null || a === null) {
+    return { status: g === a ? 'hit' : 'miss', dir: null, gap: null };
+  }
+  const gap = Math.round(Math.abs(g - a) * 100) / 100;
+  if (gap === 0) return { status: 'hit', dir: null, gap: 0 };
+  // gap * 10 <= a is "within 10%" without the float error of 0.1 * a.
+  const near = kind === 'year' ? gap <= 3 : gap * 10 <= a + 1e-9;
+  return { status: near ? 'near' : 'miss', dir: a > g ? 'up' : 'down', gap };
+}
+
+export function evaluateGuess(guess, answer) {
+  return {
+    country: compareText(guess.c, answer.c),
+    role: compareText(guess.r, answer.r),
+    bats: compareText(guess.h, answer.h),
+    bowl: compareBowling(guess.b, answer.b),
+    runs: compareNumber(guess.runs, answer.runs, 'num'),
+    wk: compareNumber(guess.wk, answer.wk, 'num'),
+    ba: compareNumber(guess.ba, answer.ba, 'num'),
+    bo: compareNumber(guess.bo, answer.bo, 'num'),
+    d: compareNumber(guess.d, answer.d, 'year'),
+  };
+}
+
+function normalise(text) {
+  return text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
+    .trim().replace(/\s+/g, ' ');
+}
+
+export function searchPlayers(players, query, exclude, limit = 8) {
+  const q = normalise(query);
+  if (!q) return [];
+  const found = [];
+  for (const player of players) {
+    if (found.length >= limit) break;
+    if (exclude.has(player.id)) continue;
+    const name = normalise(player.n);
+    const tokens = [name, ...player.al.map(normalise)].flatMap(s => s.split(' '));
+    if (name.includes(q) || tokens.some(t => t.startsWith(q))) found.push(player);
+  }
+  return found;
+}
+
+const SQUARES = { hit: '🟩', near: '🟨', miss: '⬜' };
+const ARROWS = { up: '⬆️', down: '⬇️' };
+const TEXT_TILES = ['country', 'role', 'bats', 'bowl'];
+const NUMBER_TILES = ['runs', 'wk', 'ba', 'bo', 'd'];
+
+export function shareText(label, n, results, won) {
+  const rows = results.map(result => [
+    ...TEXT_TILES.map(key => SQUARES[result[key]]),
+    ...NUMBER_TILES.map(key => {
+      const { status, dir } = result[key];
+      return SQUARES[status] + (status !== 'hit' && dir ? ARROWS[dir] : '');
+    }),
+  ].join(''));
+  const score = won ? results.length : 'X';
+  return [`Crickle ${label} #${n} ${score}/${MAX_GUESSES}`, ...rows].join('\n');
+}
+
+export function restoreGuesses(ids, players) {
+  const byId = new Map(players.map(p => [p.id, p]));
+  return ids.map(id => byId.get(id)).filter(Boolean);
+}
